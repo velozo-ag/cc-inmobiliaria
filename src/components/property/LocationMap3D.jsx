@@ -235,7 +235,13 @@ export default function LocationMap3D({
           pitch: 0,
           bearing: 0,
           maxPitch: 60,
-          scrollZoom: tall,
+          cooperativeGestures: true,
+          scrollZoom: true,
+          locale: {
+            "CooperativeGesturesHandler.WindowsHelpText": "Usá Ctrl + rueda para hacer zoom",
+            "CooperativeGesturesHandler.MacHelpText": "Usá Cmd + rueda para hacer zoom",
+            "CooperativeGesturesHandler.MobileHelpText": "Usá dos dedos para mover el mapa",
+          },
         });
 
         mapRef.current = map;

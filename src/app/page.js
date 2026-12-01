@@ -13,8 +13,8 @@ import {
 } from "react-icons/pi";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import Reveal from "@/components/ui/Reveal";
 import HeroVideo from "@/components/home/HeroVideo";
+import HomeShowcase from "@/components/home/HomeShowcase";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import { NEIGHBORHOODS, PROPERTIES, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
 
@@ -27,29 +27,6 @@ const HIGHLIGHT_ICONS = {
 
 export default function HomePage() {
   const { hero, highlightsSection, ctaBanner } = SITE_CONFIG;
-  const featuredProperty =
-    PROPERTIES.find((item) => item.slug === "edificio_jen_belgrano_200_cochera") || PROPERTIES[0];
-  const orderedRest = [
-    PROPERTIES.find((item) => item.slug === "casa_venta_av_3_de_abril_1000"),
-    PROPERTIES.find((item) => item.slug === "depto_torre_santa_rita_b_la_cruz"),
-    PROPERTIES.find((item) => item.slug === "depto_belgrano_2000_b_libertad"),
-    PROPERTIES.find((item) => item.slug === "depto_madariaga_900_3_dorm_cochera"),
-    PROPERTIES.find((item) => item.slug === "depto_madariaga_900_piso_5_frente"),
-    PROPERTIES.find((item) => item.slug === "casa_doctor_bonastre_3_dormitorios"),
-  ].filter(Boolean);
-  const gridProperties =
-    orderedRest.length === PROPERTIES.length - 1
-      ? orderedRest
-      : PROPERTIES.filter((item) => item.slug !== featuredProperty.slug);
-
-  const bentoSpans = [
-    "lg:col-span-7",
-    "lg:col-span-5",
-    "lg:col-span-6",
-    "lg:col-span-6",
-    "lg:col-span-5",
-    "lg:col-span-7",
-  ];
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     `Hola ${SITE_CONFIG.brandName}, me contacto desde su web para consultar por propiedades disponibles.`
@@ -180,151 +157,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 py-16 sm:py-24 lg:py-32">
-          <div className="space-y-4 pb-8 sm:pb-10 border-b border-[#D5D0C5] max-w-3xl">
-            <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.1] text-balance">
-              {SITE_CONFIG.catalogTitle}
-            </h2>
-            <p className="text-sm md:text-base text-[#5A5852] leading-relaxed max-w-[58ch]">
-              {SITE_CONFIG.catalogSubtitle}
-            </p>
-            <div className="pt-1">
-              <Link
-                href="/catalogo"
-                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
-              >
-                <span>Ver cartera completa ({PROPERTIES.length})</span>
-                <PiArrowUpRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          <Reveal className="py-10 sm:py-12 border-b border-[#D5D0C5]">
-            <article className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center group">
-              <Link
-                href={`/${featuredProperty.slug}`}
-                className="lg:col-span-7 relative aspect-[16/10] overflow-hidden rounded-none bg-[#ECE8DF] block"
-              >
-                <Image
-                  src={featuredProperty.image}
-                  alt={featuredProperty.title}
-                  fill
-                  quality={95}
-                  className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.02]"
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                />
-              </Link>
-
-              <div className="lg:col-span-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-3 text-xs">
-                  <span className="font-mono text-[#5A5852]">
-                    Destacada · {featuredProperty.code}
-                  </span>
-                  <span className="font-mono font-semibold text-base text-[#121312] tabular-nums">
-                    {featuredProperty.priceLabel}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A5852]">
-                    <PiMapPinLight className="w-3.5 h-3.5 text-[var(--brand-accent)] shrink-0" />
-                    <span>{featuredProperty.location}</span>
-                  </p>
-                  <Link href={`/${featuredProperty.slug}`} className="block">
-                    <h3 className="text-2xl md:text-4xl font-serif font-medium leading-[1.15] group-hover:underline">
-                      {featuredProperty.title}
-                    </h3>
-                  </Link>
-                  <p className="text-sm text-[#5A5852] leading-relaxed max-w-[48ch]">
-                    {featuredProperty.summary}
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-3 border-t border-[#D5D0C5] text-xs tabular-nums">
-                  <div>
-                    <span className="block text-[11px] text-[#5A5852]">Escala</span>
-                    <span className="font-semibold">{featuredProperty.primaryMetric}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[11px] text-[#5A5852]">Programa</span>
-                    <span className="font-semibold">{featuredProperty.secondaryMetric}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[11px] text-[#5A5852]">Estado</span>
-                    <span className="font-semibold">{featuredProperty.tertiaryMetric}</span>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <Link
-                    href={`/${featuredProperty.slug}`}
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-3 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider transition-all duration-200"
-                  >
-                    <span>{SITE_CONFIG.detailCtaLabel}</span>
-                    <PiArrowUpRight className="w-4 h-4 shrink-0" />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 grid-flow-dense gap-x-8 gap-y-12 sm:gap-y-14 pt-12 sm:pt-14">
-            {gridProperties.map((item, idx) => (
-              <Reveal key={item.slug} delay={(idx % 2) * 80} className={bentoSpans[idx % bentoSpans.length]}>
-                <article className="group flex flex-col justify-between h-full space-y-5">
-                  <div className="space-y-4">
-                    <Link
-                      href={`/${item.slug}`}
-                      className="relative aspect-[16/10] overflow-hidden rounded-none block bg-[#ECE8DF]"
-                    >
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        quality={95}
-                        className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
-                        sizes="(max-width: 1024px) 100vw, 55vw"
-                      />
-                    </Link>
-
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2.5 text-xs">
-                      <span className="font-mono text-[#5A5852]">
-                        {item.code} · {item.neighborhood}
-                      </span>
-                      <span className="font-mono font-semibold text-sm text-[#121312] tabular-nums">
-                        {item.priceLabel}
-                      </span>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Link href={`/${item.slug}`} className="block">
-                        <h3 className="text-xl sm:text-2xl font-serif font-medium leading-snug group-hover:underline">
-                          {item.title}
-                        </h3>
-                      </Link>
-                      <p className="text-sm text-[#5A5852] leading-relaxed max-w-[54ch]">
-                        {item.summary}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#D5D0C5] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
-                    <span className="font-medium text-[#121312] tabular-nums">
-                      {item.primaryMetric}
-                    </span>
-                    <Link
-                      href={`/${item.slug}`}
-                      className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline shrink-0 whitespace-nowrap"
-                    >
-                      <span>{SITE_CONFIG.detailCtaLabel}</span>
-                      <PiArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </section>
+        <HomeShowcase />
 
         <section
           id="barrios"

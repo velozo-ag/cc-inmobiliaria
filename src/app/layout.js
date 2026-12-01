@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import { SITE_CONFIG } from "@/data/properties";
 import { Analytics } from "@vercel/analytics/next";
@@ -71,6 +72,12 @@ export default function RootLayout({ children }) {
         <div className="paper-grain" aria-hidden="true" />
         {children}
         <Analytics />
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          type="module"
+          data-cf-beacon='{"token": "e439d72b368c47c3ab7967bde0884312"}'
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

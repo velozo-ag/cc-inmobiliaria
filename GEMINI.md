@@ -21,7 +21,7 @@ Si estas leyendo este documento, acabas de ser inicializado como agente en el re
 - **Lenguaje:** JavaScript (ES6+, `.js` y `.jsx`). No utilizar TypeScript (`.ts` / `.tsx`).
 - **UI Library:** React 19
   - **Server Components por defecto:** `layout.js`, `page.js`, `catalogo/page.js`, `vender/page.js`, `[slug]/page.js`, `not-found.js` y `Footer.jsx` son Server Components para maximizar SEO y LCP.
-  - **Client Components (`"use client"`) aislados:** Solo en componentes con estado, observers o hooks de navegador (`Navbar.jsx`, `Reveal.jsx`, `HeroVideo.jsx`, `CatalogClient.jsx`, `PropertyGallery.jsx`, `PropertyActionsBar.jsx`, `PropertyFloorplan.jsx`, `LocationMap3D.jsx`, `PropertyInquiryForm.jsx`, `ValuationFunnelForm.jsx`).
+  - **Client Components (`"use client"`) aislados:** Solo en componentes con estado, observers o hooks de navegador (`Navbar.jsx`, `Reveal.jsx`, `HeroVideo.jsx`, `HomeShowcase.jsx`, `CatalogClient.jsx`, `PropertyGallery.jsx`, `PropertyActionsBar.jsx`, `PropertyFloorplan.jsx`, `LocationMap3D.jsx`, `PropertyInquiryForm.jsx`, `ValuationFunnelForm.jsx`).
 - **Estilos:** Tailwind CSS v4 (`@tailwindcss/postcss`) configurado en `src/app/globals.css`.
 - **Iconografia:** `react-icons/pi` (Phosphor Icons) exclusivamente.
 - **Imagenes:** `next/image` sirviendo activos locales desde `public/images/`, con `allowedDevOrigins` configurado en `next.config.mjs` para pruebas en red local.
@@ -55,13 +55,14 @@ src/
       Reveal.jsx                 # Wrapper IntersectionObserver con soporte prefers-reduced-motion
     home/
       HeroVideo.jsx              # Video full-bleed responsive (1080p desktop / 720p movil) con poster LCP y pausa discreta
+      HomeShowcase.jsx           # Diptico editorial por tipologia (Departamentos / Casas) + mosaico curado interactivo de hasta 4 unidades
     catalog/
       CatalogClient.jsx          # Buscador compacto en 2 bandas, vista Lista/Mapa, chips de atributos, estrella destacadas y alerta WhatsApp
     property/
       PropertyGallery.jsx        # Visor principal scrolleable con cinta VENTA + collage derecho a altura completa (+N si > 4 fotos) + miniatura de croquis + modal desenfocado
-      PropertyActionsBar.jsx     # Acciones directas de ficha (Croquis interactivo, Ver en el mapa, Compartir, Copiar enlace)
+      PropertyActionsBar.jsx     # Acciones directas de ficha (Croquis interactivo, Ver en el mapa, WhatsApp directo, Copiar enlace)
       PropertyFloorplan.jsx      # Croquis arquitectonico SVG sobre fondo #F4F1EA sin marco (capas Mobiliario/Zonas/Luz natural, zoom, vinculo a foto real y consulta por ambiente)
-      LocationMap3D.jsx          # Mapa callejero MapLibre + OpenFreeMap Liberty (inicio 2D con auto-3D al centrar en pantalla o elegir pin, hover con foto y cinta diagonal VENTA)
+      LocationMap3D.jsx          # Mapa callejero MapLibre + OpenFreeMap Liberty (gestos cooperativos anti scroll-trap movil, inicio 2D con auto-3D, hover con foto y cinta VENTA)
       PropertyInquiryForm.jsx    # Formulario sticky con agenda hibrida (Presencial / Videollamada) hacia WhatsApp
     valuation/
       ValuationFunnelForm.jsx    # Embudo progresivo de tasacion en 2 pasos con canal preferido hacia WhatsApp
