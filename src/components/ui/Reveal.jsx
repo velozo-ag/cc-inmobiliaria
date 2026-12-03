@@ -16,12 +16,11 @@ export default function Reveal({ children, className = "", delay = 0 }) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        const entry = entries[0];
+        if (!entry) return;
+        setVisible(entry.isIntersecting);
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
     );
 
     observer.observe(node);
@@ -31,9 +30,9 @@ export default function Reveal({ children, className = "", delay = 0 }) {
   return (
     <div
       ref={ref}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+      style={delay ? { transitionDelay: `${visible ? delay : 0}ms` } : undefined}
       className={`reveal-item transition-[opacity,transform] duration-700 ease-editorial ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+        visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-5 scale-[0.985]"
       } ${className}`}
     >
       {children}

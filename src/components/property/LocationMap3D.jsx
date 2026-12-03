@@ -15,7 +15,7 @@ import {
   PiSpinnerGapLight,
   PiSquareLight,
 } from "react-icons/pi";
-import { PROPERTIES, SITE_CONFIG } from "@/data/properties";
+import { PROPERTIES, SITE_CONFIG, getOperationBadgeClass, getOperationLabel } from "@/data/properties";
 
 const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DEFAULT_CITY_CENTER = [-58.8385, -27.4765];
@@ -35,8 +35,8 @@ function applyMarkerStyle(wrap, prop, isSelected, isMuted) {
   wrap.style.opacity = isMuted ? "0.6" : "1";
 
   badge.className = isSelected
-    ? "inline-flex items-stretch bg-[#121312] text-white font-mono text-[11px] font-semibold tracking-tight border border-[#121312] shadow-[0_6px_16px_rgba(18,19,18,0.28)] whitespace-nowrap transition-transform duration-200 -translate-y-0.5"
-    : "inline-flex items-stretch bg-[#F4F1EA] text-[#121312] font-mono text-[10px] font-semibold tracking-tight border border-[#121312]/75 shadow-[0_4px_10px_rgba(18,19,18,0.14)] whitespace-nowrap hover:bg-[#121312] hover:text-white hover:-translate-y-0.5 transition-all duration-200";
+    ? "inline-flex items-stretch bg-[#121312] text-white text-[11px] font-semibold tracking-tight tabular-nums border border-[#121312] shadow-[0_6px_16px_rgba(18,19,18,0.28)] whitespace-nowrap transition-transform duration-200 -translate-y-0.5"
+    : "inline-flex items-stretch bg-[#F4F1EA] text-[#121312] text-[10px] font-semibold tracking-tight tabular-nums border border-[#121312]/75 shadow-[0_4px_10px_rgba(18,19,18,0.14)] whitespace-nowrap hover:bg-[#121312] hover:text-white hover:-translate-y-0.5 transition-all duration-200";
 
   accent.className = isSelected ? "w-1.5 bg-[#A80038] shrink-0" : "w-1 bg-[#A80038] shrink-0";
   tip.style.borderTop = isSelected ? "6px solid #121312" : "5px solid #121312";
@@ -106,16 +106,29 @@ export default function LocationMap3D({
   const markersRef = useRef(new Map());
   const auto3DTriggeredRef = useRef(false);
   const manual2DOverrideRef = useRef(false);
+  const visiblePropertiesRef = useRef([]);
+  const is3DRef = useRef(false);
+  const hasFittedOnceRef = useRef(false);
 
   const neighborhoods = useMemo(() => {
     const unique = Array.from(new Set(properties.map((p) => p.neighborhood).filter(Boolean)));
     return ["Todos", ...unique];
   }, [properties]);
 
+  const effectiveZoneFilter = neighborhoods.includes(zoneFilter) ? zoneFilter : "Todos";
+
   const visibleProperties = useMemo(() => {
-    if (isSingleMode || zoneFilter === "Todos") return properties;
-    return properties.filter((p) => p.neighborhood === zoneFilter);
-  }, [isSingleMode, zoneFilter, properties]);
+    if (isSingleMode || effectiveZoneFilter === "Todos") return properties;
+    return properties.filter((p) => p.neighborhood === effectiveZoneFilter);
+  }, [isSingleMode, effectiveZoneFilter, properties]);
+
+  useEffect(() => {
+    visiblePropertiesRef.current = visibleProperties;
+  }, [visibleProperties]);
+
+  useEffect(() => {
+    is3DRef.current = is3D;
+  }, [is3D]);
 
   const propsKey = visibleProperties.map((p) => p.slug).join(",");
 
@@ -163,7 +176,7 @@ export default function LocationMap3D({
 
     const bounds = new ml.LngLatBounds();
     coordsList.forEach((c) => bounds.extend([c.lng, c.lat]));
-    if (zoneFilter === "Todos") {
+    if (effectiveZoneFilter === "Todos") {
       bounds.extend([SITE_CONFIG.officeCoords.lng, SITE_CONFIG.officeCoords.lat]);
     }
 
@@ -208,8 +221,9 @@ export default function LocationMap3D({
     let map = null;
     let resizeObserver = null;
     let rafId = 0;
-    const markerMap = new Map();
+    const activeMarkers = markersRef.current;
     auto3DTriggeredRef.current = false;
+    hasFittedOnceRef.current = false;
 
     import("maplibre-gl")
       .then((maplibregl) => {
@@ -220,8 +234,9 @@ export default function LocationMap3D({
           maplibregl.setWorkerUrl(`${window.location.origin}/maplibre-gl-worker.js`);
         }
 
+        const initialList = visiblePropertiesRef.current;
         const focusProp =
-          properties.find((p) => p.slug === activeSlug) || visibleProperties[0] || null;
+          properties.find((p) => p.slug === activeSlug) || initialList[0] || null;
         const startCenter =
           isSingleMode && focusProp?.mapCoords
             ? [focusProp.mapCoords.lng, focusProp.mapCoords.lat]
@@ -260,7 +275,8 @@ export default function LocationMap3D({
           }
           map.resize();
           if (!isSingleMode) {
-            fitBoundsForList(visibleProperties, true, 0);
+            fitBoundsForList(visiblePropertiesRef.current, true, 0);
+            hasFittedOnceRef.current = true;
           }
         });
 
@@ -274,65 +290,12 @@ export default function LocationMap3D({
 
         const officeEl = document.createElement("div");
         officeEl.className =
-          "px-2 py-0.5 bg-[#121312] text-white font-mono text-[10px] tracking-tight border border-white/50 whitespace-nowrap pointer-events-none";
+          "px-2 py-0.5 bg-[#121312] text-white text-[10px] font-medium tracking-tight border border-white/50 whitespace-nowrap pointer-events-none";
         officeEl.textContent = "Oficina · Don Bosco 1180";
 
         new maplibregl.Marker({ element: officeEl, anchor: "bottom" })
           .setLngLat([SITE_CONFIG.officeCoords.lng, SITE_CONFIG.officeCoords.lat])
           .addTo(map);
-
-        visibleProperties.forEach((prop) => {
-          if (!prop.mapCoords) return;
-          const isSel = prop.slug === (activeSlug || selectedSlug || visibleProperties[0]?.slug);
-          const isMuted = isSingleMode && !isSel;
-
-          const node = buildMarkerNode(
-            prop,
-            isSel,
-            isMuted,
-            () => {
-              setSelectedSlug(prop.slug);
-              setHoveredCard(null);
-              const use3D = !manual2DOverrideRef.current;
-              if (use3D && map.getLayer("building-3d")) {
-                map.setLayoutProperty("building-3d", "visibility", "visible");
-                setIs3D(true);
-              }
-              map.flyTo({
-                center: [prop.mapCoords.lng, prop.mapCoords.lat],
-                zoom: 16.3,
-                pitch: use3D ? 48 : 0,
-                bearing: use3D ? -16 : 0,
-                duration: 900,
-                essential: true,
-              });
-            },
-            () => {
-              if (!map) return;
-              if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-              const point = map.project([prop.mapCoords.lng, prop.mapCoords.lat]);
-              const rect = container.getBoundingClientRect();
-              const halfW = 128;
-              const clampedX = Math.min(Math.max(point.x, halfW), Math.max(halfW, rect.width - halfW));
-              const placeBelow = point.y < 265;
-              const topY = placeBelow
-                ? Math.min(point.y + 12, Math.max(12, rect.height - 255))
-                : point.y - 38;
-              setHoveredCard({ prop, x: clampedX, y: topY, placeBelow });
-            },
-            () => {
-              setHoveredCard((curr) => (curr?.prop?.slug === prop.slug ? null : curr));
-            }
-          );
-
-          const marker = new maplibregl.Marker({ element: node, anchor: "bottom" })
-            .setLngLat([prop.mapCoords.lng, prop.mapCoords.lat])
-            .addTo(map);
-
-          markerMap.set(prop.slug, { marker, element: node, prop });
-        });
-
-        markersRef.current = markerMap;
 
         resizeObserver = new ResizeObserver(() => {
           if (map) map.resize();
@@ -347,12 +310,82 @@ export default function LocationMap3D({
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
-      markerMap.clear();
+      activeMarkers.forEach(({ marker }) => marker.remove());
+      activeMarkers.clear();
       if (map) map.remove();
       mapRef.current = null;
+      setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSlug, propsKey, tall]);
+  }, [activeSlug, tall]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const ml = maplibreglRef.current;
+    const container = containerRef.current;
+    if (!map || !ml || !container || !mapReady) return;
+
+    markersRef.current.forEach(({ marker }) => marker.remove());
+    markersRef.current.clear();
+    setHoveredCard(null);
+
+    const list = visiblePropertiesRef.current;
+    list.forEach((prop) => {
+      if (!prop.mapCoords) return;
+      const isSel = prop.slug === (activeSlug || selectedProperty?.slug);
+      const isMuted = isSingleMode && !isSel;
+
+      const node = buildMarkerNode(
+        prop,
+        isSel,
+        isMuted,
+        () => {
+          setSelectedSlug(prop.slug);
+          setHoveredCard(null);
+          const use3D = !manual2DOverrideRef.current;
+          if (use3D && map.getLayer("building-3d")) {
+            map.setLayoutProperty("building-3d", "visibility", "visible");
+            setIs3D(true);
+          }
+          map.flyTo({
+            center: [prop.mapCoords.lng, prop.mapCoords.lat],
+            zoom: 16.3,
+            pitch: use3D ? 48 : 0,
+            bearing: use3D ? -16 : 0,
+            duration: 900,
+            essential: true,
+          });
+        },
+        () => {
+          if (!map) return;
+          if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+          const point = map.project([prop.mapCoords.lng, prop.mapCoords.lat]);
+          const rect = container.getBoundingClientRect();
+          const halfW = 128;
+          const clampedX = Math.min(Math.max(point.x, halfW), Math.max(halfW, rect.width - halfW));
+          const placeBelow = point.y < 265;
+          const topY = placeBelow
+            ? Math.min(point.y + 12, Math.max(12, rect.height - 255))
+            : point.y - 38;
+          setHoveredCard({ prop, x: clampedX, y: topY, placeBelow });
+        },
+        () => {
+          setHoveredCard((curr) => (curr?.prop?.slug === prop.slug ? null : curr));
+        }
+      );
+
+      const marker = new ml.Marker({ element: node, anchor: "bottom" })
+        .setLngLat([prop.mapCoords.lng, prop.mapCoords.lat])
+        .addTo(map);
+
+      markersRef.current.set(prop.slug, { marker, element: node, prop });
+    });
+
+    if (!isSingleMode && hasFittedOnceRef.current) {
+      fitBoundsForList(list, false, is3DRef.current ? 48 : 0);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [propsKey, mapReady, activeSlug, isSingleMode]);
 
   useEffect(() => {
     if (!mapReady || auto3DTriggeredRef.current || manual2DOverrideRef.current) return;
@@ -412,8 +445,7 @@ export default function LocationMap3D({
   };
 
   const handleZoneChange = (hood) => {
-    if (hood === zoneFilter) return;
-    setMapReady(false);
+    if (hood === effectiveZoneFilter) return;
     setHoveredCard(null);
     setZoneFilter(hood);
   };
@@ -440,7 +472,7 @@ export default function LocationMap3D({
       />
       <div className="relative z-10 flex flex-col items-center gap-2.5 px-6 py-5 bg-[#F4F1EA]/95 border border-[#D5D0C5] text-center">
         <PiSpinnerGapLight className="w-6 h-6 text-[var(--brand-accent)] animate-spin" />
-        <p className="text-xs font-mono uppercase tracking-wider text-[#121312]">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#121312]">
           Cargando mapa callejero
         </p>
         <p className="text-[11px] text-[#5A5852]">
@@ -467,14 +499,15 @@ export default function LocationMap3D({
           sizes="240px"
         />
         <span
-          aria-hidden="true"
-          className="absolute top-3 -left-8 w-28 py-0.5 bg-[#A80038] text-white font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-center -rotate-45 shadow-sm"
+          className={`pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
+            hoveredCard.prop
+          )}`}
         >
-          Venta
+          {getOperationLabel(hoveredCard.prop)}
         </span>
       </div>
       <div className="p-3 space-y-1">
-        <div className="flex items-center justify-between text-[10px] font-mono">
+        <div className="flex items-center justify-between text-[10px] tabular-nums">
           <span className="text-[var(--brand-accent)] font-semibold">
             {hoveredCard.prop.code} · {hoveredCard.prop.neighborhood}
           </span>
@@ -506,7 +539,7 @@ export default function LocationMap3D({
                 type="button"
                 onClick={() => handleZoneChange(hood)}
                 className={`px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-                  zoneFilter === hood
+                  effectiveZoneFilter === hood
                     ? "bg-[#121312] text-white border-[#121312]"
                     : "bg-[#F4F1EA] text-[#5A5852] border-[#D5D0C5] hover:text-[#121312]"
                 }`}
@@ -543,7 +576,7 @@ export default function LocationMap3D({
           <button
             type="button"
             onClick={handleToggle3D}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-mono transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 border text-xs font-medium tabular-nums transition-colors cursor-pointer ${
               is3D
                 ? "bg-[#121312] text-white border-[#121312]"
                 : "bg-white text-[#121312] border-[#D5D0C5] hover:border-[#121312]"
@@ -623,10 +656,14 @@ export default function LocationMap3D({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D5D0C5]">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D5D0C5] ${
+            tall ? "lg:h-[620px]" : "lg:h-[580px]"
+          }`}
+        >
           <div
             className={`lg:col-span-8 relative w-full bg-[#ECE8DF] overflow-hidden ${
-              tall ? "h-[380px] sm:h-[480px] lg:h-[600px]" : "h-[340px] sm:h-[430px] lg:h-[480px]"
+              tall ? "h-[380px] sm:h-[480px] lg:h-full" : "h-[340px] sm:h-[430px] lg:h-full"
             }`}
           >
             {mapError ? (
@@ -645,19 +682,19 @@ export default function LocationMap3D({
               </div>
             ) : (
               <>
-                <div ref={containerRef} className="w-full h-full" />
+                <div ref={containerRef} className="w-full h-full lg:absolute lg:inset-0" />
                 {hoverPreviewCard}
                 {loadingOverlay}
               </>
             )}
           </div>
 
-          <div className="lg:col-span-4 p-4 sm:p-5 md:p-6 flex flex-col justify-between gap-5 bg-[#F4F1EA]/45">
+          <div className="lg:col-span-4 p-4 sm:p-5 lg:h-full lg:overflow-y-auto flex flex-col justify-between gap-4 bg-[#F4F1EA]/45">
             {selectedProperty ? (
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <Link
                   href={`/${selectedProperty.slug}`}
-                  className="relative aspect-[16/10] block overflow-hidden bg-[#ECE8DF]"
+                  className="relative aspect-[16/10] shrink-0 block overflow-hidden bg-[#ECE8DF]"
                 >
                   <Image
                     src={selectedProperty.image}
@@ -668,14 +705,15 @@ export default function LocationMap3D({
                     sizes="(max-width: 1024px) 100vw, 30vw"
                   />
                   <span
-                    aria-hidden="true"
-                    className="absolute top-3 -left-8 w-28 py-0.5 bg-[#A80038] text-white font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-center -rotate-45 shadow-sm"
+                    className={`pointer-events-none absolute top-3 left-3 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
+                      selectedProperty
+                    )}`}
                   >
-                    Venta
+                    {getOperationLabel(selectedProperty)}
                   </span>
                 </Link>
 
-                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2 text-xs font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2 text-xs tabular-nums">
                   <span className="text-[var(--brand-accent)] font-semibold">
                     {selectedProperty.code} · {selectedProperty.neighborhood}
                   </span>
@@ -684,11 +722,11 @@ export default function LocationMap3D({
                   </span>
                 </div>
 
-                <div className="space-y-1.5">
-                  <h4 className="text-lg font-serif font-medium text-[#121312] leading-snug">
+                <div className="space-y-1">
+                  <h4 className="text-lg font-serif font-medium text-[#121312] leading-snug line-clamp-2">
                     {selectedProperty.title}
                   </h4>
-                  <p className="text-xs text-[#5A5852]">{selectedProperty.location}</p>
+                  <p className="text-xs text-[#5A5852] truncate">{selectedProperty.location}</p>
                   <p className="text-xs font-medium text-[#121312] tabular-nums">
                     {selectedProperty.primaryMetric} · {selectedProperty.secondaryMetric}
                   </p>
@@ -703,7 +741,7 @@ export default function LocationMap3D({
                         setSelectedSlug(prop.slug);
                         flyToProperty(prop, true);
                       }}
-                      className={`px-2 py-1 text-[11px] font-mono border transition-colors cursor-pointer ${
+                      className={`px-2 py-1 text-[11px] font-medium tabular-nums border transition-colors cursor-pointer ${
                         selectedProperty.slug === prop.slug
                           ? "bg-[#121312] text-white border-[#121312]"
                           : "bg-white text-[#121312] border-[#D5D0C5] hover:border-[#121312]"

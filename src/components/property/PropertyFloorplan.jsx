@@ -137,7 +137,7 @@ function BlueprintSvg({
             y="-4"
             textAnchor="middle"
             fontSize="7"
-            fontFamily="monospace"
+            fontFamily="var(--font-jakarta), sans-serif"
             fill="#A80038"
           >
             INGRESO DE LUZ ({orientation})
@@ -212,7 +212,7 @@ function BlueprintSvg({
                   y={cy + 3}
                   textAnchor="middle"
                   fontSize={room.w < 68 ? "7.2" : "8.5"}
-                  fontFamily="monospace"
+                  fontFamily="var(--font-jakarta), sans-serif"
                   fontWeight={isSelected ? "700" : "600"}
                   fill={isSelected ? "#FFFFFF" : "#121312"}
                   pointerEvents="none"
@@ -234,7 +234,7 @@ export function PropertyFloorplanPreview({ item }) {
 
   return (
     <div className="w-full h-full bg-[#F4F1EA] p-3 flex flex-col justify-between gap-1.5 text-left">
-      <div className="flex items-center justify-between text-[10px] font-mono text-[#5A5852]">
+      <div className="flex items-center justify-between text-[10px] text-[#5A5852]">
         <span className="uppercase tracking-wider text-[#121312] font-semibold">
           Croquis · {rooms.length} amb.
         </span>
@@ -245,7 +245,7 @@ export function PropertyFloorplanPreview({ item }) {
         <BlueprintSvg rooms={rooms} compact showFurniture showZones />
       </div>
 
-      <div className="flex items-center justify-between pt-1.5 border-t border-[#D5D0C5] text-[10px] font-mono">
+      <div className="flex items-center justify-between pt-1.5 border-t border-[#D5D0C5] text-[10px]">
         <span className="text-[#5A5852] truncate">{item.primaryMetric}</span>
         <span className="text-[var(--brand-accent)] font-semibold shrink-0 inline-flex items-center gap-1">
           <span>Ampliar</span>
@@ -286,7 +286,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-[#5A5852]">
           <span className="font-semibold text-[#121312]">{floorplan.scaleLabel}</span>
           <span className="text-[#D5D0C5]">|</span>
-          <span className="inline-flex items-center gap-1 font-mono">
+          <span className="inline-flex items-center gap-1 font-medium">
             <PiCompassLight className="w-3.5 h-3.5 text-[var(--brand-accent)] shrink-0" />
             <span>Norte ref. {floorplan.orientation}</span>
           </span>
@@ -344,7 +344,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
             <button
               type="button"
               onClick={() => setZoom(1)}
-              className="px-2 py-1 text-[11px] font-mono border-x border-[#D5D0C5] hover:bg-white cursor-pointer tabular-nums"
+              className="px-2 py-1 text-[11px] font-medium border-x border-[#D5D0C5] hover:bg-white cursor-pointer tabular-nums"
             >
               {Math.round(zoom * 100)}%
             </button>
@@ -382,7 +382,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
             </div>
           </div>
 
-          <p className="px-4 py-2.5 border-t border-[#D5D0C5] bg-[#ECE8DF]/40 text-[10px] font-mono text-[#5A5852] leading-relaxed">
+          <p className="px-4 py-2.5 border-t border-[#D5D0C5] bg-[#ECE8DF]/40 text-[10px] text-[#5A5852] leading-relaxed">
             Croquis esquemático orientativo sin escala métrica definitiva. Seleccioná un ambiente para ver su foto y consultar medidas.
           </p>
         </div>
@@ -404,7 +404,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
                     <button
                       type="button"
                       onClick={() => onOpenPhoto(photoIdx)}
-                      className="absolute bottom-2 right-2 px-2.5 py-1 bg-[#121312]/85 hover:bg-[var(--brand-accent)] text-white text-[10px] font-mono uppercase tracking-wider inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="absolute bottom-2 right-2 px-2.5 py-1 bg-[#121312]/85 hover:bg-[var(--brand-accent)] text-white text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <PiArrowsOutSimpleLight className="w-3 h-3" />
                       <span>Ver foto</span>
@@ -413,7 +413,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="block text-[10px] font-mono uppercase tracking-wider text-[var(--brand-accent)]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
                     {KIND_STYLES[activeRoom.kind]?.label || "Ambiente"}
                   </span>
                   <h4 className="text-lg font-serif font-medium text-[#121312]">
@@ -440,7 +440,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
                   >
                     <span className="truncate">{room.label}</span>
                     <span
-                      className={`font-mono text-[10px] shrink-0 ${
+                      className={`text-[10px] shrink-0 ${
                         active ? "text-white/80" : "text-[#5A5852]"
                       }`}
                     >

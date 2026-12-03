@@ -2,7 +2,6 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import { SITE_CONFIG } from "@/data/properties";
-import { Analytics } from "@vercel/analytics/next";
 
 const jakarta = localFont({
   src: "./fonts/PlusJakartaSans-Variable.woff2",
@@ -13,26 +12,9 @@ const jakarta = localFont({
 });
 
 const newsreader = localFont({
-  src: [
-    {
-      path: "./fonts/Newsreader-Variable.woff2",
-      weight: "200 800",
-      style: "normal",
-    },
-    {
-      path: "./fonts/Newsreader-Italic-Variable.woff2",
-      weight: "200 800",
-      style: "italic",
-    },
-  ],
+  src: "./fonts/Newsreader-Variable.woff2",
   variable: "--font-newsreader",
-  display: "swap",
-});
-
-const jetbrains = localFont({
-  src: "./fonts/JetBrainsMono-Variable.woff2",
-  variable: "--font-jetbrains",
-  weight: "100 800",
+  weight: "200 800",
   style: "normal",
   display: "swap",
 });
@@ -56,7 +38,7 @@ export default function RootLayout({ children }) {
     <html
       lang="es"
       data-scroll-behavior="smooth"
-      className={`${jakarta.variable} ${newsreader.variable} ${jetbrains.variable}`}
+      className={`${jakarta.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
       <body
@@ -71,7 +53,6 @@ export default function RootLayout({ children }) {
         </a>
         <div className="paper-grain" aria-hidden="true" />
         {children}
-        <Analytics />
         <Script
           src="https://static.cloudflareinsights.com/beacon.min.js"
           type="module"

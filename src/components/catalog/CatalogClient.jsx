@@ -14,7 +14,15 @@ import {
   PiWhatsappLogoLight,
 } from "react-icons/pi";
 import LocationMap3D from "@/components/property/LocationMap3D";
-import { PROPERTIES, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
+import Reveal from "@/components/ui/Reveal";
+import {
+  PROPERTIES,
+  SITE_CONFIG,
+  buildWhatsAppUrl,
+  getOperationBadgeClass,
+  getOperationLabel,
+  matchesOperationFilter,
+} from "@/data/properties";
 
 function matchesFilter(value, selected) {
   if (!selected || selected === "Todas") return true;
@@ -26,6 +34,7 @@ function matchesFilter(value, selected) {
 
 export default function CatalogClient({ initialFilters = {} }) {
   const { searchLabels } = SITE_CONFIG.hero;
+  const [selectedOperation, setSelectedOperation] = useState(initialFilters.operacion || "Todas");
   const [selectedCategory, setSelectedCategory] = useState(initialFilters.categoria || "Todas");
   const [selectedZone, setSelectedZone] = useState(initialFilters.zona || "Todas");
   const [selectedType, setSelectedType] = useState(initialFilters.tipo || "Todas");
@@ -40,6 +49,7 @@ export default function CatalogClient({ initialFilters = {} }) {
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = PROPERTIES.filter((item) => {
+      const matchOp = matchesOperationFilter(item, selectedOperation);
       const matchCat = matchesFilter(item.category, selectedCategory);
       const matchZone = matchesFilter(item.zoneFilter, selectedZone);
       const matchType = matchesFilter(item.typeFilter, selectedType);
@@ -55,6 +65,7 @@ export default function CatalogClient({ initialFilters = {} }) {
         item.summary.toLowerCase().includes(query);
 
       return (
+        matchOp &&
         matchCat &&
         matchZone &&
         matchType &&
@@ -73,6 +84,7 @@ export default function CatalogClient({ initialFilters = {} }) {
     }
     return list;
   }, [
+    selectedOperation,
     selectedCategory,
     selectedZone,
     selectedType,
@@ -84,6 +96,7 @@ export default function CatalogClient({ initialFilters = {} }) {
   ]);
 
   const handleReset = () => {
+    setSelectedOperation("Todas");
     setSelectedCategory("Todas");
     setSelectedZone("Todas");
     setSelectedType("Todas");
@@ -100,7 +113,7 @@ export default function CatalogClient({ initialFilters = {} }) {
       `Hola ${SITE_CONFIG.brandName}, quiero dejar registrada una búsqueda activa para que me avisen cuando ingrese una propiedad compatible.`,
       alertWish.trim()
         ? `Qué estoy buscando: ${alertWish.trim()}`
-        : `Preferencia actual: ${selectedCategory}, zona ${selectedZone}, rango ${selectedType}.`,
+        : `Preferencia actual: ${selectedOperation}, ${selectedCategory}, zona ${selectedZone}, rango ${selectedType}.`,
     ].join("\n");
     window.open(buildWhatsAppUrl(text), "_blank", "noopener,noreferrer");
   };
@@ -109,8 +122,8 @@ export default function CatalogClient({ initialFilters = {} }) {
     <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-8 pb-24">
       <div className="pb-6 mb-10 border-b border-[#D5D0C5] space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div className="sm:col-span-2 lg:col-span-4 space-y-1">
-            <label htmlFor="catalog-search" className="block text-[11px] font-mono text-[#5A5852]">
+          <div className="sm:col-span-2 lg:col-span-2 space-y-1">
+            <label htmlFor="catalog-search" className="block text-[11px] font-medium text-[#5A5852]">
               Código, calle o barrio
             </label>
             <div className="relative">
@@ -120,14 +133,32 @@ export default function CatalogClient({ initialFilters = {} }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ej: CC-03, Belgrano, Santa Rita..."
+                placeholder="Ej: CC-03, Belgrano..."
                 className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] placeholder:text-[#5A5852]/70 focus:outline-none focus:border-[var(--brand-accent)]"
               />
             </div>
           </div>
 
           <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-category" className="block text-[11px] font-mono text-[#5A5852]">
+            <label htmlFor="catalog-operation" className="block text-[11px] font-medium text-[#5A5852]">
+              {searchLabels.operationLabel}
+            </label>
+            <select
+              id="catalog-operation"
+              value={selectedOperation}
+              onChange={(e) => setSelectedOperation(e.target.value)}
+              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+            >
+              {searchLabels.operationOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="lg:col-span-2 space-y-1">
+            <label htmlFor="catalog-category" className="block text-[11px] font-medium text-[#5A5852]">
               {searchLabels.field1Label}
             </label>
             <select
@@ -145,7 +176,7 @@ export default function CatalogClient({ initialFilters = {} }) {
           </div>
 
           <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-zone" className="block text-[11px] font-mono text-[#5A5852]">
+            <label htmlFor="catalog-zone" className="block text-[11px] font-medium text-[#5A5852]">
               {searchLabels.field2Label}
             </label>
             <select
@@ -163,7 +194,7 @@ export default function CatalogClient({ initialFilters = {} }) {
           </div>
 
           <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-type" className="block text-[11px] font-mono text-[#5A5852]">
+            <label htmlFor="catalog-type" className="block text-[11px] font-medium text-[#5A5852]">
               {searchLabels.field3Label}
             </label>
             <select
@@ -181,7 +212,7 @@ export default function CatalogClient({ initialFilters = {} }) {
           </div>
 
           <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-sort" className="block text-[11px] font-mono text-[#5A5852]">
+            <label htmlFor="catalog-sort" className="block text-[11px] font-medium text-[#5A5852]">
               Ordenar
             </label>
             <select
@@ -232,7 +263,8 @@ export default function CatalogClient({ initialFilters = {} }) {
             >
               Hasta USD 100.000
             </button>
-            {(selectedCategory !== "Todas" ||
+            {(selectedOperation !== "Todas" ||
+              selectedCategory !== "Todas" ||
               selectedZone !== "Todas" ||
               selectedType !== "Todas" ||
               onlyGarage ||
@@ -286,10 +318,26 @@ export default function CatalogClient({ initialFilters = {} }) {
         </div>
       </div>
 
-      {viewMode === "mapa" && filteredItems.length > 0 ? (
-        <LocationMap3D properties={filteredItems} tall />
+      {viewMode === "mapa" ? (
+        <div key="view-mapa" className="animate-view-enter space-y-4">
+          {filteredItems.length === 0 && (
+            <div className="p-4 border border-[#D5D0C5] bg-[#ECE8DF] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="text-[#121312]">
+                No hay {SITE_CONFIG.unitPlural.toLowerCase()} que coincidan con esa combinación.
+              </span>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-3 py-1.5 bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white font-semibold uppercase tracking-wider cursor-pointer transition-colors"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+          )}
+          <LocationMap3D properties={filteredItems} tall />
+        </div>
       ) : filteredItems.length === 0 ? (
-        <div className="py-16 text-center space-y-4 border-b border-[#D5D0C5]">
+        <div key="view-empty" className="animate-view-enter py-16 text-center space-y-4 border-b border-[#D5D0C5]">
           <p className="text-2xl font-serif font-medium">
             No hay {SITE_CONFIG.unitPlural.toLowerCase()} que coincidan con esa combinación
           </p>
@@ -299,13 +347,13 @@ export default function CatalogClient({ initialFilters = {} }) {
           <button
             type="button"
             onClick={handleReset}
-            className="px-6 py-3 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors"
+            className="px-6 py-3 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors"
           >
             Ver todas las opciones
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+        <div key="view-lista" className="animate-view-enter grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
           {filteredItems.map((item, idx) => {
             const itemWaUrl = buildWhatsAppUrl(
               `Hola ${SITE_CONFIG.brandName}, consulto por: ${item.title} (${item.code}).`
@@ -313,7 +361,8 @@ export default function CatalogClient({ initialFilters = {} }) {
             const photoCount = item.gallery?.length || 1;
 
             return (
-              <article key={item.slug} className="group flex flex-col justify-between space-y-5">
+              <Reveal key={item.slug} delay={(idx % 2) * 80} className="h-full">
+                <article className="group h-full flex flex-col justify-between space-y-5">
                 <div className="space-y-4">
                   <Link
                     href={`/${item.slug}`}
@@ -328,21 +377,28 @@ export default function CatalogClient({ initialFilters = {} }) {
                       className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
+                    <span
+                      className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
+                        item
+                      )}`}
+                    >
+                      {getOperationLabel(item)}
+                    </span>
                   </Link>
 
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2.5 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[#5A5852]">
+                    <span className="inline-flex items-center gap-1.5 text-[#5A5852] tabular-nums">
                       {item.pinned && (
                         <PiStarFill
-                          className="w-3.5 h-3.5 text-amber-500 shrink-0"
+                          className="w-3.5 h-3.5 text-[var(--brand-gold-accent)] shrink-0"
                           aria-label="Propiedad destacada"
                         />
                       )}
                       <span>
-                        {item.code} · {item.category} ({photoCount} fotos)
+                        {item.code} · {getOperationLabel(item)} · {item.category} ({photoCount} fotos)
                       </span>
                     </span>
-                    <span className="font-mono font-semibold text-sm text-[#121312] tabular-nums">
+                    <span className="font-semibold text-sm text-[#121312] tabular-nums">
                       {item.priceLabel}
                     </span>
                   </div>
@@ -392,16 +448,17 @@ export default function CatalogClient({ initialFilters = {} }) {
                     </Link>
                   </div>
                 </div>
-              </article>
+                </article>
+              </Reveal>
             );
           })}
         </div>
       )}
 
-      <section className="mt-16 sm:mt-20 border border-[#D5D0C5] bg-[#ECE8DF] p-5 sm:p-7 md:p-10">
+      <Reveal className="mt-16 sm:mt-20 border border-[#D5D0C5] bg-[#ECE8DF] p-5 sm:p-7 md:p-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-5 space-y-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-[var(--brand-accent)]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
               Acceso anticipado a ingresos
             </span>
             <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight">
@@ -433,7 +490,7 @@ export default function CatalogClient({ initialFilters = {} }) {
             </button>
           </form>
         </div>
-      </section>
+      </Reveal>
     </main>
   );
 }

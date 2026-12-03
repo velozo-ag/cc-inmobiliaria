@@ -3,11 +3,11 @@ import Link from "next/link";
 import {
   PiArrowUpRight,
   PiBuildingsLight,
-  PiCarLight,
   PiClockLight,
-  PiKeyLight,
+  PiHandshakeLight,
   PiMapPinLight,
   PiPhoneLight,
+  PiScalesLight,
   PiShieldCheckLight,
   PiWhatsappLogoLight,
 } from "react-icons/pi";
@@ -15,14 +15,16 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HeroVideo from "@/components/home/HeroVideo";
 import HomeShowcase from "@/components/home/HomeShowcase";
+import ContactCallbackForm from "@/components/home/ContactCallbackForm";
+import Reveal from "@/components/ui/Reveal";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import { NEIGHBORHOODS, PROPERTIES, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
 
 const HIGHLIGHT_ICONS = {
   buildings: PiBuildingsLight,
-  key: PiKeyLight,
   shield: PiShieldCheckLight,
-  car: PiCarLight,
+  scales: PiScalesLight,
+  handshake: PiHandshakeLight,
 };
 
 export default function HomePage() {
@@ -37,7 +39,7 @@ export default function HomePage() {
       <Navbar />
 
       <main id="contenido-principal" className="flex-1 overflow-x-clip">
-        <section className="relative w-full min-h-[calc(100dvh-6.75rem)] md:min-h-[calc(100dvh-5rem)] flex flex-col justify-end overflow-hidden bg-[#1D1E1C] text-white pt-10 sm:pt-16 pb-8 md:pb-12">
+        <section className="relative w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#1D1E1C] text-white pt-32 sm:pt-36 md:pt-28 pb-12 md:pb-16">
           <HeroVideo
             poster={hero.image}
             desktopSrc={hero.videoDesktopUrl}
@@ -47,23 +49,21 @@ export default function HomePage() {
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#121312]/85 via-[#121312]/30 to-[#121312]/10"
+            className="absolute inset-0 bg-gradient-to-t from-[#121312]/90 via-[#121312]/60 to-[#121312]/40"
           />
 
-          <div className="relative z-10 max-w-7xl w-full mx-auto px-4 space-y-5 sm:space-y-6">
-            <div className="max-w-4xl space-y-3">
-              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-white/85">
-                {hero.eyebrow}
+          <div className="relative z-10 max-w-7xl w-full mx-auto px-4 space-y-6 sm:space-y-8">
+            <div className="max-w-3xl space-y-3.5">
+              <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/80">
+                <span aria-hidden="true" className="w-5 h-0.5 bg-[var(--brand-accent)] shrink-0" />
+                <span>{hero.eyebrow}</span>
               </p>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-medium tracking-tight leading-[1.08] text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
-                {hero.titleMain}{" "}
-                <span className="italic font-normal text-[#F4F1EA] inline-block pb-1">
-                  {hero.titleItalic}
-                </span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-serif font-medium tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
+                {hero.titleMain}
               </h1>
 
-              <p className="text-sm sm:text-base md:text-lg text-white/90 max-w-[48ch] leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]">
+              <p className="text-sm sm:text-base md:text-lg text-white/85 max-w-[54ch] leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]">
                 {hero.subtitle}
               </p>
             </div>
@@ -73,10 +73,30 @@ export default function HomePage() {
               method="GET"
               className="bg-[#D5D0C5] text-[#121312] border border-[#D5D0C5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-px"
             >
+              <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+                <label
+                  htmlFor="hero-operacion"
+                  className="block text-[11px] font-medium text-[#5A5852] mb-1"
+                >
+                  {hero.searchLabels.operationLabel}
+                </label>
+                <select
+                  id="hero-operacion"
+                  name="operacion"
+                  className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
+                >
+                  {hero.searchLabels.operationOptions.map((opt) => (
+                    <option key={opt} value={opt === "Todas" ? "" : opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="lg:col-span-3 p-3.5 lg:p-4 bg-[#F4F1EA]">
                 <label
                   htmlFor="hero-categoria"
-                  className="block text-[11px] font-mono text-[#5A5852] mb-1"
+                  className="block text-[11px] font-medium text-[#5A5852] mb-1"
                 >
                   {hero.searchLabels.field1Label}
                 </label>
@@ -93,8 +113,8 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="lg:col-span-4 p-3.5 lg:p-4 bg-[#F4F1EA]">
-                <label htmlFor="hero-zona" className="block text-[11px] font-mono text-[#5A5852] mb-1">
+              <div className="lg:col-span-3 p-3.5 lg:p-4 bg-[#F4F1EA]">
+                <label htmlFor="hero-zona" className="block text-[11px] font-medium text-[#5A5852] mb-1">
                   {hero.searchLabels.field2Label}
                 </label>
                 <select
@@ -110,8 +130,8 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="lg:col-span-3 p-3.5 lg:p-4 bg-[#F4F1EA]">
-                <label htmlFor="hero-tipo" className="block text-[11px] font-mono text-[#5A5852] mb-1">
+              <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+                <label htmlFor="hero-tipo" className="block text-[11px] font-medium text-[#5A5852] mb-1">
                   {hero.searchLabels.field3Label}
                 </label>
                 <select
@@ -127,7 +147,7 @@ export default function HomePage() {
                 </select>
               </div>
 
-              <div className="lg:col-span-2 flex bg-[var(--brand-accent)]">
+              <div className="sm:col-span-2 lg:col-span-2 flex bg-[var(--brand-accent)]">
                 <button
                   type="submit"
                   className="w-full px-5 py-4 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] active:scale-[0.99] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer whitespace-nowrap"
@@ -138,21 +158,30 @@ export default function HomePage() {
               </div>
             </form>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/90">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/tasacion"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/35 bg-[#121312]/50 hover:bg-white hover:text-[#121312] text-white text-xs font-medium transition-colors"
+              >
+                <span>Solicitar tasación</span>
+                <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
               <Link
                 href="/catalogo?vista=mapa"
-                className="inline-flex items-center gap-1.5 hover:text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/25 bg-[#121312]/35 hover:border-white/60 text-white/90 hover:text-white text-xs font-medium transition-colors"
               >
-                <PiMapPinLight className="w-4 h-4" />
-                <span>Explorar en el mapa</span>
+                <PiMapPinLight className="w-3.5 h-3.5 shrink-0" />
+                <span>Ver en el mapa</span>
               </Link>
-              <Link
-                href="/vender"
-                className="inline-flex items-center gap-1.5 hover:text-white underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
+              <a
+                href={whatsappDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-2 py-2.5 text-xs font-medium text-white/85 hover:text-white transition-colors"
               >
-                <span>¿Vendés tu propiedad? Pedir tasación</span>
-                <PiArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+                <PiWhatsappLogoLight className="w-4 h-4 shrink-0" />
+                <span className="tabular-nums">WhatsApp {SITE_CONFIG.phoneDisplay}</span>
+              </a>
             </div>
           </div>
         </section>
@@ -163,46 +192,47 @@ export default function HomePage() {
           id="barrios"
           className="max-w-7xl mx-auto px-4 py-16 sm:py-24 lg:py-28 border-t border-[#D5D0C5]"
         >
-          <div className="space-y-3 max-w-2xl pb-8 sm:pb-10">
+          <Reveal className="space-y-3 max-w-2xl pb-8 sm:pb-10">
             <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
               Ubicación de nuestra cartera en Corrientes Capital
             </h2>
             <p className="text-sm md:text-base text-[#5A5852] leading-relaxed">
               Filtrá por barrio sobre el mapa callejero real para comparar ubicaciones, precios en USD y cercanía a nuestra oficina en Don Bosco 1180.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="mb-8 sm:mb-10">
+          <Reveal delay={80} className="mb-8 sm:mb-10">
             <LocationMap3D />
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
-            {NEIGHBORHOODS.map((hood) => {
+            {NEIGHBORHOODS.map((hood, idx) => {
               const unitCount = PROPERTIES.filter((p) => p.neighborhood === hood.name).length;
               return (
-                <Link
-                  key={hood.name}
-                  href={`/catalogo?zona=${encodeURIComponent(hood.zoneFilter)}`}
-                  className="bg-[#F4F1EA] p-5 sm:p-6 flex flex-col justify-between gap-4 group hover:bg-[#ECE8DF] transition-colors duration-200"
-                >
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#5A5852]">
-                      <span>{hood.priceRange}</span>
-                      <span>
-                        {unitCount} {unitCount === 1 ? "unidad" : "unidades"}
-                      </span>
+                <Reveal key={hood.name} delay={idx * 60} className="bg-[#F4F1EA]">
+                  <Link
+                    href={`/catalogo?zona=${encodeURIComponent(hood.zoneFilter)}`}
+                    className="h-full p-5 sm:p-6 flex flex-col justify-between gap-4 group hover:bg-[#ECE8DF] transition-colors duration-200"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A5852] tabular-nums">
+                        <span>{hood.priceRange}</span>
+                        <span>
+                          {unitCount} {unitCount === 1 ? "unidad" : "unidades"}
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-serif font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
+                        {hood.name}
+                      </h3>
+                      <p className="text-xs text-[#5A5852] leading-relaxed">{hood.character}</p>
                     </div>
-                    <h3 className="text-xl font-serif font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
-                      {hood.name}
-                    </h3>
-                    <p className="text-xs text-[#5A5852] leading-relaxed">{hood.character}</p>
-                  </div>
 
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-                    <span>Ver zona</span>
-                    <PiArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </Link>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
+                      <span>Ver zona</span>
+                      <PiArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </Link>
+                </Reveal>
               );
             })}
           </div>
@@ -213,8 +243,8 @@ export default function HomePage() {
           className="bg-[#ECE8DF] border-t border-[#D5D0C5] py-16 sm:py-24 lg:py-32 px-4"
         >
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--brand-accent)]">
+            <Reveal className="lg:col-span-5 space-y-5">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 {highlightsSection.eyebrow}
               </p>
               <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
@@ -225,30 +255,32 @@ export default function HomePage() {
               </p>
               <div className="pt-2">
                 <Link
-                  href="/vender"
+                  href="/tasacion"
                   className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-5 sm:px-6 py-3.5 rounded-none bg-[#121312] hover:bg-[var(--brand-accent)] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider text-center transition-all duration-200"
                 >
                   <span>{highlightsSection.valuationCtaLabel}</span>
                   <PiArrowUpRight className="w-4 h-4 shrink-0" />
                 </Link>
               </div>
-            </div>
+            </Reveal>
 
             <div className="lg:col-span-7 divide-y divide-[#D5D0C5] border-y border-[#D5D0C5]">
-              {highlightsSection.items.map((item) => {
+              {highlightsSection.items.map((item, idx) => {
                 const IconComponent = HIGHLIGHT_ICONS[item.iconKey] || PiBuildingsLight;
                 return (
-                  <div key={item.title} className="py-6 sm:py-7 flex items-start gap-4 sm:gap-5">
-                    <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 mt-0.5 text-[var(--brand-accent)]" />
-                    <div className="space-y-1.5 min-w-0">
-                      <h3 className="text-base sm:text-lg font-semibold tracking-tight text-[#121312]">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-[#5A5852] leading-relaxed max-w-[54ch]">
-                        {item.description}
-                      </p>
+                  <Reveal key={item.title} delay={idx * 70}>
+                    <div className="py-6 sm:py-7 flex items-start gap-4 sm:gap-5">
+                      <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 mt-0.5 text-[var(--brand-accent)]" />
+                      <div className="space-y-1.5 min-w-0">
+                        <h3 className="text-base sm:text-lg font-semibold tracking-tight text-[#121312]">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-[#5A5852] leading-relaxed max-w-[54ch]">
+                          {item.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </Reveal>
                 );
               })}
             </div>
@@ -257,64 +289,92 @@ export default function HomePage() {
 
         <section
           id="contacto"
-          className="max-w-7xl mx-auto px-4 py-16 sm:py-24 lg:py-28"
+          className="relative overflow-hidden bg-[#1D1E1C] text-white py-20 sm:py-24 lg:py-28 px-4"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <span className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--brand-accent)] block">
-                {ctaBanner.badge}
-              </span>
-              <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.1] text-balance">
+          <Image
+            src={ctaBanner.image}
+            alt={ctaBanner.title}
+            fill
+            quality={85}
+            className="object-cover scale-105"
+            sizes="100vw"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 backdrop-blur-[4px] bg-gradient-to-r from-[#121312]/90 via-[#121312]/78 to-[#121312]/62"
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <Reveal className="lg:col-span-6 space-y-6">
+              <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/80">
+                <span aria-hidden="true" className="w-5 h-0.5 bg-[var(--brand-accent)] shrink-0" />
+                <span>{ctaBanner.badge}</span>
+              </p>
+
+              <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
                 {ctaBanner.title}
               </h2>
-              <p className="text-sm sm:text-base text-[#5A5852] leading-relaxed max-w-[46ch]">
+
+              <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-[46ch]">
                 {ctaBanner.description}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-y border-[#D5D0C5] text-xs text-[#5A5852]">
-                <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiMapPinLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                    Oficina comercial
-                  </span>
-                  <p>{SITE_CONFIG.addressDisplay}</p>
-                </div>
-                <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                    Horarios y teléfono
-                  </span>
-                  <p className="inline-flex items-center gap-1.5 font-mono">
-                    <PiPhoneLight className="w-3.5 h-3.5 shrink-0" />
-                    <span>{SITE_CONFIG.phoneDisplay}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-5 sm:px-7 py-4 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider text-center transition-all duration-200"
+                  className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-6 py-4 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider text-center transition-all duration-200"
                 >
                   <PiWhatsappLogoLight className="w-5 h-5 shrink-0" />
                   <span>{ctaBanner.buttonLabel}</span>
                   <PiArrowUpRight className="w-4 h-4 shrink-0" />
                 </a>
-              </div>
-            </div>
 
-            <div className="lg:col-span-6 relative aspect-[16/10] overflow-hidden rounded-none bg-[#ECE8DF]">
-              <Image
-                src={ctaBanner.image}
-                alt={ctaBanner.title}
-                fill
-                quality={95}
-                className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
+                <a
+                  href={SITE_CONFIG.phones[0].href}
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-4 rounded-none border border-white/35 bg-[#121312]/40 hover:bg-white hover:text-[#121312] text-white text-xs font-semibold uppercase tracking-wider text-center transition-colors tabular-nums"
+                >
+                  <PiPhoneLight className="w-4 h-4 shrink-0" />
+                  <span>Llamar {SITE_CONFIG.phones[0].display}</span>
+                </a>
+              </div>
+            </Reveal>
+
+            <Reveal
+              delay={90}
+              className="lg:col-span-6 bg-[#121312]/55 backdrop-blur-md border border-white/15 p-6 sm:p-8 space-y-6"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-5 border-b border-white/15 text-xs text-white/80">
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <PiMapPinLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
+                    Oficina comercial
+                  </span>
+                  <p>{SITE_CONFIG.addressDisplay}</p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
+                    Teléfonos directos
+                  </span>
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                    <a href={SITE_CONFIG.phones[0].href} className="text-white hover:underline">
+                      {SITE_CONFIG.phones[0].display}
+                    </a>
+                    <span className="text-white/50">·</span>
+                    <a href={SITE_CONFIG.phones[1].href} className="text-white hover:underline">
+                      {SITE_CONFIG.phones[1].display}
+                    </a>
+                  </p>
+                </div>
+              </div>
+
+              <ContactCallbackForm dark />
+
+              <p className="text-[11px] text-white/65">{SITE_CONFIG.officeHours}</p>
+            </Reveal>
           </div>
         </section>
       </main>

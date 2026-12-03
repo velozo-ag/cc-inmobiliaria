@@ -3,7 +3,7 @@
 @theme {
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-mono: var(--font-jetbrains), monospace;
+  --font-mono: var(--font-jakarta), system-ui, -apple-system, sans-serif;
 }
 
 :root {
@@ -15,6 +15,9 @@
   --brand-accent: #A80038;
   --brand-accent-hover: #7F002A;
   --brand-accent-soft: #FCE7EE;
+  --brand-gold-hero: #DFC182;
+  --brand-gold-accent: #A37C32;
+  --brand-gold-text: #825F1E;
 }
 
 *,
@@ -79,6 +82,34 @@ body {
   animation: heroPan 18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes viewEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pageFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-fade {
+  animation: pageFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .maplibregl-ctrl-group {
   border-radius: 0 !important;
   box-shadow: none !important;
@@ -111,6 +142,12 @@ body {
   .animate-hero-pan {
     animation: none !important;
     transform: none !important;
+  }
+  .animate-view-enter,
+  .animate-page-fade {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
   .reveal-item {
     opacity: 1 !important;

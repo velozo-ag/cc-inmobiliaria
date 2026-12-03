@@ -5,6 +5,11 @@ export const SITE_CONFIG = {
   locationLabel: "Corrientes Capital",
   whatsappNumber: "5493795151903",
   phoneDisplay: "3795 15-1903",
+  secondaryPhoneDisplay: "3794 60-2943",
+  phones: [
+    { display: "3795 15-1903", href: "tel:+5493795151903" },
+    { display: "3794 60-2943", href: "tel:+5493794602943" },
+  ],
   addressDisplay: "Don Bosco 1180, Corrientes Capital",
   officeCoords: { lat: -27.4697304, lng: -58.8495903 },
   officeHours: "Lunes a viernes de 9:00 a 13:00 y 17:00 a 20:00 hs",
@@ -13,27 +18,28 @@ export const SITE_CONFIG = {
   logoUrl: "/images/logo/logo_oficial.jpg",
   primaryCtaLabel: "Agendar visita",
   secondaryCtaLabel: "Explorar cartera",
-  catalogTitle: "Propiedades en Venta en Corrientes Capital",
+  catalogTitle: "Propiedades en Corrientes Capital",
   catalogSubtitle:
-    "Cartera curada en B° Libertad, B° La Cruz, B° San Martín y Av. 3 de Abril con documentación verificada y valores en USD.",
+    "Cartera curada de casas, departamentos, lotes, quintas y terrenos en B° Libertad, B° La Cruz, B° San Martín y Av. 3 de Abril.",
   catalogBannerImage: "/images/unidades/depto_belgrano_2000_b_libertad/galeria_01_16x10.jpg",
   unitSingular: "Propiedad",
   unitPlural: "Propiedades",
   detailCtaLabel: "Abrir ficha técnica",
   hero: {
-    eyebrow: "Matrícula Profesional 20",
-    titleMain: "Arquitectura residencial en",
-    titleItalic: "Corrientes Capital.",
+    eyebrow: "Corrientes Capital · Don Bosco 1180",
+    titleMain: "Compra, venta y alquiler de propiedades en Corrientes Capital.",
     subtitle:
-      "Departamentos céntricos y casas familiares desde USD 55.000, con atención directa en Don Bosco 1180.",
+      "Casas, departamentos, lotes, quintas y terrenos. Tasaciones reales y acompañamiento directo hasta la firma.",
     image: "/images/hero/hero_poster_1080p.jpg",
     videoDesktopUrl: "/images/hero/hero_loop_1080p.mp4",
     videoMobileUrl: "/images/hero/hero_loop_720p.mp4",
-    featuredCaption: "Arquitectura residencial moderna y departamentos luminosos en Corrientes Capital",
+    featuredCaption: "Propiedades y desarrollos residenciales en Corrientes Capital",
     featuredSlug: "depto_torre_santa_rita_b_la_cruz",
     searchLabels: {
+      operationLabel: "Operación",
+      operationOptions: ["Todas", "Venta", "Alquiler", "Venta y Alquiler"],
       field1Label: "Tipología",
-      field1Options: ["Todas", "Departamentos", "Casas"],
+      field1Options: ["Todas", "Departamentos", "Casas", "Lotes", "Quintas", "Terrenos"],
       field2Label: "Zona",
       field2Options: ["Todas", "B° Libertad / La Cruz", "B° San Martín / 3 de Abril"],
       field3Label: "Rango USD",
@@ -45,36 +51,36 @@ export const SITE_CONFIG = {
     eyebrow: "Criterio MP 20",
     title: "Comercialización directa con respaldo registral y lectura real de mercado",
     subtitle:
-      "Cada propiedad se publica con situación documental verificada, detalles de cochera y valores expresados en USD.",
+      "Acompañamos operaciones de compra, venta, alquiler y tasaciones en Corrientes Capital con documentación verificada.",
     valuationCtaLabel: "Solicitar tasación MP 20",
     valuationMessage:
-      "Hola CC Inmobiliaria, quisiera solicitar una tasación profesional para vender una propiedad en Corrientes Capital.",
+      "Hola CC Inmobiliaria, quisiera solicitar una tasación profesional en Corrientes Capital.",
     items: [
       {
         iconKey: "shield",
-        title: "Auditoría documental previa",
+        title: "Asesoramiento profesional en cada etapa",
         description:
-          "Revisión de títulos, planos y estado de expensas antes de publicar unidades en Torre Santa Rita, Edificio Jen y barrios consolidados.",
+          "Criterio técnico y respaldo registral en compra, venta y alquiler desde la primera consulta.",
       },
       {
-        iconKey: "key",
-        title: "Tickets reales de USD 55k a 200k",
+        iconKey: "scales",
+        title: "Tasaciones serias y acordes al mercado",
         description:
-          "Alternativas concretas para primera vivienda, renta universitaria y casas familiares amplias con valores comparables de cierre.",
+          "Valuaciones fundamentadas en comparables reales de cierre en Corrientes Capital, sin sobreprecios.",
       },
       {
-        iconKey: "car",
-        title: "Cocheras, pisos y orientación claros",
+        iconKey: "handshake",
+        title: "Acompañamiento personalizado hasta la firma",
         description:
-          "Fichas técnicas transparentes especificando superficie cubierta, disposición, cochera propia y antigüedad real.",
+          "Seguimiento directo en visitas, negociación y documentación junto a escribanía hasta el cierre.",
       },
     ],
   },
   ctaBanner: {
-    badge: "Atención en Don Bosco 1180",
-    title: "Coordine una visita o evalúe su próxima operación hoy",
+    badge: "Corrientes Capital · Don Bosco 1180",
+    title: "¿Buscás vender, comprar o alquilar?",
     description:
-      "Asesoramiento directo en oficina o por WhatsApp al 3795 15-1903 para compradores y propietarios vendedores.",
+      "Llamanos, escribinos por WhatsApp o dejá tu número y te contactamos.",
     buttonLabel: "Escribir por WhatsApp",
     image: "/images/unidades/depto_madariaga_900_3_dorm_cochera/principal_16x10.jpg",
   },
@@ -88,7 +94,7 @@ export const SITE_CONFIG = {
       "Coordinar visita presencial al inmueble",
       "Solicitar planos y ficha técnica completa",
       "Consultar forma de pago / financiación / permuta",
-      "Tasar una propiedad propia para vender",
+      "Tasar una propiedad propia para vender o alquilar",
     ],
     submitLabel: "Enviar consulta por WhatsApp",
   },
@@ -584,6 +590,40 @@ export const PROPERTIES = [
     ],
   },
 ];
+
+export function getPropertyOperations(item) {
+  if (Array.isArray(item?.operations) && item.operations.length > 0) {
+    return item.operations;
+  }
+  const list = [];
+  if (item?.forSale) list.push("Venta");
+  if (item?.forRent) list.push("Alquiler");
+  return list.length > 0 ? list : ["Venta"];
+}
+
+export function getOperationLabel(item) {
+  const ops = getPropertyOperations(item);
+  if (ops.includes("Venta") && ops.includes("Alquiler")) return "Venta · Alquiler";
+  return ops[0] || "Venta";
+}
+
+export function getOperationBadgeClass(item) {
+  const ops = getPropertyOperations(item);
+  if (ops.includes("Alquiler") && !ops.includes("Venta")) {
+    return "bg-[#121312] text-white";
+  }
+  return "bg-[#A80038] text-white";
+}
+
+export function matchesOperationFilter(item, selected) {
+  if (!selected || selected === "Todas") return true;
+  const ops = getPropertyOperations(item).map((op) => op.toLowerCase());
+  const target = selected.toLowerCase();
+  if (target === "venta y alquiler") {
+    return ops.includes("venta") && ops.includes("alquiler");
+  }
+  return ops.includes(target);
+}
 
 export function getPropertyBySlug(slug) {
   return PROPERTIES.find((item) => item.slug === slug) || null;

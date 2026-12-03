@@ -8,7 +8,7 @@ export default function NotFound() {
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
       <Navbar />
       <main id="contenido-principal" className="flex-1 max-w-4xl mx-auto px-4 py-24 text-center space-y-5">
-        <p className="text-xs font-mono uppercase tracking-widest text-[var(--brand-accent)]">
+        <p className="text-xs font-medium uppercase tracking-widest text-[var(--brand-accent)]">
           Error 404
         </p>
         <h1 className="text-3xl md:text-5xl font-serif font-medium tracking-tight">

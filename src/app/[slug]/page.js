@@ -13,6 +13,7 @@ import PropertyGallery from "@/components/property/PropertyGallery";
 import PropertyInquiryForm from "@/components/property/PropertyInquiryForm";
 import PropertyActionsBar from "@/components/property/PropertyActionsBar";
 import LocationMap3D from "@/components/property/LocationMap3D";
+import Reveal from "@/components/ui/Reveal";
 import { PROPERTIES, SITE_CONFIG, getPropertyBySlug } from "@/data/properties";
 
 export function generateStaticParams() {
@@ -46,7 +47,7 @@ export default async function PropertyDetailPage({ params }) {
       <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-6 sm:pt-10 pb-16 sm:pb-24">
         <nav
           aria-label="Ruta de navegación"
-          className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 border-b border-[#D5D0C5] text-xs font-mono text-[#5A5852]"
+          className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 border-b border-[#D5D0C5] text-xs text-[#5A5852]"
         >
           <ol className="flex flex-wrap items-center gap-2">
             <li>
@@ -85,7 +86,7 @@ export default async function PropertyDetailPage({ params }) {
               <span>{item.location}</span>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#121312]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#121312]">
               <PiShieldCheckLight className="w-4 h-4 text-[var(--brand-accent)]" />
               <span>{item.legalStatus}</span>
             </span>
@@ -97,7 +98,7 @@ export default async function PropertyDetailPage({ params }) {
             </h1>
 
             <div className="flex items-baseline gap-3 shrink-0">
-              <span className="text-2xl md:text-3xl font-mono font-semibold tabular-nums">
+              <span className="text-2xl md:text-3xl font-semibold tabular-nums">
                 {item.priceLabel}
               </span>
             </div>
@@ -141,7 +142,7 @@ export default async function PropertyDetailPage({ params }) {
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
                 {item.specs.map((spec) => (
                   <div key={spec.label} className="bg-[#F4F1EA] p-4 space-y-1">
-                    <dt className="text-[11px] font-mono uppercase tracking-wider text-[#5A5852]">
+                    <dt className="text-[11px] font-medium uppercase tracking-wider text-[#5A5852]">
                       {spec.label}
                     </dt>
                     <dd className="text-base font-semibold text-[#121312] tabular-nums">
@@ -191,37 +192,40 @@ export default async function PropertyDetailPage({ params }) {
               <span>
                 Corredora responsable: <strong className="text-[#121312]">{SITE_CONFIG.brandTagline}</strong>
               </span>
-              <span className="font-mono">{SITE_CONFIG.addressDisplay}</span>
+              <span>{SITE_CONFIG.addressDisplay}</span>
             </div>
           </div>
 
           <PropertyInquiryForm item={item} />
         </div>
 
-        <section
-          id="ubicacion-propiedad"
-          className="mt-20 pt-14 border-t border-[#D5D0C5] scroll-mt-24 space-y-5"
-        >
-          <div className="space-y-1">
-            <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight text-[#121312]">
-              Ubicación en {item.neighborhood}
-            </h2>
-            <p className="text-sm text-[#5A5852]">
-              Referencia exacta sobre calle real en {SITE_CONFIG.locationLabel}.
-            </p>
-          </div>
-          <LocationMap3D activeSlug={item.slug} />
-        </section>
+        <Reveal>
+          <section
+            id="ubicacion-propiedad"
+            className="mt-20 pt-14 border-t border-[#D5D0C5] scroll-mt-24 space-y-5"
+          >
+            <div className="space-y-1">
+              <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight text-[#121312]">
+                Ubicación en {item.neighborhood}
+              </h2>
+              <p className="text-sm text-[#5A5852]">
+                Referencia exacta sobre calle real en {SITE_CONFIG.locationLabel}.
+              </p>
+            </div>
+            <LocationMap3D activeSlug={item.slug} />
+          </section>
+        </Reveal>
 
         {relatedItems.length > 0 && (
-          <section className="mt-16 sm:mt-24 pt-12 sm:pt-14 border-t border-[#D5D0C5]">
+          <Reveal>
+            <section className="mt-16 sm:mt-24 pt-12 sm:pt-14 border-t border-[#D5D0C5]">
             <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-10">
               <h2 className="text-2xl md:text-3xl font-serif font-normal tracking-tight">
                 Más opciones en {SITE_CONFIG.brandName}
               </h2>
               <Link
                 href="/catalogo"
-                className="text-xs font-mono uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
+                className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
               >
                 Ver todo ({PROPERTIES.length})
               </Link>
@@ -245,18 +249,19 @@ export default async function PropertyDetailPage({ params }) {
                     />
                   </div>
                   <div className="sm:col-span-7 space-y-1.5">
-                    <span className="text-xs font-mono font-semibold text-[var(--brand-accent)]">
+                    <span className="text-xs font-semibold text-[var(--brand-accent)] tabular-nums">
                       {rel.priceLabel}
                     </span>
                     <h3 className="text-lg font-serif font-normal tracking-tight group-hover:underline">
                       {rel.title}
                     </h3>
-                    <p className="text-xs font-mono text-[#5A5852]">{rel.location}</p>
+                    <p className="text-xs text-[#5A5852]">{rel.location}</p>
                   </div>
                 </Link>
               ))}
             </div>
           </section>
+          </Reveal>
         )}
       </main>
 

@@ -10,7 +10,7 @@ import {
 } from "react-icons/pi";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
 
-const PROPERTY_TYPES = ["Departamento", "Casa", "Terreno / Lote", "Local / Oficina"];
+const PROPERTY_TYPES = ["Departamento", "Casa", "Lote / Terreno", "Quinta", "Local / Oficina"];
 const CONTACT_CHANNELS = ["WhatsApp", "Llamada telefónica", "Correo electrónico"];
 
 export default function ValuationFunnelForm() {
@@ -61,18 +61,18 @@ export default function ValuationFunnelForm() {
     <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7 md:p-9 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D5D0C5] pb-4">
         <div className="space-y-1 min-w-0">
-          <span className="text-xs font-mono uppercase tracking-wider text-[var(--brand-accent)]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
             Tasación MP 20 en 24 horas
           </span>
           <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#121312]">
             {step === 1 ? "Ubicación de tu propiedad" : "Cómo preferís recibir tu informe"}
           </h2>
         </div>
-        <span className="font-mono text-xs text-[#5A5852] shrink-0">Paso {step} de 2</span>
+        <span className="text-xs font-medium text-[#5A5852] shrink-0 tabular-nums">Paso {step} de 2</span>
       </div>
 
       {step === 1 ? (
-        <form onSubmit={handleNext} className="space-y-5">
+        <form key="step-1" onSubmit={handleNext} className="animate-view-enter space-y-5">
           <div className="space-y-1.5">
             <label htmlFor="val-address" className="block text-xs font-medium text-[#5A5852]">
               Dirección o barrio en Corrientes Capital
@@ -135,7 +135,7 @@ export default function ValuationFunnelForm() {
           </button>
         </form>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form key="step-2" onSubmit={handleSubmit} className="animate-view-enter space-y-5">
           <div className="p-3.5 bg-[#F4F1EA] border border-[#D5D0C5] flex items-center justify-between gap-3 text-xs">
             <span className="text-[#121312] font-medium truncate">
               {propertyType} · {address}

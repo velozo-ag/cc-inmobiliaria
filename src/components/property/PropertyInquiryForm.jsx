@@ -47,7 +47,7 @@ export default function PropertyInquiryForm({ item }) {
         className="p-5 sm:p-7 md:p-8 rounded-none border border-[#D5D0C5] bg-white space-y-5"
       >
         <div className="pb-4 border-b border-[#D5D0C5] space-y-1">
-          <span className="text-xs font-mono uppercase tracking-wider text-[var(--brand-accent)]">
+          <span className="text-xs font-medium uppercase tracking-wider text-[var(--brand-accent)]">
             {SITE_CONFIG.brandTagline}
           </span>
           <h2 className="text-xl sm:text-2xl font-serif font-medium tracking-tight">
@@ -110,7 +110,7 @@ export default function PropertyInquiryForm({ item }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5 min-w-0">
-            <label htmlFor="inquiry-date" className="block text-xs font-mono text-[#5A5852]">
+            <label htmlFor="inquiry-date" className="block text-xs font-medium text-[#5A5852]">
               {bookingFormConfig.date1Label}
             </label>
             <div className="relative">
@@ -120,13 +120,13 @@ export default function PropertyInquiryForm({ item }) {
                 type="date"
                 value={date1}
                 onChange={(e) => setDate1(e.target.value)}
-                className="w-full min-w-0 appearance-none h-11 pl-10 pr-3 rounded-none border border-[#D5D0C5] bg-transparent text-xs font-mono text-[#121312] focus:outline-none focus:border-[var(--brand-accent)]"
+                className="w-full min-w-0 appearance-none h-11 pl-10 pr-3 rounded-none border border-[#D5D0C5] bg-transparent text-xs text-[#121312] tabular-nums focus:outline-none focus:border-[var(--brand-accent)]"
               />
             </div>
           </div>
 
           <div className="space-y-1.5 min-w-0">
-            <label htmlFor="inquiry-time" className="block text-xs font-mono text-[#5A5852]">
+            <label htmlFor="inquiry-time" className="block text-xs font-medium text-[#5A5852]">
               {bookingFormConfig.date2Label}
             </label>
             <input
@@ -135,13 +135,13 @@ export default function PropertyInquiryForm({ item }) {
               placeholder="Ej: 17:00 hs"
               value={date2}
               onChange={(e) => setDate2(e.target.value)}
-              className="w-full min-w-0 h-11 px-3.5 rounded-none border border-[#D5D0C5] bg-transparent text-xs font-mono text-[#121312] placeholder:text-[#5A5852]/70 focus:outline-none focus:border-[var(--brand-accent)]"
+              className="w-full min-w-0 h-11 px-3.5 rounded-none border border-[#D5D0C5] bg-transparent text-xs text-[#121312] placeholder:text-[#5A5852]/70 focus:outline-none focus:border-[var(--brand-accent)]"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="inquiry-reason" className="block text-xs font-mono text-[#5A5852]">
+          <label htmlFor="inquiry-reason" className="block text-xs font-medium text-[#5A5852]">
             {bookingFormConfig.selectLabel}
           </label>
           <select
@@ -159,7 +159,7 @@ export default function PropertyInquiryForm({ item }) {
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="inquiry-notes" className="block text-xs font-mono text-[#5A5852]">
+          <label htmlFor="inquiry-notes" className="block text-xs font-medium text-[#5A5852]">
             Notas adicionales (opcional)
           </label>
           <textarea

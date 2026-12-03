@@ -10,6 +10,7 @@ import {
   PiXLight,
 } from "react-icons/pi";
 import PropertyFloorplan, { PropertyFloorplanPreview } from "@/components/property/PropertyFloorplan";
+import { getOperationBadgeClass, getOperationLabel } from "@/data/properties";
 
 export default function PropertyGallery({ item, title, gallery = [], primaryImage }) {
   const images = gallery.length > 0 ? gallery : [primaryImage].filter(Boolean);
@@ -80,12 +81,13 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
       <div className="mb-10 sm:mb-14 space-y-2.5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-stretch">
           <div className="lg:col-span-8 relative aspect-[16/10] overflow-hidden bg-[#ECE8DF] group">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-3.5 -left-10 sm:top-4 sm:-left-9 z-20 w-36 py-1 bg-[#A80038] text-white text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-center -rotate-45 shadow-sm"
+            <span
+              className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
+                item
+              )}`}
             >
-              Venta
-            </div>
+              {getOperationLabel(item)}
+            </span>
 
             <div
               ref={scrollTrackRef}
@@ -137,7 +139,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
               </>
             )}
 
-            <span className="pointer-events-none absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-20 px-2.5 py-1 bg-[#121312]/75 text-white font-mono text-[11px] tabular-nums">
+            <span className="pointer-events-none absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-20 px-2.5 py-1 bg-[#121312]/75 text-white text-[11px] font-medium tabular-nums">
               {activeIndex + 1} / {images.length}
             </span>
           </div>
@@ -190,7 +192,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                       />
 
                       {isLastWithOverflow && (
-                        <span className="absolute inset-0 bg-[#121312]/65 flex items-center justify-center font-mono text-lg font-semibold text-white">
+                        <span className="absolute inset-0 bg-[#121312]/65 flex items-center justify-center text-lg font-semibold text-white tabular-nums">
                           +{overflowCount}
                         </span>
                       )}
@@ -213,7 +215,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs font-mono text-[#5A5852]">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#5A5852]">
           <span>Deslizá o usá las flechas ({images.length} fotos)</span>
           <div className="flex flex-wrap items-center gap-4">
             {hasFloorplan && (
@@ -253,7 +255,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
           className="fixed inset-0 z-50 bg-[#121312]/78 backdrop-blur-md text-white flex flex-col p-3 sm:p-6 md:p-8 overflow-y-auto"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
               <button
                 type="button"
                 onClick={() => setLightboxMode("photo")}
