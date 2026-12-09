@@ -36,7 +36,8 @@ export async function getServerTenantDomain() {
 }
 
 export function getApiInternalBaseUrl() {
-  return (process.env.API_INTERNAL_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
+  const raw = (process.env.API_INTERNAL_URL || "http://127.0.0.1:8080").trim().replace(/\/+$/, "");
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 }
 
 async function serverFetchJSON(path) {
