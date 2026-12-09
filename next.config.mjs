@@ -5,14 +5,13 @@ const nextConfig = {
     qualities: [75, 80, 85, 90, 95],
     remotePatterns: [
       {
-        protocol: "http",
-        hostname: "127.0.0.1",
-        port: "8080",
+        protocol: "https",
+        hostname: "inmobiliaria-api.roosty.site",
         pathname: "/uploads/**",
       },
       {
         protocol: "http",
-        hostname: "localhost",
+        hostname: "127.0.0.1",
         port: "8080",
         pathname: "/uploads/**",
       },
