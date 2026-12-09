@@ -31,8 +31,8 @@ export default function Reveal({ children, className = "", delay = 0 }) {
     <div
       ref={ref}
       style={delay ? { transitionDelay: `${visible ? delay : 0}ms` } : undefined}
-      className={`reveal-item transition-[opacity,transform] duration-700 ease-editorial ${
-        visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-5 scale-[0.985]"
+      className={`reveal-item transition-[opacity,transform] duration-500 ease-editorial ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       } ${className}`}
     >
       {children}

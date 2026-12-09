@@ -14,15 +14,14 @@ import PropertyInquiryForm from "@/components/property/PropertyInquiryForm";
 import PropertyActionsBar from "@/components/property/PropertyActionsBar";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import Reveal from "@/components/ui/Reveal";
-import { PROPERTIES, SITE_CONFIG, getPropertyBySlug } from "@/data/properties";
+import { SITE_CONFIG } from "@/data/properties";
+import { fetchPublicProperties, fetchPublicPropertyBySlug } from "@/lib/api";
 
-export function generateStaticParams() {
-  return PROPERTIES.map((item) => ({ slug: item.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const item = getPropertyBySlug(slug);
+  const item = await fetchPublicPropertyBySlug(slug);
   if (!item) return {};
   return {
     title: item.title,
@@ -32,13 +31,16 @@ export async function generateMetadata({ params }) {
 
 export default async function PropertyDetailPage({ params }) {
   const { slug } = await params;
-  const item = getPropertyBySlug(slug);
+  const [item, allProperties] = await Promise.all([
+    fetchPublicPropertyBySlug(slug),
+    fetchPublicProperties(),
+  ]);
 
   if (!item) {
     notFound();
   }
 
-  const relatedItems = PROPERTIES.filter((other) => other.slug !== item.slug).slice(0, 2);
+  const relatedItems = allProperties.filter((other) => other.slug !== item.slug).slice(0, 2);
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
@@ -212,7 +214,7 @@ export default async function PropertyDetailPage({ params }) {
                 Referencia exacta sobre calle real en {SITE_CONFIG.locationLabel}.
               </p>
             </div>
-            <LocationMap3D activeSlug={item.slug} />
+            <LocationMap3D activeSlug={item.slug} properties={allProperties} />
           </section>
         </Reveal>
 
@@ -227,7 +229,7 @@ export default async function PropertyDetailPage({ params }) {
                 href="/catalogo"
                 className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
               >
-                Ver todo ({PROPERTIES.length})
+                Ver todo ({allProperties.length})
               </Link>
             </div>
 

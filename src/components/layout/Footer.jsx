@@ -21,13 +21,13 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-xl border border-white/20 bg-white p-0.5 overflow-hidden shrink-0">
+            <div className="relative w-12 h-10 rounded-lg border border-white/15 bg-[#F4F1EA] overflow-hidden shrink-0">
               <Image
                 src={SITE_CONFIG.logoUrl}
                 alt={SITE_CONFIG.brandName}
                 fill
-                className="object-contain"
-                sizes="40px"
+                className="object-contain p-1"
+                sizes="48px"
               />
             </div>
             <span className="font-serif font-medium tracking-tight text-lg text-white">
@@ -47,12 +47,12 @@ export default function Footer() {
 
         <div className="md:col-span-3 space-y-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/55">
-            Cartera y Estudio
+            Propiedades y Estudio
           </p>
           <ul className="space-y-2.5">
             <li>
               <Link href="/catalogo" className="text-white/80 hover:text-white hover:underline transition-colors">
-                Propiedades en cartera
+                Todas las propiedades
               </Link>
             </li>
             <li>

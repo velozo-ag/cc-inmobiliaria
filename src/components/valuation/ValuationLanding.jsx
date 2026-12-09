@@ -131,7 +131,7 @@ export default function ValuationLanding() {
               href="/catalogo"
               className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline"
             >
-              <span>Ver propiedades activas en cartera</span>
+              <span>Ver propiedades disponibles</span>
               <PiArrowUpRight className="w-4 h-4" />
             </Link>
           </div>

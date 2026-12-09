@@ -150,42 +150,32 @@ export default function Navbar() {
 
   const headerPositionClass = isDarkHeroPage ? "fixed top-0 inset-x-0" : "sticky top-0";
   const headerSurfaceClass = scrolled
-    ? "bg-[#F4F1EA]/90 backdrop-blur-md border-b border-[#D5D0C5]/80 shadow-[0_6px_24px_rgba(18,19,18,0.06)]"
-    : isDarkHeroPage
-    ? "bg-gradient-to-b from-[#121312]/45 to-transparent border-b border-transparent"
+    ? "bg-[#F4F1EA]/92 backdrop-blur-md border-b border-[#D5D0C5]/80"
     : "bg-transparent border-b border-transparent";
 
   return (
     <header
-      className={`${headerPositionClass} ${headerSurfaceClass} z-50 w-full transition-all duration-300 ease-editorial`}
+      className={`${headerPositionClass} ${headerSurfaceClass} z-50 w-full transition-[background-color,border-color] duration-300 ease-editorial`}
     >
       <nav
         aria-label="Navegación principal"
         className="max-w-7xl mx-auto px-4 h-16 md:h-20 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 sm:gap-4"
       >
         <Link href="/" className="md:justify-self-start flex items-center gap-2.5 sm:gap-3 min-w-0 group">
-          <div
-            className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-colors bg-white p-0.5 overflow-hidden shrink-0 ${
-              lightText
-                ? "border-white/40 group-hover:border-white"
-                : "border-[#D5D0C5] group-hover:border-[#121312]"
-            }`}
-          >
+          <div className="relative w-12 h-9 sm:w-14 sm:h-10 shrink-0">
             <Image
               src={SITE_CONFIG.logoUrl}
               alt={SITE_CONFIG.brandName}
               fill
               priority
               className="object-contain"
-              sizes="40px"
+              sizes="56px"
             />
           </div>
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`font-serif text-lg sm:text-xl md:text-[1.4rem] leading-none font-medium tracking-tight truncate transition-colors duration-300 ${
-                lightText
-                  ? "text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.35)]"
-                  : "text-[#121312]"
+                lightText ? "text-white" : "text-[#121312]"
               }`}
             >
               {SITE_CONFIG.brandName}
@@ -224,8 +214,8 @@ export default function Navbar() {
           scrolled
             ? "border-t border-[#D5D0C5]/75 bg-transparent"
             : lightText
-            ? "bg-[#121312]/35 border-t border-white/10"
-            : "border-t border-[#D5D0C5]/60 bg-[#F4F1EA]/70"
+            ? "bg-transparent border-t border-transparent"
+            : "border-t border-[#D5D0C5]/60 bg-transparent"
         }`}
       >
         <Suspense fallback={<NavLinksFallback mobile lightText={lightText} />}>

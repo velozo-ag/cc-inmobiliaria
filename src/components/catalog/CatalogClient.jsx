@@ -32,7 +32,7 @@ function matchesFilter(value, selected) {
   return val.split(/\s*[\/·,|]\s*/).some((part) => part.trim() === sel);
 }
 
-export default function CatalogClient({ initialFilters = {} }) {
+export default function CatalogClient({ properties = PROPERTIES, initialFilters = {} }) {
   const { searchLabels } = SITE_CONFIG.hero;
   const [selectedOperation, setSelectedOperation] = useState(initialFilters.operacion || "Todas");
   const [selectedCategory, setSelectedCategory] = useState(initialFilters.categoria || "Todas");
@@ -48,7 +48,7 @@ export default function CatalogClient({ initialFilters = {} }) {
 
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const list = PROPERTIES.filter((item) => {
+    const list = properties.filter((item) => {
       const matchOp = matchesOperationFilter(item, selectedOperation);
       const matchCat = matchesFilter(item.category, selectedCategory);
       const matchZone = matchesFilter(item.zoneFilter, selectedZone);
@@ -84,6 +84,7 @@ export default function CatalogClient({ initialFilters = {} }) {
     }
     return list;
   }, [
+    properties,
     selectedOperation,
     selectedCategory,
     selectedZone,
@@ -121,33 +122,16 @@ export default function CatalogClient({ initialFilters = {} }) {
   return (
     <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-8 pb-24">
       <div className="pb-6 mb-10 border-b border-[#D5D0C5] space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          <div className="sm:col-span-2 lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-search" className="block text-[11px] font-medium text-[#5A5852]">
-              Código, calle o barrio
-            </label>
-            <div className="relative">
-              <PiMagnifyingGlassLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
-              <input
-                id="catalog-search"
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ej: CC-03, Belgrano..."
-                className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] placeholder:text-[#5A5852]/70 focus:outline-none focus:border-[var(--brand-accent)]"
-              />
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-operation" className="block text-[11px] font-medium text-[#5A5852]">
+        <div className="bg-[#D5D0C5] text-[#121312] border border-[#D5D0C5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-px">
+          <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-operation" className="block text-[11px] font-medium text-[#5A5852] mb-1">
               {searchLabels.operationLabel}
             </label>
             <select
               id="catalog-operation"
               value={selectedOperation}
               onChange={(e) => setSelectedOperation(e.target.value)}
-              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+              className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
             >
               {searchLabels.operationOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -157,15 +141,15 @@ export default function CatalogClient({ initialFilters = {} }) {
             </select>
           </div>
 
-          <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-category" className="block text-[11px] font-medium text-[#5A5852]">
+          <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-category" className="block text-[11px] font-medium text-[#5A5852] mb-1">
               {searchLabels.field1Label}
             </label>
             <select
               id="catalog-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+              className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
             >
               {searchLabels.field1Options.map((opt) => (
                 <option key={opt} value={opt}>
@@ -175,15 +159,15 @@ export default function CatalogClient({ initialFilters = {} }) {
             </select>
           </div>
 
-          <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-zone" className="block text-[11px] font-medium text-[#5A5852]">
+          <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-zone" className="block text-[11px] font-medium text-[#5A5852] mb-1">
               {searchLabels.field2Label}
             </label>
             <select
               id="catalog-zone"
               value={selectedZone}
               onChange={(e) => setSelectedZone(e.target.value)}
-              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+              className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
             >
               {searchLabels.field2Options.map((opt) => (
                 <option key={opt} value={opt}>
@@ -193,15 +177,15 @@ export default function CatalogClient({ initialFilters = {} }) {
             </select>
           </div>
 
-          <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-type" className="block text-[11px] font-medium text-[#5A5852]">
+          <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-type" className="block text-[11px] font-medium text-[#5A5852] mb-1">
               {searchLabels.field3Label}
             </label>
             <select
               id="catalog-type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+              className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
             >
               {searchLabels.field3Options.map((opt) => (
                 <option key={opt} value={opt}>
@@ -211,20 +195,37 @@ export default function CatalogClient({ initialFilters = {} }) {
             </select>
           </div>
 
-          <div className="lg:col-span-2 space-y-1">
-            <label htmlFor="catalog-sort" className="block text-[11px] font-medium text-[#5A5852]">
+          <div className="lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-sort" className="block text-[11px] font-medium text-[#5A5852] mb-1">
               Ordenar
             </label>
             <select
               id="catalog-sort"
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
-              className="w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm font-medium text-[#121312] focus:outline-none focus:border-[var(--brand-accent)] cursor-pointer"
+              className="w-full bg-transparent text-sm font-semibold text-[#121312] focus:outline-none cursor-pointer"
             >
               <option value="featured">Destacadas</option>
               <option value="price-asc">Menor precio</option>
               <option value="price-desc">Mayor precio</option>
             </select>
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
+            <label htmlFor="catalog-search" className="block text-[11px] font-medium text-[#5A5852] mb-1">
+              Código, calle o barrio
+            </label>
+            <div className="relative">
+              <PiMagnifyingGlassLight className="w-3.5 h-3.5 absolute left-0 top-1/2 -translate-y-1/2 text-[#5A5852]" />
+              <input
+                id="catalog-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Ej: CC-03, Belgrano"
+                className="w-full pl-5 pr-1 bg-transparent text-sm font-semibold text-[#121312] placeholder:font-normal placeholder:text-[#5A5852]/70 focus:outline-none"
+              />
+            </div>
           </div>
         </div>
 
@@ -285,7 +286,7 @@ export default function CatalogClient({ initialFilters = {} }) {
           <div className="flex flex-wrap items-center gap-4 text-xs">
             <span className="text-[#5A5852]">
               <strong className="text-[#121312]">{filteredItems.length}</strong> de{" "}
-              {PROPERTIES.length} {SITE_CONFIG.unitPlural.toLowerCase()}
+              {properties.length} {SITE_CONFIG.unitPlural.toLowerCase()}
             </span>
 
             <div className="inline-flex border border-[#D5D0C5]" role="group" aria-label="Vista del catálogo">
@@ -459,13 +460,13 @@ export default function CatalogClient({ initialFilters = {} }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-5 space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-              Acceso anticipado a ingresos
+              Búsqueda personalizada
             </span>
             <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight">
-              Decinos qué propiedad estás buscando
+              ¿Buscás otra propiedad?
             </h2>
             <p className="text-sm text-[#5A5852] leading-relaxed">
-              Si todavía no encontraste la unidad exacta, anotamos tus parámetros y te avisamos por WhatsApp antes de publicarla en portales. Sin contraseñas ni spam.
+              Contanos qué propiedad necesitás y te avisamos por WhatsApp apenas ingrese una opción acorde.
             </p>
           </div>
 

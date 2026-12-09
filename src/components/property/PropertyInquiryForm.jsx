@@ -183,7 +183,7 @@ export default function PropertyInquiryForm({ item }) {
         <p className="flex items-start gap-2 text-[11px] text-[#5A5852] leading-relaxed">
           <PiLockSimpleLight className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#121312]" />
           <span>
-            Abre WhatsApp con la referencia {item.code}. Solo usamos tus datos para responder esta consulta, sin envíos masivos.
+            Abre WhatsApp con la referencia {item.code} para coordinar directamente con un asesor.
           </span>
         </p>
       </form>

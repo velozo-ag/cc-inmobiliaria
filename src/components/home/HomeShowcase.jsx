@@ -32,16 +32,16 @@ function getCategoryOperationsLabel(list) {
   return "Venta";
 }
 
-export default function HomeShowcase() {
+export default function HomeShowcase({ properties = PROPERTIES }) {
   const [activeTab, setActiveTab] = useState("destacadas");
 
   const apartments = useMemo(
-    () => PROPERTIES.filter((p) => p.category === "Departamentos"),
-    []
+    () => properties.filter((p) => p.category === "Departamentos"),
+    [properties]
   );
   const houses = useMemo(
-    () => PROPERTIES.filter((p) => p.category === "Casas"),
-    []
+    () => properties.filter((p) => p.category === "Casas"),
+    [properties]
   );
 
   const featuredSelection = useMemo(() => {
@@ -51,10 +51,18 @@ export default function HomeShowcase() {
       "depto_torre_santa_rita_b_la_cruz",
       "depto_belgrano_2000_b_libertad",
     ];
-    return slugs
-      .map((slug) => PROPERTIES.find((p) => p.slug === slug))
+    const preferred = slugs
+      .map((slug) => properties.find((p) => p.slug === slug))
       .filter(Boolean);
-  }, []);
+    if (preferred.length >= 4) return preferred.slice(0, 4);
+
+    const seen = new Set(preferred.map((p) => p.slug));
+    const pinned = properties.filter((p) => p.pinned && !seen.has(p.slug));
+    const combined = [...preferred, ...pinned];
+    combined.forEach((p) => seen.add(p.slug));
+    const rest = properties.filter((p) => !seen.has(p.slug));
+    return [...combined, ...rest].slice(0, 4);
+  }, [properties]);
 
   const displayedItems = useMemo(() => {
     if (activeTab === "Departamentos") return apartments.slice(0, 4);
@@ -101,7 +109,7 @@ export default function HomeShowcase() {
       <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#D5D0C5]">
         <div className="space-y-3 max-w-2xl">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-            Cartera activa · Corrientes Capital
+            Propiedades · Corrientes Capital
           </p>
           <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance">
             {SITE_CONFIG.catalogTitle}
@@ -115,7 +123,7 @@ export default function HomeShowcase() {
           href="/catalogo"
           className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap shrink-0"
         >
-          <span>Ver cartera completa ({PROPERTIES.length})</span>
+          <span>Ver todas las propiedades ({properties.length})</span>
           <PiArrowUpRight className="w-4 h-4" />
         </Link>
       </Reveal>
@@ -204,7 +212,7 @@ export default function HomeShowcase() {
           >
             <span>
               {activeTab === "destacadas"
-                ? `Explorar las ${PROPERTIES.length} propiedades`
+                ? `Explorar las ${properties.length} propiedades`
                 : `Ver todos en ${activeTab}`}
             </span>
             <PiArrowUpRight className="w-3.5 h-3.5" />

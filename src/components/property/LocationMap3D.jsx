@@ -689,7 +689,10 @@ export default function LocationMap3D({
             )}
           </div>
 
-          <div className="lg:col-span-4 p-4 sm:p-5 lg:h-full lg:overflow-y-auto flex flex-col justify-between gap-4 bg-[#F4F1EA]/45">
+          <div
+            data-lenis-prevent
+            className="lg:col-span-4 p-4 sm:p-5 lg:h-full lg:overflow-y-auto flex flex-col justify-between gap-4 bg-[#F4F1EA]/45"
+          >
             {selectedProperty ? (
               <div className="space-y-3.5">
                 <Link

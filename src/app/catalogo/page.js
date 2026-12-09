@@ -3,7 +3,10 @@ import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CatalogClient from "@/components/catalog/CatalogClient";
-import { PROPERTIES, SITE_CONFIG } from "@/data/properties";
+import { SITE_CONFIG } from "@/data/properties";
+import { fetchPublicProperties } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: SITE_CONFIG.catalogTitle,
@@ -11,7 +14,10 @@ export const metadata = {
 };
 
 export default async function CatalogPage({ searchParams }) {
-  const resolvedSearch = await searchParams;
+  const [resolvedSearch, properties] = await Promise.all([
+    searchParams,
+    fetchPublicProperties(),
+  ]);
   const initialFilters = {
     operacion: resolvedSearch?.operacion || "Todas",
     categoria: resolvedSearch?.categoria || "Todas",
@@ -69,15 +75,15 @@ export default async function CatalogPage({ searchParams }) {
           </div>
 
           <div className="shrink-0 bg-[#121312]/45 backdrop-blur-md border border-white/20 px-5 py-3.5 text-xs space-y-1">
-            <span className="block text-white/75">Cartera activa</span>
+            <span className="block text-white/75">Disponibles</span>
             <span className="block text-base font-semibold text-white tabular-nums">
-              {PROPERTIES.length} propiedades en USD
+              {properties.length} {SITE_CONFIG.unitPlural.toLowerCase()}
             </span>
           </div>
         </div>
       </section>
 
-      <CatalogClient key={catalogKey} initialFilters={initialFilters} />
+      <CatalogClient key={catalogKey} properties={properties} initialFilters={initialFilters} />
 
       <Footer />
     </div>

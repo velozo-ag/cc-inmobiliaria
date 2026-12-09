@@ -15,10 +15,12 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import HeroVideo from "@/components/home/HeroVideo";
 import HomeShowcase from "@/components/home/HomeShowcase";
-import ContactCallbackForm from "@/components/home/ContactCallbackForm";
 import Reveal from "@/components/ui/Reveal";
 import LocationMap3D from "@/components/property/LocationMap3D";
-import { NEIGHBORHOODS, PROPERTIES, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
+import { NEIGHBORHOODS, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
+import { fetchPublicProperties } from "@/lib/api";
+
+export const dynamic = "force-dynamic";
 
 const HIGHLIGHT_ICONS = {
   buildings: PiBuildingsLight,
@@ -27,8 +29,9 @@ const HIGHLIGHT_ICONS = {
   handshake: PiHandshakeLight,
 };
 
-export default function HomePage() {
+export default async function HomePage() {
   const { hero, highlightsSection, ctaBanner } = SITE_CONFIG;
+  const properties = await fetchPublicProperties();
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     `Hola ${SITE_CONFIG.brandName}, me contacto desde su web para consultar por propiedades disponibles.`
@@ -186,7 +189,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <HomeShowcase />
+        <HomeShowcase properties={properties} />
 
         <section
           id="barrios"
@@ -194,20 +197,20 @@ export default function HomePage() {
         >
           <Reveal className="space-y-3 max-w-2xl pb-8 sm:pb-10">
             <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
-              Ubicación de nuestra cartera en Corrientes Capital
+              Ubicación de propiedades en Corrientes Capital
             </h2>
             <p className="text-sm md:text-base text-[#5A5852] leading-relaxed">
-              Filtrá por barrio sobre el mapa callejero real para comparar ubicaciones, precios en USD y cercanía a nuestra oficina en Don Bosco 1180.
+              Filtrá por barrio sobre el mapa callejero para comparar ubicaciones, valores y cercanía a nuestra oficina en Don Bosco 1180.
             </p>
           </Reveal>
 
           <Reveal delay={80} className="mb-8 sm:mb-10">
-            <LocationMap3D />
+            <LocationMap3D properties={properties} />
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
             {NEIGHBORHOODS.map((hood, idx) => {
-              const unitCount = PROPERTIES.filter((p) => p.neighborhood === hood.name).length;
+              const unitCount = properties.filter((p) => p.neighborhood === hood.name).length;
               return (
                 <Reveal key={hood.name} delay={idx * 60} className="bg-[#F4F1EA]">
                   <Link
@@ -319,7 +322,7 @@ export default function HomePage() {
                 {ctaBanner.description}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="pt-1">
                 <a
                   href={whatsappDirectUrl}
                   target="_blank"
@@ -330,20 +333,12 @@ export default function HomePage() {
                   <span>{ctaBanner.buttonLabel}</span>
                   <PiArrowUpRight className="w-4 h-4 shrink-0" />
                 </a>
-
-                <a
-                  href={SITE_CONFIG.phones[0].href}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-4 rounded-none border border-white/35 bg-[#121312]/40 hover:bg-white hover:text-[#121312] text-white text-xs font-semibold uppercase tracking-wider text-center transition-colors tabular-nums"
-                >
-                  <PiPhoneLight className="w-4 h-4 shrink-0" />
-                  <span>Llamar {SITE_CONFIG.phones[0].display}</span>
-                </a>
               </div>
             </Reveal>
 
             <Reveal
               delay={90}
-              className="lg:col-span-6 bg-[#121312]/55 backdrop-blur-md border border-white/15 p-6 sm:p-8 space-y-6"
+              className="lg:col-span-6 bg-[#121312]/55 backdrop-blur-md border border-white/15 p-6 sm:p-8 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-5 border-b border-white/15 text-xs text-white/80">
                 <div className="space-y-1.5">
@@ -356,7 +351,7 @@ export default function HomePage() {
 
                 <div className="space-y-1.5">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                    <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
+                    <PiPhoneLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
                     Teléfonos directos
                   </span>
                   <p className="flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
@@ -371,9 +366,10 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <ContactCallbackForm dark />
-
-              <p className="text-[11px] text-white/65">{SITE_CONFIG.officeHours}</p>
+              <p className="flex items-center gap-2 text-xs text-white/75">
+                <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
+                <span>{SITE_CONFIG.officeHours}</span>
+              </p>
             </Reveal>
           </div>
         </section>

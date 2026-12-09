@@ -154,7 +154,6 @@ function BlueprintSvg({
           const stroke = isSelected ? "#FFFFFF" : "#121312";
           const cx = room.x + room.w / 2;
           const cy = room.y + room.h / 2;
-          const doorSize = Math.min(room.w, room.h) * 0.22;
 
           return (
             <g
@@ -191,15 +190,6 @@ function BlueprintSvg({
                     y2={room.y}
                     stroke="#121312"
                     strokeWidth="0.8"
-                  />
-                  <path
-                    d={`M ${room.x + 6} ${room.y + room.h} A ${doorSize} ${doorSize} 0 0 1 ${
-                      room.x + 6 + doorSize
-                    } ${room.y + room.h - doorSize}`}
-                    fill="none"
-                    stroke={stroke}
-                    strokeOpacity={isSelected ? 0.65 : 0.26}
-                    strokeWidth="1"
                   />
                 </>
               )}
@@ -362,7 +352,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D5D0C5]">
         <div className="lg:col-span-8 flex flex-col bg-[#F4F1EA]">
-          <div className="flex-1 min-h-[260px] sm:min-h-[380px] overflow-auto flex items-center justify-center p-4 sm:p-8">
+          <div data-lenis-prevent className="flex-1 min-h-[260px] sm:min-h-[380px] overflow-auto flex items-center justify-center p-4 sm:p-8">
             <div
               className="relative aspect-[320/246] mx-auto shrink-0 transition-[width,max-width] duration-300 ease-editorial"
               style={{
@@ -424,7 +414,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
               </div>
             )}
 
-            <div className="divide-y divide-[#D5D0C5] border-y border-[#D5D0C5] max-h-40 sm:max-h-44 overflow-y-auto">
+            <div data-lenis-prevent className="divide-y divide-[#D5D0C5] border-y border-[#D5D0C5] max-h-40 sm:max-h-44 overflow-y-auto">
               {rooms.map((room) => {
                 const active = activeRoom?.id === room.id;
                 return (

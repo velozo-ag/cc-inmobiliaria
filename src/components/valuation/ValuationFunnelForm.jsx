@@ -213,7 +213,7 @@ export default function ValuationFunnelForm() {
       <p className="flex items-start gap-2 text-[11px] text-[#5A5852] leading-relaxed pt-2 border-t border-[#D5D0C5]">
         <PiLockSimpleLight className="w-4 h-4 shrink-0 mt-0.5 text-[#121312]" />
         <span>
-          Solo usamos esta información para responder tu consulta de tasación. Sin envíos masivos ni llamadas no solicitadas.
+          Se abre WhatsApp con los datos ingresados para coordinar tu tasación con un asesor.
         </span>
       </p>
     </div>

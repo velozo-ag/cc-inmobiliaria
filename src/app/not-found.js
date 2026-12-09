@@ -15,7 +15,7 @@ export default function NotFound() {
           Propiedad o sección no encontrada
         </h1>
         <p className="text-sm md:text-base text-[#5A5852] max-w-md mx-auto">
-          El enlace solicitado no está disponible o fue actualizado en nuestra cartera.
+          El enlace solicitado no está disponible o fue actualizado en nuestro catálogo.
         </p>
         <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
           <Link

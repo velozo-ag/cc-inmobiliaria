@@ -244,6 +244,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
         <div
           role="dialog"
           aria-modal="true"
+          data-lenis-prevent
           aria-label={
             lightboxMode === "floorplan"
               ? `Croquis interactivo de ${title}`

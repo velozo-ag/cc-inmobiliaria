@@ -12,6 +12,7 @@ import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
 
 export default function PropertyActionsBar({ item }) {
   const [copied, setCopied] = useState(false);
+  const hasFloorplan = Boolean(item?.floorplan?.rooms?.length);
 
   const openFloorplanModal = () => {
     if (typeof window === "undefined") return;
@@ -55,14 +56,16 @@ export default function PropertyActionsBar({ item }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-3 border-t border-[#D5D0C5]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
-        <button
-          type="button"
-          onClick={openFloorplanModal}
-          className="inline-flex items-center gap-1.5 text-[#121312] hover:text-[var(--brand-accent)] transition-colors cursor-pointer"
-        >
-          <PiRulerLight className="w-4 h-4 text-[var(--brand-accent)]" />
-          <span>Croquis interactivo</span>
-        </button>
+        {hasFloorplan && (
+          <button
+            type="button"
+            onClick={openFloorplanModal}
+            className="inline-flex items-center gap-1.5 text-[#121312] hover:text-[var(--brand-accent)] transition-colors cursor-pointer"
+          >
+            <PiRulerLight className="w-4 h-4 text-[var(--brand-accent)]" />
+            <span>Croquis interactivo</span>
+          </button>
+        )}
 
         <button
           type="button"

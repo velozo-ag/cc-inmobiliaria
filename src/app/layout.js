@@ -1,6 +1,8 @@
 import localFont from "next/font/local";
 import Script from "next/script";
+import "lenis/dist/lenis.css";
 import "./globals.css";
+import SmoothScroll from "@/components/ui/SmoothScroll";
 import { SITE_CONFIG } from "@/data/properties";
 
 const jakarta = localFont({
@@ -52,6 +54,7 @@ export default function RootLayout({ children }) {
           Saltar al contenido principal
         </a>
         <div className="paper-grain" aria-hidden="true" />
+        <SmoothScroll />
         {children}
         <Script
           src="https://static.cloudflareinsights.com/beacon.min.js"
