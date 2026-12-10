@@ -1,0 +1,14 @@
+{
+  "name": "cc-inmobiliaria",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "API_INTERNAL_URL": "https://inmobiliaria-api.roosty.site",
+    "NEXT_PUBLIC_API_URL": "https://inmobiliaria-api.roosty.site"
+  }
+}
