@@ -229,7 +229,7 @@ export default async function HomePage() {
                 <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
               <Link
-                href="/catalogo?vista=mapa"
+                href="/mapa"
                 className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/25 bg-[#121312]/35 hover:border-white/60 text-white/90 hover:text-white text-xs font-medium transition-colors"
               >
                 <PiMapPinLight className="w-3.5 h-3.5 shrink-0" />
@@ -264,7 +264,7 @@ export default async function HomePage() {
           </Reveal>
 
           <Reveal delay={80} className="mb-8 sm:mb-10">
-            <LocationMap3D properties={properties} />
+            <LocationMap3D key="home-map" properties={properties} />
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">

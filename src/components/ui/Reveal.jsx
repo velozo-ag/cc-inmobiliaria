@@ -20,7 +20,7 @@ export default function Reveal({ children, className = "", delay = 0 }) {
         if (!entry) return;
         setVisible(entry.isIntersecting);
       },
-      { threshold: 0.04, rootMargin: "0px 0px -24px 0px" }
+      { threshold: 0.02, rootMargin: "120px 0px -10px 0px" }
     );
 
     observer.observe(node);
@@ -31,8 +31,8 @@ export default function Reveal({ children, className = "", delay = 0 }) {
     <div
       ref={ref}
       style={delay ? { transitionDelay: `${visible ? delay : 0}ms` } : undefined}
-      className={`reveal-item transition-[opacity,transform] duration-500 ease-editorial ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+      className={`reveal-item transition-[opacity,transform] duration-300 ease-editorial ${
+        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
       } ${className}`}
     >
       {children}

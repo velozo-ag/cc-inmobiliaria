@@ -89,6 +89,7 @@ export default function LocationMap3D({
   activeSlug = "",
   properties = PROPERTIES,
   tall = false,
+  interactiveZoom = false,
 }) {
   const isSingleMode = Boolean(activeSlug);
   const [zoneFilter, setZoneFilter] = useState("Todos");
@@ -139,7 +140,7 @@ export default function LocationMap3D({
     visibleProperties[0] ||
     null;
 
-  const activate3D = (mapInstance, duration = 1050) => {
+  const activate3D = (mapInstance, duration = 720) => {
     const map = mapInstance || mapRef.current;
     if (!map) return;
     if (map.getLayer("building-3d")) {
@@ -167,10 +168,10 @@ export default function LocationMap3D({
     if (coordsList.length === 1) {
       map.flyTo({
         center: [coordsList[0].lng, coordsList[0].lat],
-        zoom: 16,
+        zoom: 15.6,
         pitch: pitchVal,
         bearing: pitchVal > 0 ? -16 : 0,
-        duration: instant ? 0 : 800,
+        duration: instant ? 0 : 620,
       });
       return;
     }
@@ -182,14 +183,14 @@ export default function LocationMap3D({
     }
 
     const mapWidth = containerRef.current?.clientWidth || 800;
-    const pad = mapWidth < 500 ? 34 : 68;
+    const pad = mapWidth < 500 ? 40 : 76;
 
     map.fitBounds(bounds, {
       padding: { top: pad, right: pad, bottom: pad, left: pad },
-      maxZoom: 15.2,
+      maxZoom: 14.6,
       pitch: pitchVal,
       bearing: pitchVal > 0 ? -16 : 0,
-      duration: instant ? 0 : 850,
+      duration: instant ? 0 : 650,
     });
   };
 
@@ -206,12 +207,25 @@ export default function LocationMap3D({
 
     const opts = {
       center: [prop.mapCoords.lng, prop.mapCoords.lat],
-      zoom: 16.3,
+      zoom: 16.1,
       pitch: shouldUse3D ? 48 : 0,
       bearing: shouldUse3D ? -16 : 0,
     };
     if (reduced) map.jumpTo(opts);
-    else map.flyTo({ ...opts, duration: 900, essential: true });
+    else map.flyTo({ ...opts, duration: 680, curve: 1.2, essential: true });
+  };
+
+  const handleZoomOutCity = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    setHoveredCard(null);
+    const list = visiblePropertiesRef.current;
+    if (!isSingleMode && list.length > 0) {
+      fitBoundsForList(list, false, is3DRef.current ? 48 : 0);
+      return;
+    }
+    const targetZoom = Math.max(12.8, map.getZoom() - 1.8);
+    map.easeTo({ zoom: targetZoom, duration: 480 });
   };
 
   useEffect(() => {
@@ -243,15 +257,18 @@ export default function LocationMap3D({
             ? [focusProp.mapCoords.lng, focusProp.mapCoords.lat]
             : DEFAULT_CITY_CENTER;
 
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
         map = new maplibregl.Map({
           container,
           style: MAP_STYLE_URL,
           center: startCenter,
-          zoom: isSingleMode ? 16.2 : 13.6,
+          zoom: isSingleMode ? 15.8 : 13.4,
+          minZoom: 10.5,
+          maxZoom: 18.5,
           pitch: 0,
           bearing: 0,
           maxPitch: 60,
-          cooperativeGestures: true,
+          cooperativeGestures: interactiveZoom ? isTouchDevice : true,
           scrollZoom: true,
           locale: {
             "CooperativeGesturesHandler.WindowsHelpText": "Usá Ctrl + rueda para hacer zoom",
@@ -259,6 +276,15 @@ export default function LocationMap3D({
             "CooperativeGesturesHandler.MobileHelpText": "Usá dos dedos para mover el mapa",
           },
         });
+
+        if (map.scrollZoom) {
+          if (typeof map.scrollZoom.setWheelZoomRate === "function") {
+            map.scrollZoom.setWheelZoomRate(1 / 210);
+          }
+          if (typeof map.scrollZoom.setZoomRate === "function") {
+            map.scrollZoom.setZoomRate(1 / 75);
+          }
+        }
 
         mapRef.current = map;
         map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
@@ -284,6 +310,9 @@ export default function LocationMap3D({
         map.on("load", markLoaded);
         map.once("idle", markLoaded);
         map.on("movestart", () => setHoveredCard(null));
+        map.on("zoomstart", () => setHoveredCard(null));
+        map.on("dragstart", () => setHoveredCard(null));
+        map.on("click", () => setHoveredCard(null));
 
         rafId = requestAnimationFrame(() => {
           if (map) map.resize();
@@ -492,6 +521,7 @@ export default function LocationMap3D({
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#ECE8DF]">
         <Image
+          key={hoveredCard.prop.slug}
           src={hoveredCard.prop.image}
           alt={hoveredCard.prop.title}
           fill
@@ -564,14 +594,24 @@ export default function LocationMap3D({
           )}
 
           {isSingleMode && selectedProperty && (
-            <button
-              type="button"
-              onClick={() => flyToProperty(selectedProperty, true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D5D0C5] bg-[#F4F1EA] hover:border-[#121312] text-xs font-medium text-[#121312] transition-colors cursor-pointer"
-            >
-              <PiMapPinLight className="w-3.5 h-3.5 text-[var(--brand-accent)]" />
-              <span>Centrar</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => flyToProperty(selectedProperty, true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D5D0C5] bg-[#F4F1EA] hover:border-[#121312] text-xs font-medium text-[#121312] transition-colors cursor-pointer"
+              >
+                <PiMapPinLight className="w-3.5 h-3.5 text-[var(--brand-accent)]" />
+                <span>Centrar</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleZoomOutCity}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#121312] transition-colors cursor-pointer"
+              >
+                <PiCornersOutLight className="w-3.5 h-3.5 text-[#5A5852]" />
+                <span>Alejar</span>
+              </button>
+            </>
           )}
 
           <button
@@ -633,7 +673,10 @@ export default function LocationMap3D({
       </div>
 
       {isSingleMode ? (
-        <div className="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-[#ECE8DF] overflow-hidden">
+        <div
+          onMouseLeave={() => setHoveredCard(null)}
+          className="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-[#ECE8DF] overflow-hidden"
+        >
           {mapError ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-3">
               <p className="text-sm text-[#121312]">
@@ -663,6 +706,8 @@ export default function LocationMap3D({
           }`}
         >
           <div
+            onMouseLeave={() => setHoveredCard(null)}
+            data-lenis-prevent={interactiveZoom ? true : undefined}
             className={`lg:col-span-8 relative w-full bg-[#ECE8DF] overflow-hidden ${
               tall ? "h-[380px] sm:h-[480px] lg:h-full" : "h-[340px] sm:h-[430px] lg:h-full"
             }`}
@@ -695,12 +740,13 @@ export default function LocationMap3D({
             className="lg:col-span-4 p-4 sm:p-5 lg:h-full lg:overflow-y-auto flex flex-col justify-between gap-4 bg-[#F4F1EA]/45"
           >
             {selectedProperty ? (
-              <div className="space-y-3.5">
+              <div key={selectedProperty.slug} className="space-y-3.5">
                 <Link
                   href={`/${selectedProperty.slug}`}
                   className="relative aspect-[16/10] shrink-0 block overflow-hidden bg-[#ECE8DF]"
                 >
                   <Image
+                    key={selectedProperty.slug}
                     src={selectedProperty.image}
                     alt={selectedProperty.title}
                     fill

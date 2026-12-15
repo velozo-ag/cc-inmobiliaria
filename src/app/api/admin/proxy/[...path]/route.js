@@ -5,7 +5,11 @@ import {
   clearAdminCookie,
   isSameOriginMutation,
 } from "@/lib/adminSecurity";
-import { getApiInternalBaseUrl, resolveTenantDomainFromHeaders } from "@/lib/api";
+import {
+  getApiInternalBaseUrl,
+  invalidatePublicTenantCache,
+  resolveTenantDomainFromHeaders,
+} from "@/lib/api";
 
 const ALLOWED_PROXY_PATH_RE =
   /^(?:admin\/(?:properties(?:\/\d+(?:\/(?:status|images(?:\/(?:reorder|\d+))?|clients(?:\/\d+)?))?)?|clients(?:\/\d+)?|uploads\/image)|tools\/rent-increment)$/;
@@ -57,9 +61,10 @@ async function proxyRequest(req, context) {
   const search = req.nextUrl.search || "";
   const targetUrl = `${getApiInternalBaseUrl()}/api/v1/${safePath}${search}`;
 
+  const tenantDomain = resolveTenantDomainFromHeaders(req.headers);
   const forwardHeaders = new Headers();
   forwardHeaders.set("Authorization", `Bearer ${token}`);
-  forwardHeaders.set("X-Tenant-Domain", resolveTenantDomainFromHeaders(req.headers));
+  forwardHeaders.set("X-Tenant-Domain", tenantDomain);
 
   const contentType = req.headers.get("content-type");
   if (contentType) {
@@ -103,6 +108,10 @@ async function proxyRequest(req, context) {
     status: backendRes.status,
     headers: resHeaders,
   });
+
+  if (req.method !== "GET" && req.method !== "HEAD" && backendRes.ok) {
+    invalidatePublicTenantCache(tenantDomain);
+  }
 
   if (backendRes.status === 401) {
     clearAdminCookie(nextRes);

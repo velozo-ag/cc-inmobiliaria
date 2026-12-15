@@ -41,7 +41,7 @@ export async function GET() {
     `- [Propiedades en Corrientes Capital](${origin}/catalogo): Catálogo completo filtrable por operación, tipología, barrio y rango en USD.`,
     `- [Propiedades en Venta](${origin}/catalogo?operacion=Venta): Casas, departamentos, lotes, quintas y terrenos en venta.`,
     `- [Propiedades en Alquiler](${origin}/catalogo?operacion=Alquiler): Unidades disponibles para alquiler.`,
-    `- [Mapa interactivo de propiedades](${origin}/catalogo?vista=mapa): Ubicación callejera exacta en Corrientes Capital.`,
+    `- [Mapa interactivo de propiedades](${origin}/mapa): Ubicación callejera exacta en Corrientes Capital.`,
     `- [Tasaciones MP 20](${origin}/tasacion): Tasación profesional en 24 horas hábiles basada en valores reales de cierre y auditoría documental.`,
     "",
     "## Barrios y corredores frecuentes",

@@ -26,6 +26,12 @@ function buildDynamicApiRemotePattern() {
 
 const nextConfig = {
   poweredByHeader: false,
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   allowedDevOrigins: ["192.168.1.100", "192.168.1.103", "192.168.1.*", "192.168.0.*", "127.0.0.1"],
   images: {
     qualities: [75, 80, 85, 90, 95],

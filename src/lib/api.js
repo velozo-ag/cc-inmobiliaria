@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { PROPERTIES, SITE_CONFIG, getPropertyBySlug } from "@/data/properties";
@@ -5,6 +6,24 @@ import { mapApiPropertyToUI } from "@/lib/mappers";
 
 const DEFAULT_FALLBACK_REDIRECT = "https://roosty.com.ar";
 const SAFE_HOSTNAME_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+const PUBLIC_CACHE_TTL_MS = 20000;
+const PUBLIC_CACHE_MAX_ENTRIES = 300;
+const publicResponseCache = new Map();
+const inflightPublicRequests = new Map();
+
+export function invalidatePublicTenantCache(tenantDomain) {
+  if (!tenantDomain) {
+    publicResponseCache.clear();
+    return;
+  }
+  const prefix = `${tenantDomain}:`;
+  for (const key of publicResponseCache.keys()) {
+    if (key.startsWith(prefix)) {
+      publicResponseCache.delete(key);
+    }
+  }
+}
 
 export function isValidHostname(host) {
   return Boolean(host && SAFE_HOSTNAME_RE.test(host));
@@ -38,20 +57,17 @@ export function resolveTenantDomainFromHeaders(hdrs) {
   return cleanHost;
 }
 
-export async function getServerTenantDomain() {
+export const getServerTenantDomain = cache(async () => {
   const hdrs = await headers();
   return resolveTenantDomainFromHeaders(hdrs);
-}
+});
 
 export function getApiInternalBaseUrl() {
   const raw = (process.env.API_INTERNAL_URL || "http://127.0.0.1:8080").trim().replace(/\/+$/, "");
   return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 }
 
-async function serverFetchJSON(path) {
-  const apiBase = getApiInternalBaseUrl();
-  const tenantDomain = await getServerTenantDomain();
-
+async function fetchPublicUncached(apiBase, tenantDomain, path) {
   let res = null;
   let payload = null;
   let networkError = false;
@@ -72,10 +88,6 @@ async function serverFetchJSON(path) {
     return { ok: false, status: 0, payload: null, networkError: true };
   }
 
-  if (res.status === 404 && payload?.errorCode === "TENANT_NOT_FOUND") {
-    redirect(payload?.redirectUrl || DEFAULT_FALLBACK_REDIRECT);
-  }
-
   return {
     ok: res.ok,
     status: res.status,
@@ -84,9 +96,56 @@ async function serverFetchJSON(path) {
   };
 }
 
-export async function fetchPublicProperties(queryParams = {}) {
+const serverFetchJSON = cache(async (path) => {
+  const apiBase = getApiInternalBaseUrl();
+  const tenantDomain = await getServerTenantDomain();
+  const cacheKey = `${tenantDomain}:${path}`;
+  const now = Date.now();
+
+  const cached = publicResponseCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    if (cached.value.status === 404 && cached.value.payload?.errorCode === "TENANT_NOT_FOUND") {
+      redirect(cached.value.payload?.redirectUrl || DEFAULT_FALLBACK_REDIRECT);
+    }
+    return cached.value;
+  }
+
+  let promise = inflightPublicRequests.get(cacheKey);
+  if (!promise) {
+    promise = fetchPublicUncached(apiBase, tenantDomain, path)
+      .then((result) => {
+        if (!result.networkError && result.status < 500 && !(result.status === 404 && result.payload?.errorCode === "TENANT_NOT_FOUND")) {
+          if (publicResponseCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+            const oldestKey = publicResponseCache.keys().next().value;
+            if (oldestKey) publicResponseCache.delete(oldestKey);
+          }
+          publicResponseCache.set(cacheKey, {
+            expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS,
+            value: result,
+          });
+        }
+        return result;
+      })
+      .finally(() => {
+        inflightPublicRequests.delete(cacheKey);
+      });
+    inflightPublicRequests.set(cacheKey, promise);
+  }
+
+  const result = await promise;
+
+  if (result.status === 404 && result.payload?.errorCode === "TENANT_NOT_FOUND") {
+    redirect(result.payload?.redirectUrl || DEFAULT_FALLBACK_REDIRECT);
+  }
+
+  return result;
+});
+
+export const fetchPublicProperties = cache(async (queryParams = {}) => {
   const qs = new URLSearchParams();
-  const entries = Object.entries({ limit: "100", ...queryParams });
+  const entries = Object.entries({ limit: "100", ...queryParams }).sort(([a], [b]) =>
+    a.localeCompare(b)
+  );
   for (const [key, value] of entries) {
     if (value !== undefined && value !== null && String(value).trim() !== "") {
       qs.set(key, String(value));
@@ -103,9 +162,9 @@ export async function fetchPublicProperties(queryParams = {}) {
   }
 
   return PROPERTIES;
-}
+});
 
-export async function fetchPublicPropertyBySlug(slug) {
+export const fetchPublicPropertyBySlug = cache(async (slug) => {
   if (!slug) return null;
   const res = await serverFetchJSON(`/api/v1/properties/${encodeURIComponent(slug)}`);
 
@@ -122,9 +181,9 @@ export async function fetchPublicPropertyBySlug(slug) {
   }
 
   return null;
-}
+});
 
-export async function fetchPublicTenant() {
+export const fetchPublicTenant = cache(async () => {
   const res = await serverFetchJSON("/api/v1/tenant/public");
 
   if (res.networkError || res.status >= 500 || !res.ok || !res.payload?.data) {
@@ -140,4 +199,4 @@ export async function fetchPublicTenant() {
     addressDisplay: t.office_address || SITE_CONFIG.addressDisplay,
     tenantSlug: t.slug || "",
   };
-}
+});

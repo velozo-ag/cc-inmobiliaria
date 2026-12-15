@@ -268,7 +268,7 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     {
       name: "Mapa de Propiedades",
       description: "Exploración geográfica callejera por barrios de Corrientes Capital.",
-      url: `${origin}/catalogo?vista=mapa`,
+      url: `${origin}/mapa`,
     },
     {
       name: "Tasaciones MP 20",

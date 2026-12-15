@@ -270,7 +270,7 @@ export default async function PropertyDetailPage({ params }) {
                 Referencia exacta sobre calle real en {SITE_CONFIG.locationLabel}.
               </p>
             </div>
-            <LocationMap3D activeSlug={item.slug} properties={allProperties} />
+            <LocationMap3D key={item.slug} activeSlug={item.slug} properties={allProperties} />
           </section>
         </Reveal>
 

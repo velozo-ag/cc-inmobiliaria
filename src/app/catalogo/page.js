@@ -100,7 +100,7 @@ export default async function CatalogPage({ searchParams }) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 backdrop-blur-[4px] bg-gradient-to-r from-[#121312]/90 via-[#121312]/74 to-[#121312]/55"
+          className="absolute inset-0 bg-gradient-to-r from-[#121312]/92 via-[#121312]/78 to-[#121312]/58"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -120,7 +120,7 @@ export default async function CatalogPage({ searchParams }) {
             </p>
           </div>
 
-          <div className="shrink-0 bg-[#121312]/45 backdrop-blur-md border border-white/20 px-5 py-3.5 text-xs space-y-1">
+          <div className="shrink-0 bg-[#121312]/80 border border-white/20 px-5 py-3.5 text-xs space-y-1">
             <span className="block text-white/75">Disponibles</span>
             <span className="block text-base font-semibold text-white tabular-nums">
               {properties.length} {SITE_CONFIG.unitPlural.toLowerCase()}

@@ -56,7 +56,7 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/catalogo?vista=mapa" className="text-white/80 hover:text-white hover:underline transition-colors">
+              <Link href="/mapa" className="text-white/80 hover:text-white hover:underline transition-colors">
                 Mapa de propiedades
               </Link>
             </li>

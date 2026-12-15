@@ -335,7 +335,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
               </button>
             </div>
           )}
-          <LocationMap3D properties={filteredItems} tall />
+          <LocationMap3D key="catalog-map" properties={filteredItems} tall interactiveZoom />
         </div>
       ) : filteredItems.length === 0 ? (
         <div key="view-empty" className="animate-view-enter py-16 text-center space-y-4 border-b border-[#D5D0C5]">
@@ -360,10 +360,8 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
               `Hola ${SITE_CONFIG.brandName}, consulto por: ${item.title} (${item.code}).`
             );
             const photoCount = item.gallery?.length || 1;
-
-            return (
-              <Reveal key={item.slug} delay={(idx % 2) * 80} className="h-full">
-                <article className="group h-full flex flex-col justify-between space-y-5">
+            const cardBody = (
+              <article className="group h-full flex flex-col justify-between space-y-5">
                 <div className="space-y-4">
                   <Link
                     href={`/${item.slug}`}
@@ -374,7 +372,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                       alt={item.title}
                       fill
                       priority={idx < 2}
-                      quality={95}
+                      quality={80}
                       className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
@@ -449,7 +447,16 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                     </Link>
                   </div>
                 </div>
-                </article>
+              </article>
+            );
+
+            return idx < 2 ? (
+              <div key={item.slug} className="h-full">
+                {cardBody}
+              </div>
+            ) : (
+              <Reveal key={item.slug} delay={(idx % 2) * 50} className="h-full">
+                {cardBody}
               </Reveal>
             );
           })}

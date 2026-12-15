@@ -22,12 +22,14 @@ function getNavLinks(pathname, isMapQuery) {
   const isHome = pathname === "/";
   const isValuation = pathname.startsWith("/tasacion") || pathname.startsWith("/vender");
   const isCatalogPath = pathname.startsWith("/catalogo");
-  const isMapActive = isCatalogPath && isMapQuery;
-  const isPropertiesActive = (isCatalogPath && !isMapQuery) || (!isHome && !isValuation && !isCatalogPath);
+  const isMapPath = pathname.startsWith("/mapa");
+  const isMapActive = isMapPath || (isCatalogPath && isMapQuery);
+  const isPropertiesActive =
+    (isCatalogPath && !isMapQuery) || (!isHome && !isValuation && !isCatalogPath && !isMapPath);
 
   return [
     { label: "Propiedades", href: "/catalogo", active: isPropertiesActive },
-    { label: "Mapa", href: "/catalogo?vista=mapa", active: isMapActive },
+    { label: "Mapa", href: "/mapa", active: isMapActive },
     { label: "Tasación", href: "/tasacion", active: isValuation },
   ];
 }
@@ -107,7 +109,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
 function NavLinksFallback({ mobile = false, lightText = false }) {
   const links = [
     { label: "Propiedades", href: "/catalogo" },
-    { label: "Mapa", href: "/catalogo?vista=mapa" },
+    { label: "Mapa", href: "/mapa" },
     { label: "Tasación", href: "/tasacion" },
   ];
 
@@ -197,7 +199,7 @@ export default function Navbar() {
 
   const headerPositionClass = isDarkHeroPage ? "fixed top-0 inset-x-0" : "sticky top-0";
   const headerSurfaceClass = scrolled
-    ? "bg-[#F4F1EA]/92 backdrop-blur-md border-b border-[#D5D0C5]/80"
+    ? "bg-[#F4F1EA]/98 border-b border-[#D5D0C5]"
     : "bg-transparent border-b border-transparent";
 
   return (
