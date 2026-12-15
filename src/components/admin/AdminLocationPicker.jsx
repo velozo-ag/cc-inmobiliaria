@@ -207,7 +207,7 @@ export default function AdminLocationPicker({
         onLocationResolved?.(resolved);
         onNotify?.({
           type: "success",
-          title: "Ubicacion extraida",
+          title: "Ubicación extraída",
           message:
             resolved.address ||
             `Pin ubicado en ${resolved.lat}, ${resolved.lng}.`,
@@ -219,7 +219,7 @@ export default function AdminLocationPicker({
         );
         const payload = await res.json().catch(() => null);
         if (!res.ok) {
-          throw new Error(payload?.error || "Error buscando direccion");
+          throw new Error(payload?.error || "Error buscando dirección");
         }
         const list = Array.isArray(payload?.data) ? payload.data : [];
         if (list.length === 0) {
@@ -227,7 +227,7 @@ export default function AdminLocationPicker({
             type: "info",
             title: "Sin coincidencias",
             message:
-              "Proba buscar calle y altura o pega el enlace directo desde Google Maps.",
+              "Probá buscar calle y altura o pegá el enlace directo desde Google Maps.",
           });
         } else {
           setSuggestions(list);
@@ -236,8 +236,8 @@ export default function AdminLocationPicker({
     } catch (err) {
       onNotify?.({
         type: "error",
-        title: "No se pudo resolver la ubicacion",
-        message: err.message || "Intenta con otro enlace o direccion.",
+        title: "No se pudo resolver la ubicación",
+        message: err.message || "Intentá con otro enlace o dirección.",
       });
     } finally {
       setSearching(false);
@@ -253,7 +253,7 @@ export default function AdminLocationPicker({
     onLocationResolved?.(item);
     onNotify?.({
       type: "success",
-      title: "Direccion seleccionada",
+      title: "Dirección seleccionada",
       message: item.address || `${item.lat}, ${item.lng}`,
     });
   };
@@ -270,19 +270,19 @@ export default function AdminLocationPicker({
       );
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data) {
-        throw new Error(payload?.error || "No se pudo obtener la direccion del pin");
+        throw new Error(payload?.error || "No se pudo obtener la dirección del pin");
       }
       onLocationResolved?.(payload.data);
       onNotify?.({
         type: "success",
-        title: "Direccion completada",
-        message: payload.data.address || "Se actualizaron los datos segun el pin.",
+        title: "Dirección completada",
+        message: payload.data.address || "Se actualizaron los datos según el pin.",
       });
     } catch (err) {
       onNotify?.({
         type: "error",
         title: "Error consultando calle",
-        message: err.message || "Completa los campos manualmente.",
+        message: err.message || "Completá los campos manualmente.",
       });
     } finally {
       setReversing(false);
@@ -295,10 +295,10 @@ export default function AdminLocationPicker({
         <div className="space-y-0.5">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121312]">
             <PiMapPinLight className="w-4 h-4 text-[#A80038]" />
-            <span>Ubicador rapido (Google Maps, busqueda o pin en el mapa)</span>
+            <span>Ubicador rápido (Google Maps, búsqueda o pin en el mapa)</span>
           </span>
           <p className="text-[11px] text-[#5A5852]">
-            Pega un link de Google Maps (ej. maps.app.goo.gl o URL completa), busca una calle o hace clic/arrastra el pin rojo en el mapa.
+            Pegá un link de Google Maps (ej. maps.app.goo.gl o URL completa), buscá una calle o hacé clic/arrastrá el pin rojo en el mapa.
           </p>
         </div>
       </div>
@@ -317,7 +317,7 @@ export default function AdminLocationPicker({
                 handleLookup();
               }
             }}
-            placeholder="Pega enlace de Google Maps, coordenadas (-27.47, -58.82) o calle y altura..."
+            placeholder="Pegá enlace de Google Maps, coordenadas (-27.47, -58.82) o calle y altura..."
             className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] placeholder:text-[#5A5852]/60 focus:outline-none focus:border-[#A80038]"
           />
         </div>
@@ -372,8 +372,8 @@ export default function AdminLocationPicker({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A5852]">
         <span className="tabular-nums">
           {parsedCoords
-            ? `Pin actual: ${parsedCoords.lat}, ${parsedCoords.lng} (podes arrastrarlo o hacer clic en otro punto)`
-            : "Sin pin definido todavia. Busca arriba o hace clic directamente sobre el mapa."}
+            ? `Pin actual: ${parsedCoords.lat}, ${parsedCoords.lng} (podés arrastrarlo o hacer clic en otro punto)`
+            : "Sin pin definido todavía. Buscá arriba o hacé clic directamente sobre el mapa."}
         </span>
 
         <button
@@ -384,7 +384,7 @@ export default function AdminLocationPicker({
         >
           <PiCrosshairLight className="w-3.5 h-3.5 text-[#A80038]" />
           <span>
-            {reversing ? "Consultando calle..." : "Completar direccion desde el pin"}
+            {reversing ? "Consultando calle..." : "Completar dirección desde el pin"}
           </span>
         </button>
       </div>

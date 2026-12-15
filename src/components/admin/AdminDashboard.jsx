@@ -1,35 +1,106 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   PiArrowLeftLight,
+  PiArrowUpRight,
   PiBuildingsLight,
   PiCalculatorLight,
+  PiEyeLight,
+  PiEyeSlashLight,
   PiLockSimpleLight,
+  PiShieldCheckLight,
   PiSignOutLight,
   PiUserLight,
   PiUsersLight,
+  PiWarningLight,
 } from "react-icons/pi";
 import { AdminToastContainer } from "@/components/admin/AdminToast";
 import PropertiesTab from "@/components/admin/PropertiesTab";
 import ClientsTab from "@/components/admin/ClientsTab";
 import RentIncrementTab from "@/components/admin/RentIncrementTab";
+import { SITE_CONFIG } from "@/data/properties";
+import { writeCachedAdminSession } from "@/lib/adminSessionClient";
 
 const TABS = [
-  { id: "inmuebles", label: "Inmuebles", icon: PiBuildingsLight },
-  { id: "propietarios", label: "Propietarios", icon: PiUsersLight },
-  { id: "incrementos", label: "Incrementos", icon: PiCalculatorLight },
+  {
+    id: "inmuebles",
+    label: "Inmuebles",
+    eyebrow: "Catálogo y fichas",
+    title: "Gestión de inmuebles",
+    subtitle: "Publicá, editá precios, ubicaciones, croquis y galerías fotográficas.",
+    icon: PiBuildingsLight,
+  },
+  {
+    id: "propietarios",
+    label: "Propietarios",
+    eyebrow: "Cartera de contactos",
+    title: "Propietarios y clientes",
+    subtitle: "Administrá titulares, datos de contacto y los inmuebles asignados a cada uno.",
+    icon: PiUsersLight,
+  },
+  {
+    id: "incrementos",
+    label: "Incrementos",
+    eyebrow: "Actualización de contratos",
+    title: "Calculadora con índices reales",
+    subtitle: "Obtiene automáticamente series oficiales del BCRA (ICL) e INDEC (IPC) y valores de tus alquileres.",
+    icon: PiCalculatorLight,
+  },
 ];
+
+function AdminSessionControls({ session, onLogout }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 lg:justify-end shrink-0">
+      {session?.user && (
+        <div className="flex items-center gap-2 pr-3 border-r border-[#D5D0C5] text-xs">
+          <PiShieldCheckLight className="w-4 h-4 text-[#A80038] shrink-0" />
+          <span className="font-medium text-[#121312] max-w-[180px] truncate">
+            {session.user.full_name || session.user.email}
+          </span>
+          <span className="px-1.5 py-0.5 bg-[#F4F1EA] border border-[#D5D0C5] text-[10px] font-semibold uppercase tracking-wider text-[#5A5852]">
+            {session.user.role || "admin"}
+          </span>
+        </div>
+      )}
+
+      <Link
+        href="/"
+        className="h-9 px-3.5 border border-[#D5D0C5] bg-white hover:border-[#121312] active:scale-[0.98] text-xs font-medium text-[#121312] inline-flex items-center gap-1.5 transition-all duration-200 whitespace-nowrap"
+      >
+        <span>Ver sitio</span>
+        <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+      </Link>
+
+      {session && (
+        <button
+          type="button"
+          onClick={onLogout}
+          className="h-9 px-3.5 bg-[#A80038] hover:bg-[#7F002A] active:scale-[0.98] text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap"
+        >
+          <PiSignOutLight className="w-4 h-4 shrink-0" />
+          <span>Cerrar sesión</span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [session, setSession] = useState(null);
   const [activeTab, setActiveTab] = useState("inmuebles");
   const [clientsVersion, setClientsVersion] = useState(0);
+  const [propertiesVersion, setPropertiesVersion] = useState(0);
+  const [editingContext, setEditingContext] = useState(null);
+  const [confirmingExit, setConfirmingExit] = useState(false);
+  const [tabCounts, setTabCounts] = useState({ inmuebles: null, propietarios: null });
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState("");
 
@@ -68,30 +139,41 @@ export default function AdminDashboard() {
     };
   }, []);
 
-  const checkSession = useCallback(async () => {
-    setCheckingSession(true);
-    try {
-      const res = await fetch("/api/admin/session", { cache: "no-store" });
-      if (!res.ok) {
-        setSession(null);
-        return;
-      }
-      const payload = await res.json().catch(() => null);
-      if (payload?.data?.user) {
-        setSession(payload.data);
-      } else {
-        setSession(null);
-      }
-    } catch {
-      setSession(null);
-    } finally {
-      setCheckingSession(false);
-    }
-  }, []);
-
   useEffect(() => {
-    checkSession();
-  }, [checkSession]);
+    let active = true;
+    const verifySession = async () => {
+      try {
+        const res = await fetch("/api/admin/session", { cache: "no-store" });
+        if (!active) return;
+        if (!res.ok) {
+          setSession(null);
+          writeCachedAdminSession(null);
+          return;
+        }
+        const payload = await res.json().catch(() => null);
+        if (!active) return;
+        if (payload?.data?.user) {
+          setSession(payload.data);
+          writeCachedAdminSession(payload.data);
+        } else {
+          setSession(null);
+          writeCachedAdminSession(null);
+        }
+      } catch {
+        if (active) {
+          setSession(null);
+        }
+      } finally {
+        if (active) {
+          setCheckingSession(false);
+        }
+      }
+    };
+    verifySession();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -106,17 +188,18 @@ export default function AdminDashboard() {
       });
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data?.user) {
-        throw new Error(payload?.error || "Credenciales invalidas");
+        throw new Error(payload?.error || "Credenciales inválidas");
       }
       setSession(payload.data);
+      writeCachedAdminSession(payload.data);
       setPassword("");
       notify({
         type: "success",
-        title: "Sesion iniciada",
+        title: "Sesión iniciada",
         message: `Bienvenido, ${payload.data.user.full_name || payload.data.user.email}.`,
       });
     } catch (err) {
-      setLoginError(err.message || "No se pudo iniciar sesion");
+      setLoginError(err.message || "No se pudo iniciar sesión");
     } finally {
       setLoggingIn(false);
     }
@@ -125,20 +208,24 @@ export default function AdminDashboard() {
   const handleLogout = async () => {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
     setSession(null);
+    setEditingContext(null);
+    writeCachedAdminSession(null);
     notify({
       type: "info",
-      title: "Sesion cerrada",
-      message: "Saliste del panel de administracion.",
+      title: "Sesión cerrada",
+      message: "Saliste del panel de administración.",
     });
   };
 
   const handleAuthExpired = useCallback(() => {
     setSession(null);
-    setLoginError("Tu sesion expiro. Volve a ingresar.");
+    setEditingContext(null);
+    writeCachedAdminSession(null);
+    setLoginError("Tu sesión expiró. Volvé a ingresar.");
     notify({
       type: "error",
-      title: "Sesion expirada",
-      message: "Ingresa nuevamente para continuar.",
+      title: "Sesión expirada",
+      message: "Ingresá nuevamente para continuar.",
     });
   }, [notify]);
 
@@ -146,12 +233,50 @@ export default function AdminDashboard() {
     setClientsVersion((v) => v + 1);
   }, []);
 
+  const handlePropertiesChanged = useCallback(() => {
+    setPropertiesVersion((v) => v + 1);
+  }, []);
+
+  const handleSelectTab = useCallback((nextTab) => {
+    setEditingContext(null);
+    setConfirmingExit(false);
+    setActiveTab(nextTab);
+  }, []);
+
+  const handleCountsChange = useCallback((nextCounts) => {
+    setTabCounts((prev) => ({ ...prev, ...nextCounts }));
+  }, []);
+
+  const showConfirmExit = confirmingExit && Boolean(editingContext?.isDirty);
+
+  const handleRequestExit = useCallback(() => {
+    if (!editingContext) return;
+    if (editingContext.isDirty && !showConfirmExit) {
+      setConfirmingExit(true);
+      return;
+    }
+    setConfirmingExit(false);
+    editingContext.onExit?.();
+  }, [editingContext, showConfirmExit]);
+
   if (checkingSession) {
     return (
-      <div className="max-w-7xl w-full mx-auto px-4 py-16">
-        <div className="border border-[#D5D0C5] bg-white p-8 text-sm text-[#5A5852]">
-          Verificando sesion administrativa...
-        </div>
+      <div className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
+        <main id="contenido-principal" className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-md w-full border border-[#D5D0C5] bg-white p-8 space-y-4">
+            <div className="relative w-20 h-14 overflow-hidden">
+              <Image
+                src={SITE_CONFIG.logoUrl}
+                alt={SITE_CONFIG.brandName}
+                fill
+                priority
+                className="object-contain scale-[1.32]"
+                sizes="80px"
+              />
+            </div>
+            <p className="text-sm text-[#5A5852]">Verificando sesión administrativa...</p>
+          </div>
+        </main>
         <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
       </div>
     );
@@ -159,168 +284,282 @@ export default function AdminDashboard() {
 
   if (!session) {
     return (
-      <div className="max-w-md w-full mx-auto px-4 py-12 sm:py-20">
-        <div className="border border-[#D5D0C5] bg-white p-6 sm:p-8 space-y-6">
-          <div className="space-y-2 pb-4 border-b border-[#D5D0C5]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A80038]">
-              Panel interno · Gestion inmobiliaria
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#121312]">
-              Acceso de equipo
-            </h1>
-            <p className="text-xs text-[#5A5852]">
-              Ingresá con tu usuario habilitado para administrar inmuebles, propietarios e incrementos.
-            </p>
-          </div>
-
-          {loginError && (
-            <div className="p-3 border border-[#A80038] bg-[#FCE7EE] text-[#7F002A] text-xs font-medium">
-              {loginError}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-email"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#5A5852]"
-              >
-                Email
-              </label>
-              <div className="relative">
-                <PiUserLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
-                <input
-                  id="admin-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@ccinmobiliaria.com.ar"
-                  className="w-full h-11 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
+      <div className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
+        <main id="contenido-principal" className="flex-1 flex items-center justify-center px-5 py-10">
+          <div className="max-w-md w-full border border-[#D5D0C5] bg-white p-6 sm:p-8 space-y-6">
+            <div className="flex items-stretch gap-4 pb-5 border-b border-[#D5D0C5]">
+              <div className="relative w-20 shrink-0 self-stretch min-h-[64px] overflow-hidden">
+                <Image
+                  src={SITE_CONFIG.logoUrl}
+                  alt={SITE_CONFIG.brandName}
+                  fill
+                  priority
+                  className="object-contain scale-[1.28]"
+                  sizes="80px"
                 />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A80038]">
+                  Acceso interno · Gestión inmobiliaria
+                </p>
+                <h1 className="text-2xl font-serif font-medium tracking-tight text-[#121312]">
+                  Ingresar al panel
+                </h1>
+                <p className="text-xs text-[#5A5852]">
+                  Autenticate para administrar inmuebles, propietarios e incrementos.
+                </p>
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-password"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#5A5852]"
-              >
-                Contrasena
-              </label>
-              <div className="relative">
-                <PiLockSimpleLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
-                <input
-                  id="admin-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-11 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
-                />
+            {loginError && (
+              <div className="p-3 border border-[#A80038] bg-[#FCE7EE] text-[#7F002A] text-xs font-medium">
+                {loginError}
               </div>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="admin-email"
+                  className="block text-[11px] font-medium uppercase tracking-wider text-[#5A5852]"
+                >
+                  Email
+                </label>
+                <div className="relative">
+                  <PiUserLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
+                  <input
+                    id="admin-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@ccinmobiliaria.com.ar"
+                    className="w-full h-11 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-[11px] font-medium uppercase tracking-wider text-[#5A5852]"
+                >
+                  Contraseña
+                </label>
+                <div className="relative">
+                  <PiLockSimpleLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full h-11 pl-9 pr-10 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#5A5852] hover:text-[#121312] cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <PiEyeSlashLight className="w-4 h-4" />
+                    ) : (
+                      <PiEyeLight className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loggingIn}
+                className="w-full h-11 rounded-none bg-[#A80038] hover:bg-[#7F002A] active:scale-[0.99] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all duration-200"
+              >
+                {loggingIn ? "Ingresando..." : "Ingresar al panel"}
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-[#D5D0C5] flex items-center justify-between gap-3">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs text-[#5A5852] hover:text-[#121312]"
+              >
+                <PiArrowLeftLight className="w-3.5 h-3.5" />
+                <span>Volver al sitio público</span>
+              </Link>
+              <span className="text-[11px] text-[#5A5852]">{SITE_CONFIG.locationLabel}</span>
             </div>
-
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full h-11 rounded-none bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors"
-            >
-              {loggingIn ? "Ingresando..." : "Ingresar al panel"}
-            </button>
-          </form>
-
-          <div className="pt-3 border-t border-[#D5D0C5]">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-[#5A5852] hover:text-[#121312]"
-            >
-              <PiArrowLeftLight className="w-3.5 h-3.5" />
-              <span>Volver al sitio publico</span>
-            </Link>
           </div>
-        </div>
+        </main>
         <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
       </div>
     );
   }
 
+  const brandName = session.tenant?.name || SITE_CONFIG.brandName;
+  const currentTabMeta = TABS.find((tab) => tab.id === activeTab) || TABS[0];
+  const isEditing = Boolean(editingContext);
+
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
-      <div className="border border-[#D5D0C5] bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A80038]">
-              {session.tenant?.name || "CC Inmobiliaria"} · Panel de gestion
-            </p>
-            <span className="px-2 py-0.5 bg-[#ECE8DF] border border-[#D5D0C5] text-[10px] font-semibold uppercase tracking-wider text-[#121312]">
-              {session.user?.role || "admin"}
-            </span>
+    <div className="min-h-[100dvh] bg-[#F4F1EA] text-[#121312] flex flex-col">
+      {!isEditing ? (
+        <header className="bg-[#ECE8DF] border-b border-[#D5D0C5] px-6 sm:px-10 lg:px-14 xl:px-16 pt-5 sm:pt-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5">
+            <div className="flex items-stretch gap-4 sm:gap-5 min-w-0">
+              <div className="relative w-20 sm:w-24 shrink-0 self-stretch min-h-[72px] overflow-hidden">
+                <Image
+                  src={SITE_CONFIG.logoUrl}
+                  alt={brandName}
+                  fill
+                  priority
+                  className="object-contain scale-[1.26]"
+                  sizes="96px"
+                />
+              </div>
+
+              <div className="space-y-1 min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A80038]">
+                  {currentTabMeta.eyebrow}
+                </p>
+                <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#121312] leading-tight">
+                  {currentTabMeta.title}
+                </h1>
+                <p className="text-xs sm:text-sm text-[#5A5852] leading-snug">
+                  {currentTabMeta.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <AdminSessionControls session={session} onLogout={handleLogout} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#121312]">
-            Administracion interna
-          </h1>
-          <p className="text-xs text-[#5A5852]">
-            Sesion activa: <strong className="text-[#121312]">{session.user?.full_name}</strong> ·{" "}
-            {session.user?.email}
-          </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link
-            href="/"
-            className="h-10 px-4 rounded-none border border-[#D5D0C5] bg-[#F4F1EA] hover:border-[#121312] text-xs font-medium text-[#121312] inline-flex items-center gap-1.5 transition-colors"
+          <div
+            role="tablist"
+            aria-label="Módulos del panel"
+            className="flex items-end gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <PiArrowLeftLight className="w-4 h-4" />
-            <span>Ver sitio</span>
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="h-10 px-4 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs font-medium text-[#121312] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <PiSignOutLight className="w-4 h-4" />
-            <span>Cerrar sesion</span>
-          </button>
-        </div>
-      </div>
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              const count = tabCounts[tab.id];
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-[#F4F1EA] text-[#121312] font-semibold border border-[#D5D0C5] border-t-2 border-t-[#A80038] border-b-[#F4F1EA] -mb-px"
+                      : "bg-transparent hover:bg-white/50 text-[#5A5852] hover:text-[#121312] font-medium border border-transparent"
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? "text-[#A80038]" : "text-[#5A5852]"
+                    }`}
+                  />
+                  <span>{tab.label}</span>
+                  {typeof count === "number" && (
+                    <span
+                      className={`px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? "bg-[#ECE8DF] text-[#121312]"
+                          : "bg-white/60 text-[#5A5852]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+      ) : (
+        <header className="bg-[#ECE8DF] border-b border-[#D5D0C5] px-6 sm:px-10 lg:px-14 xl:px-16 py-4 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="relative w-16 h-12 shrink-0 overflow-hidden">
+                <Image
+                  src={SITE_CONFIG.logoUrl}
+                  alt={brandName}
+                  fill
+                  priority
+                  className="object-contain scale-[1.32]"
+                  sizes="64px"
+                />
+              </div>
 
-      <div
-        className="flex flex-wrap items-center gap-2 border-b border-[#D5D0C5]"
-        role="tablist"
-        aria-label="Secciones del panel administrativo"
-      >
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider border-t border-x -mb-px transition-colors cursor-pointer ${
-                isActive
-                  ? "bg-white text-[#A80038] border-[#D5D0C5] border-b-white"
-                  : "bg-[#ECE8DF] text-[#5A5852] border-transparent hover:text-[#121312]"
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleRequestExit}
+                  className="h-9 px-3 border border-[#D5D0C5] bg-white hover:border-[#121312] active:scale-[0.98] text-xs font-semibold text-[#121312] inline-flex items-center gap-1.5 cursor-pointer transition-all duration-200 shrink-0"
+                >
+                  <PiArrowLeftLight className="w-3.5 h-3.5" />
+                  <span>{editingContext.backLabel || "Volver al listado"}</span>
+                </button>
+                <span className="px-2 py-0.5 bg-[#FCE7EE] border border-[#A80038]/30 text-[#7F002A] text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                  {editingContext.badge || "Editor"}
+                </span>
+                {editingContext.isDirty && (
+                  <span className="px-2 py-0.5 bg-[#FBF3DB] border border-[#A37C32]/40 text-[#825F1E] text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                    Sin guardar
+                  </span>
+                )}
+                <span className="text-sm font-medium text-[#121312] truncate">
+                  {editingContext.title}
+                </span>
+              </div>
+            </div>
 
-      <div>
+            <AdminSessionControls session={session} onLogout={handleLogout} />
+          </div>
+
+          {showConfirmExit && (
+            <div className="p-3 border border-[#A80038]/40 bg-[#FCE7EE] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2 text-[#7F002A] font-medium">
+                <PiWarningLight className="w-4 h-4 shrink-0 text-[#A80038]" />
+                <span>Tenés cambios sin guardar. Si salís ahora se perderán las modificaciones pendientes.</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingExit(false)}
+                  className="h-8 px-3 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#121312] cursor-pointer"
+                >
+                  Seguir editando
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmingExit(false);
+                    editingContext.onExit?.();
+                  }}
+                  className="h-8 px-3 bg-[#A80038] hover:bg-[#7F002A] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
+                >
+                  Descartar y salir
+                </button>
+              </div>
+            </div>
+          )}
+        </header>
+      )}
+
+      <main id="contenido-principal" className="flex-1 w-full px-6 sm:px-10 lg:px-14 xl:px-16 py-6 sm:py-8">
         {activeTab === "inmuebles" && (
           <PropertiesTab
             onAuthExpired={handleAuthExpired}
             onNotify={notify}
             onClientsChanged={handleClientsChanged}
+            onEditingChange={setEditingContext}
+            onCountsChange={handleCountsChange}
+            refreshKey={propertiesVersion}
           />
         )}
         {activeTab === "propietarios" && (
@@ -328,12 +567,37 @@ export default function AdminDashboard() {
             onAuthExpired={handleAuthExpired}
             onNotify={notify}
             refreshKey={clientsVersion}
+            onEditingChange={setEditingContext}
+            onPropertiesChanged={handlePropertiesChanged}
+            onCountsChange={handleCountsChange}
           />
         )}
         {activeTab === "incrementos" && (
           <RentIncrementTab onAuthExpired={handleAuthExpired} onNotify={notify} />
         )}
-      </div>
+      </main>
+
+      <footer className="border-t border-[#D5D0C5] bg-[#ECE8DF] px-6 sm:px-10 lg:px-14 xl:px-16 py-4 mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5A5852]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium text-[#121312]">{brandName}</span>
+          <span>·</span>
+          <span>Panel de administración interna</span>
+          {session.user?.email && (
+            <>
+              <span className="hidden sm:inline">·</span>
+              <span className="hidden sm:inline">{session.user.email}</span>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{SITE_CONFIG.locationLabel}</span>
+          <span>·</span>
+          <Link href="/" className="text-[#121312] font-medium hover:text-[#A80038] hover:underline transition-colors">
+            Ir al sitio público
+          </Link>
+        </div>
+      </footer>
 
       <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>

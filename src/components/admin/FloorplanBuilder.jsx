@@ -11,8 +11,8 @@ import {
 const ORIENTATIONS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 
 const ROOM_KINDS = [
-  { value: "social", label: "Area social", fill: "#EFECE3" },
-  { value: "private", label: "Area privada", fill: "#E7E1D4" },
+  { value: "social", label: "Área social", fill: "#EFECE3" },
+  { value: "private", label: "Área privada", fill: "#E7E1D4" },
   { value: "service", label: "Servicios", fill: "#DFD9CC" },
   { value: "exterior", label: "Exterior / Cochera", fill: "#DCE4DD" },
 ];
@@ -22,20 +22,20 @@ const FURNITURE_OPTIONS = [
   { value: "living", label: "Living / Sillones" },
   { value: "bed", label: "Dormitorio / Cama" },
   { value: "kitchen", label: "Cocina / Mesada" },
-  { value: "bath", label: "Bano / Sanitarios" },
+  { value: "bath", label: "Baño / Sanitarios" },
   { value: "garage", label: "Cochera / Auto" },
-  { value: "balcony", label: "Balcon / Patio" },
+  { value: "balcony", label: "Balcón / Patio" },
 ];
 
 const TEMPLATES = {
   depto1: {
     orientation: "NE",
-    scaleLabel: "Planta esquematica · Depto 1 dormitorio",
+    scaleLabel: "Planta esquemática · Depto 1 dormitorio",
     rooms: [
       {
         id: "balcon",
-        label: "Balcon",
-        detail: "Expansion al frente con ventilacion cruzada.",
+        label: "Balcón",
+        detail: "Expansión al frente con ventilación cruzada.",
         x: 20,
         y: 16,
         w: 170,
@@ -47,7 +47,7 @@ const TEMPLATES = {
       {
         id: "estar",
         label: "Estar / Comedor",
-        detail: "Ambiente principal integrado con salida al balcon.",
+        detail: "Ambiente principal integrado con salida al balcón.",
         x: 20,
         y: 52,
         w: 170,
@@ -82,8 +82,8 @@ const TEMPLATES = {
       },
       {
         id: "bano",
-        label: "Bano",
-        detail: "Bano completo con ventilacion.",
+        label: "Baño",
+        detail: "Baño completo con ventilación.",
         x: 190,
         y: 152,
         w: 110,
@@ -96,12 +96,12 @@ const TEMPLATES = {
   },
   depto2: {
     orientation: "N",
-    scaleLabel: "Planta esquematica · Depto 2 dormitorios",
+    scaleLabel: "Planta esquemática · Depto 2 dormitorios",
     rooms: [
       {
         id: "balcon",
-        label: "Balcon",
-        detail: "Expansion semicubierta al frente.",
+        label: "Balcón",
+        detail: "Expansión semicubierta al frente.",
         x: 20,
         y: 16,
         w: 148,
@@ -113,7 +113,7 @@ const TEMPLATES = {
       {
         id: "estar",
         label: "Estar / Comedor",
-        detail: "Amplio living comedor con acceso al balcon.",
+        detail: "Amplio living comedor con acceso al balcón.",
         x: 20,
         y: 50,
         w: 148,
@@ -160,8 +160,8 @@ const TEMPLATES = {
       },
       {
         id: "bano",
-        label: "Bano completo",
-        detail: "Bano principal en sector intimo.",
+        label: "Baño completo",
+        detail: "Baño principal en sector íntimo.",
         x: 168,
         y: 156,
         w: 132,
@@ -174,12 +174,12 @@ const TEMPLATES = {
   },
   casa3: {
     orientation: "E",
-    scaleLabel: "Planta esquematica · Casa 3 dormitorios",
+    scaleLabel: "Planta esquemática · Casa 3 dormitorios",
     rooms: [
       {
         id: "cochera",
         label: "Cochera",
-        detail: "Acceso vehicular cubierto con porton.",
+        detail: "Acceso vehicular cubierto con portón.",
         x: 18,
         y: 16,
         w: 84,
@@ -190,8 +190,8 @@ const TEMPLATES = {
       },
       {
         id: "patio",
-        label: "Patio / Galeria",
-        detail: "Sector verde con galeria y parrilla.",
+        label: "Patio / Galería",
+        detail: "Sector verde con galería y parrilla.",
         x: 18,
         y: 112,
         w: 84,
@@ -203,7 +203,7 @@ const TEMPLATES = {
       {
         id: "living",
         label: "Living / Comedor",
-        detail: "Area social principal integrada a galeria.",
+        detail: "Área social principal integrada a galería.",
         x: 102,
         y: 16,
         w: 104,
@@ -262,8 +262,8 @@ const TEMPLATES = {
       },
       {
         id: "bano",
-        label: "Bano",
-        detail: "Bano compartido de dormitorios.",
+        label: "Baño",
+        detail: "Baño compartido de dormitorios.",
         x: 206,
         y: 176,
         w: 96,
@@ -294,7 +294,7 @@ function clamp(val, min, max) {
 export function createEmptyFloorplan() {
   return {
     orientation: "N",
-    scaleLabel: "Planta esquematica",
+    scaleLabel: "Planta esquemática",
     rooms: [],
   };
 }
@@ -335,7 +335,7 @@ export function sanitizeFloorplan(fp) {
 
   return {
     orientation: ORIENTATIONS.includes(fp.orientation) ? fp.orientation : "N",
-    scaleLabel: (fp.scaleLabel || "Planta esquematica").toString().trim() || "Planta esquematica",
+    scaleLabel: (fp.scaleLabel || "Planta esquemática").toString().trim() || "Planta esquemática",
     rooms,
   };
 }
@@ -351,7 +351,7 @@ export default function FloorplanBuilder({
     if (!value || typeof value !== "object") return createEmptyFloorplan();
     return {
       orientation: value.orientation || "N",
-      scaleLabel: value.scaleLabel ?? "Planta esquematica",
+      scaleLabel: value.scaleLabel ?? "Planta esquemática",
       rooms: Array.isArray(value.rooms) ? value.rooms : [],
     };
   }, [value]);
@@ -360,19 +360,14 @@ export default function FloorplanBuilder({
   const svgRef = useRef(null);
   const dragRef = useRef(null);
 
-  useEffect(() => {
-    if (fp.rooms.length === 0) {
-      if (selectedId !== null) setSelectedId(null);
-      return;
-    }
-    if (!fp.rooms.some((r) => r.id === selectedId)) {
-      setSelectedId(fp.rooms[0].id);
-    }
+  const effectiveSelectedId = useMemo(() => {
+    if (fp.rooms.length === 0) return null;
+    return fp.rooms.some((r) => r.id === selectedId) ? selectedId : fp.rooms[0].id;
   }, [fp.rooms, selectedId]);
 
   const selectedRoom = useMemo(
-    () => fp.rooms.find((r) => r.id === selectedId) || null,
-    [fp.rooms, selectedId]
+    () => fp.rooms.find((r) => r.id === effectiveSelectedId) || null,
+    [fp.rooms, effectiveSelectedId]
   );
 
   const updateFp = (updater) => {
@@ -577,7 +572,7 @@ export default function FloorplanBuilder({
               <span>Incluir croquis interactivo (opcional)</span>
             </span>
             <span className="block text-[11px] text-[#5A5852]">
-              Opcional. Si queda desactivado, la ficha publica oculta el croquis y su boton.
+              Opcional. Si queda desactivado, la ficha pública oculta el croquis y su botón.
             </span>
           </span>
         </label>
@@ -594,7 +589,7 @@ export default function FloorplanBuilder({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-2">
               <label htmlFor="fp-orientation" className={labelClass}>
-                Orientacion luz
+                Orientación luz
               </label>
               <select
                 id="fp-orientation"
@@ -612,14 +607,14 @@ export default function FloorplanBuilder({
 
             <div className="md:col-span-5">
               <label htmlFor="fp-scale" className={labelClass}>
-                Titulo de escala / referencia
+                Título de escala / referencia
               </label>
               <input
                 id="fp-scale"
                 type="text"
                 value={fp.scaleLabel}
                 onChange={(e) => updateFp({ ...fp, scaleLabel: e.target.value })}
-                placeholder="Planta esquematica · 68 m2 cubiertos"
+                placeholder="Planta esquemática · 68 m² cubiertos"
                 className={inputClass}
               />
             </div>
@@ -695,11 +690,11 @@ export default function FloorplanBuilder({
                     fontFamily="var(--font-jakarta), sans-serif"
                     fill="#A80038"
                   >
-                    ORIENTACION ({fp.orientation})
+                    ORIENTACIÓN ({fp.orientation})
                   </text>
 
                   {fp.rooms.map((room) => {
-                    const isSelected = room.id === selectedId;
+                    const isSelected = room.id === effectiveSelectedId;
                     const isExterior = room.kind === "exterior";
                     const kindMeta = ROOM_KINDS.find((k) => k.value === room.kind);
                     const fill = isSelected ? "#A80038" : kindMeta?.fill || "#EFECE3";
@@ -752,7 +747,7 @@ export default function FloorplanBuilder({
                 </svg>
               </div>
               <p className="text-[11px] text-[#5A5852]">
-                Hace clic en un ambiente para editarlo, arrastralo para moverlo o usa el cuadro blanco de la esquina inferior derecha para redimensionarlo.
+                Hacé clic en un ambiente para editarlo, arrastralo para moverlo o usá el cuadro blanco de la esquina inferior derecha para redimensionarlo.
               </p>
             </div>
 
@@ -774,17 +769,17 @@ export default function FloorplanBuilder({
               {fp.rooms.length === 0 ? (
                 <div className="border border-dashed border-[#D5D0C5] bg-white p-5 text-center space-y-1">
                   <p className="text-xs font-medium text-[#121312]">
-                    No hay ambientes cargados todavia
+                    No hay ambientes cargados todavía
                   </p>
                   <p className="text-[11px] text-[#5A5852]">
-                    Elegi una plantilla arriba o pulsa Agregar ambiente para armar el plano desde cero.
+                    Elegí una plantilla arriba o pulsá Agregar ambiente para armar el plano desde cero.
                   </p>
                 </div>
               ) : (
                 <>
                   <div className="flex flex-wrap gap-1.5">
                     {fp.rooms.map((room) => {
-                      const active = room.id === selectedId;
+                      const active = room.id === effectiveSelectedId;
                       return (
                         <button
                           key={room.id}
@@ -888,7 +883,7 @@ export default function FloorplanBuilder({
 
                         <div className="sm:col-span-2">
                           <label htmlFor="fp-room-photo" className={labelClass}>
-                            Fotografia vinculada
+                            Fotografía vinculada
                           </label>
                           <select
                             id="fp-room-photo"
@@ -910,7 +905,7 @@ export default function FloorplanBuilder({
 
                         <div className="sm:col-span-2">
                           <label htmlFor="fp-room-detail" className={labelClass}>
-                            Descripcion breve al hacer clic
+                            Descripción breve al hacer clic
                           </label>
                           <input
                             id="fp-room-detail"
@@ -919,7 +914,7 @@ export default function FloorplanBuilder({
                             onChange={(e) =>
                               updateRoom(selectedRoom.id, { detail: e.target.value })
                             }
-                            placeholder="Ej. Orientacion norte con salida directa al balcon."
+                            placeholder="Ej. Orientación norte con salida directa al balcón."
                             className={inputClass}
                           />
                         </div>

@@ -42,7 +42,7 @@ export default async function HomePage() {
       <Navbar />
 
       <main id="contenido-principal" className="flex-1 overflow-x-clip">
-        <section className="relative w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#1D1E1C] text-white pt-32 sm:pt-36 md:pt-28 pb-12 md:pb-16">
+        <section className="relative w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#1D1E1C] text-white pt-36 sm:pt-40 md:pt-32 pb-12 md:pb-16">
           <HeroVideo
             poster={hero.image}
             desktopSrc={hero.videoDesktopUrl}

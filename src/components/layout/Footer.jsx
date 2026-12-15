@@ -21,13 +21,13 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
         <div className="md:col-span-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="relative w-12 h-10 rounded-lg border border-white/15 bg-[#F4F1EA] overflow-hidden shrink-0">
+            <div className="relative w-14 h-11 overflow-hidden shrink-0">
               <Image
-                src={SITE_CONFIG.logoUrl}
+                src={SITE_CONFIG.logoDarkUrl}
                 alt={SITE_CONFIG.brandName}
                 fill
-                className="object-contain p-1"
-                sizes="48px"
+                className="object-contain scale-[1.34]"
+                sizes="56px"
               />
             </div>
             <span className="font-serif font-medium tracking-tight text-lg text-white">

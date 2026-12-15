@@ -41,7 +41,7 @@ export default function PropertyInquiryForm({ item }) {
   };
 
   return (
-    <aside className="lg:col-span-5 lg:sticky lg:top-28">
+    <aside className="lg:col-span-5 lg:sticky lg:top-32">
       <form
         onSubmit={handleSubmit}
         className="p-5 sm:p-7 md:p-8 rounded-none border border-[#D5D0C5] bg-white space-y-5"

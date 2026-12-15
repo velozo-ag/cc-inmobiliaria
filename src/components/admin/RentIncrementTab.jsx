@@ -1,10 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   PiArrowsClockwiseLight,
+  PiBuildingsLight,
   PiCalculatorLight,
-  PiCloudArrowDownLight,
+  PiCheckCircleLight,
+  PiCheckLight,
+  PiCopySimpleLight,
+  PiWarningCircleLight,
 } from "react-icons/pi";
 
 function getIsoDateOffset(monthsDelta = 0) {
@@ -13,18 +17,19 @@ function getIsoDateOffset(monthsDelta = 0) {
   return now.toISOString().slice(0, 10);
 }
 
-function formatArs(value) {
+function formatAmount(value, currency = "ARS") {
   const num = Number(value);
-  if (Number.isNaN(num)) return "-";
-  return `$ ${num.toLocaleString("es-AR", {
+  if (!Number.isFinite(num)) return "-";
+  const formatted = num.toLocaleString("es-AR", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
+  return currency === "USD" ? `USD ${formatted}` : `$ ${formatted}`;
 }
 
 function formatPct(value) {
   const num = Number(value);
-  if (Number.isNaN(num)) return "-";
+  if (!Number.isFinite(num)) return "-";
   return `${num.toLocaleString("es-AR", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -32,24 +37,80 @@ function formatPct(value) {
 }
 
 export default function RentIncrementTab({ onAuthExpired, onNotify }) {
-  const [mode, setMode] = useState("percentage");
-  const [baseAmount, setBaseAmount] = useState("650000");
-  const [expensesAmount, setExpensesAmount] = useState("45000");
+  const [mode, setMode] = useState("index");
+  const [rentalProps, setRentalProps] = useState([]);
+  const [selectedPropId, setSelectedPropId] = useState("");
+  const [currency, setCurrency] = useState("ARS");
+
+  const [baseAmount, setBaseAmount] = useState("");
+  const [expensesAmount, setExpensesAmount] = useState("0");
   const [periods, setPeriods] = useState("4");
-  const [percentage, setPercentage] = useState("15");
+  const [percentage, setPercentage] = useState("");
+
   const [indexName, setIndexName] = useState("ICL");
   const [fromDate, setFromDate] = useState(() => getIsoDateOffset(-3));
   const [toDate, setToDate] = useState(() => getIsoDateOffset(0));
+
   const [fetchingOfficial, setFetchingOfficial] = useState(false);
   const [officialMeta, setOfficialMeta] = useState(null);
-  const [initialIndex, setInitialIndex] = useState("100");
-  const [currentIndex, setCurrentIndex] = useState("118.5");
+  const [officialError, setOfficialError] = useState("");
 
-  const [loading, setLoading] = useState(false);
+  const [calculating, setCalculating] = useState(false);
   const [result, setResult] = useState(null);
+  const [calcError, setCalcError] = useState("");
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
-  const handleFetchOfficialIndex = async () => {
+  useEffect(() => {
+    let active = true;
+    const loadRentalProperties = async () => {
+      try {
+        const res = await fetch("/api/admin/proxy/admin/properties?limit=100", {
+          cache: "no-store",
+        });
+        if (res.status === 401) {
+          onAuthExpired?.();
+          return;
+        }
+        const payload = await res.json().catch(() => null);
+        if (!res.ok || !Array.isArray(payload?.data) || !active) return;
+
+        const rentals = payload.data.filter(
+          (p) => p.for_rent && Number(p.rent_price) > 0
+        );
+        setRentalProps(rentals);
+
+        if (rentals.length > 0) {
+          const preferred =
+            rentals.find((p) => (p.rent_currency || "ARS") === "ARS") || rentals[0];
+          setSelectedPropId(String(preferred.id));
+          setBaseAmount(String(preferred.rent_price));
+          setExpensesAmount(
+            preferred.expenses_amount != null ? String(preferred.expenses_amount) : "0"
+          );
+          setCurrency(preferred.rent_currency || "ARS");
+        }
+      } catch {
+        // ignore silent prefill failure
+      }
+    };
+
+    loadRentalProperties();
+    return () => {
+      active = false;
+    };
+  }, [onAuthExpired]);
+
+  const fetchOfficialIndex = useCallback(async () => {
+    if (!fromDate || !toDate) return null;
+    if (fromDate > toDate) {
+      setOfficialMeta(null);
+      setOfficialError("La fecha inicial no puede ser posterior a la fecha final.");
+      return null;
+    }
+
     setFetchingOfficial(true);
+    setOfficialError("");
+
     try {
       const qs = new URLSearchParams({
         type: indexName.toLowerCase(),
@@ -61,90 +122,144 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
       });
       if (res.status === 401) {
         onAuthExpired?.();
-        return;
+        return null;
       }
       const payload = await res.json().catch(() => null);
       if (!res.ok || !payload?.data) {
-        throw new Error(payload?.error || "No se pudo consultar el indice oficial");
+        throw new Error(payload?.error || "No se pudo consultar el índice oficial");
       }
 
-      const info = payload.data;
-      setInitialIndex(String(info.initial_index));
-      setCurrentIndex(String(info.current_index));
-      setOfficialMeta(info);
-
-      onNotify?.({
-        type: "success",
-        title: `${info.type} oficial cargado`,
-        message: `Variacion del periodo: ${info.variation_pct}% (${info.initial_date} a ${info.current_date}).`,
-      });
+      setOfficialMeta(payload.data);
+      return payload.data;
     } catch (err) {
-      onNotify?.({
-        type: "error",
-        title: "No se pudo traer el indice",
-        message: err.message || "Podes ingresar los valores manualmente debajo.",
-      });
+      setOfficialMeta(null);
+      setOfficialError(err.message || "Error consultando el servicio oficial.");
+      return null;
     } finally {
       setFetchingOfficial(false);
     }
-  };
+  }, [indexName, fromDate, toDate, onAuthExpired]);
 
-  const handleCalculate = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  useEffect(() => {
+    if (mode !== "index") return undefined;
+    const timer = window.setTimeout(() => {
+      fetchOfficialIndex();
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [mode, fetchOfficialIndex]);
 
-    const payload = {
-      mode,
-      base_amount: Number(baseAmount) || 0,
-      expenses_amount: Number(expensesAmount) || 0,
-      periods: Math.max(1, parseInt(periods, 10) || 1),
-      ...(mode === "percentage"
-        ? {
-            percentage: Number(percentage) || 0,
-          }
-        : {
-            initial_index: Number(initialIndex) || 0,
-            current_index: Number(currentIndex) || 0,
-          }),
-    };
-
-    try {
-      const res = await fetch("/api/admin/proxy/tools/rent-increment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.status === 401) {
-        onAuthExpired?.();
+  const runCalculation = useCallback(
+    async ({ showToast = false } = {}) => {
+      const baseNum = Number(baseAmount);
+      if (!Number.isFinite(baseNum) || baseNum <= 0) {
+        setCalcError("");
+        setResult(null);
         return;
       }
 
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.error || "No se pudo calcular el incremento");
+      if (mode === "index") {
+        if (!officialMeta?.initial_index || !officialMeta?.current_index) {
+          setCalcError("");
+          setResult(null);
+          return;
+        }
+      } else {
+        const pctNum = Number(percentage);
+        if (!Number.isFinite(pctNum) || percentage === "") {
+          setCalcError("");
+          setResult(null);
+          return;
+        }
       }
 
-      setResult(data?.data || data);
-      onNotify?.({
-        type: "success",
-        title: "Calculo completado",
-        message:
-          mode === "index"
-            ? `Ajuste calculado segun variacion de ${indexName}.`
-            : "Ajuste por porcentaje calculado.",
-      });
-    } catch (err) {
-      onNotify?.({
-        type: "error",
-        title: "Error en calculadora",
-        message: err.message || "Error consultando calculadora.",
-      });
-      setResult(null);
-    } finally {
-      setLoading(false);
-    }
+      setCalculating(true);
+      setCalcError("");
+
+      const payload = {
+        mode,
+        base_amount: baseNum,
+        expenses_amount: Math.max(0, Number(expensesAmount) || 0),
+        periods: Math.max(1, parseInt(periods, 10) || 1),
+        ...(mode === "percentage"
+          ? {
+              percentage: Number(percentage) || 0,
+            }
+          : {
+              initial_index: Number(officialMeta.initial_index),
+              current_index: Number(officialMeta.current_index),
+            }),
+      };
+
+      try {
+        const res = await fetch("/api/admin/proxy/tools/rent-increment", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (res.status === 401) {
+          onAuthExpired?.();
+          return;
+        }
+
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.error || "No se pudo calcular el incremento");
+        }
+
+        setResult(data?.data || data);
+        setCalcError("");
+        setCopiedSummary(false);
+        if (showToast) {
+          onNotify?.({
+            type: "success",
+            title: "Cálculo actualizado",
+            message:
+              mode === "index"
+                ? `Ajuste calculado con ${officialMeta?.type || indexName} oficial (+${officialMeta?.variation_pct ?? 0}%).`
+                : "Ajuste por porcentaje fijo calculado.",
+          });
+        }
+      } catch (err) {
+        setResult(null);
+        setCalcError(err.message || "Revisá los datos ingresados.");
+        if (showToast) {
+          onNotify?.({
+            type: "error",
+            title: "Error en cálculo",
+            message: err.message || "Revisá los datos ingresados.",
+          });
+        }
+      } finally {
+        setCalculating(false);
+      }
+    },
+    [baseAmount, expensesAmount, periods, mode, percentage, officialMeta, indexName, onAuthExpired, onNotify]
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      runCalculation({ showToast: false });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [runCalculation]);
+
+  const handleSelectProperty = (propId) => {
+    setSelectedPropId(propId);
+    if (!propId) return;
+    const found = rentalProps.find((p) => String(p.id) === String(propId));
+    if (!found) return;
+    setBaseAmount(found.rent_price != null ? String(found.rent_price) : "");
+    setExpensesAmount(found.expenses_amount != null ? String(found.expenses_amount) : "0");
+    setCurrency(found.rent_currency || "ARS");
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    runCalculation({ showToast: true });
+  };
+
+  const selectedProp = rentalProps.find((p) => String(p.id) === String(selectedPropId));
 
   const newRent =
     result?.new_amount ?? result?.new_rent ?? result?.updated_amount ?? result?.next_rent ?? null;
@@ -162,6 +277,41 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
     ? result.periods
     : [];
 
+  const handleCopySummary = async () => {
+    if (!result) return;
+    const summaryLines = [
+      "Actualización de alquiler - CC Inmobiliaria",
+      ...(selectedProp ? [`Inmueble: ${selectedProp.title}`] : []),
+      `Alquiler base: ${formatAmount(baseAmount, currency)}`,
+      mode === "index" && officialMeta
+        ? `Índice aplicado: ${officialMeta.type} oficial (${officialMeta.initial_date} a ${officialMeta.current_date}, ${formatPct(
+            appliedPct ?? officialMeta.variation_pct
+          )})`
+        : `Variación contractual: ${formatPct(appliedPct ?? percentage)}`,
+      `Nuevo alquiler: ${formatAmount(newRent, currency)} (+ ${formatAmount(difference, currency)})`,
+    ];
+    if (Number(expensesAmount) > 0) {
+      summaryLines.push(`Expensas: ${formatAmount(expensesAmount, currency)}`);
+      summaryLines.push(`Total con expensas: ${formatAmount(totalWithExpenses, currency)}`);
+    }
+    try {
+      await navigator.clipboard.writeText(summaryLines.join("\n"));
+      setCopiedSummary(true);
+      window.setTimeout(() => setCopiedSummary(false), 2400);
+      onNotify?.({
+        type: "success",
+        title: "Resumen copiado",
+        message: "Listo para pegar en WhatsApp o enviar al propietario.",
+      });
+    } catch {
+      onNotify?.({
+        type: "error",
+        title: "No se pudo copiar",
+        message: "Tu navegador bloqueó el portapapeles.",
+      });
+    }
+  };
+
   const inputClass =
     "w-full h-10 px-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] tabular-nums focus:outline-none focus:border-[#A80038]";
   const labelClass = "block text-[11px] font-medium uppercase tracking-wider text-[#5A5852] mb-1";
@@ -169,33 +319,22 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <form
-        onSubmit={handleCalculate}
+        onSubmit={handleSubmit}
         className="lg:col-span-5 border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5"
       >
         <div className="space-y-1 pb-4 border-b border-[#D5D0C5]">
           <h2 className="text-xl font-serif font-medium text-[#121312] flex items-center gap-2">
             <PiCalculatorLight className="w-5 h-5 text-[#A80038]" />
-            <span>Calculadora de incrementos</span>
+            <span>Actualización real de alquiler</span>
           </h2>
           <p className="text-xs text-[#5A5852]">
-            Calculo por porcentaje directo o variacion entre indice inicial y actual (ICL / IPC).
+            Obtiene automáticamente las series oficiales vigentes del BCRA (ICL) e INDEC (IPC) y toma los valores de tus inmuebles en alquiler.
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <span className={labelClass}>Modo de ajuste</span>
+          <span className={labelClass}>Base de actualización</span>
           <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setMode("percentage")}
-              className={`h-10 text-xs font-medium border cursor-pointer transition-colors ${
-                mode === "percentage"
-                  ? "bg-[#121312] text-white border-[#121312]"
-                  : "bg-[#F4F1EA] text-[#121312] border-[#D5D0C5] hover:border-[#121312]"
-              }`}
-            >
-              Porcentaje directo
-            </button>
             <button
               type="button"
               onClick={() => setMode("index")}
@@ -205,15 +344,50 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                   : "bg-[#F4F1EA] text-[#121312] border-[#D5D0C5] hover:border-[#121312]"
               }`}
             >
-              Indice (ICL / IPC)
+              Índice oficial (ICL / IPC)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("percentage")}
+              className={`h-10 text-xs font-medium border cursor-pointer transition-colors ${
+                mode === "percentage"
+                  ? "bg-[#121312] text-white border-[#121312]"
+                  : "bg-[#F4F1EA] text-[#121312] border-[#D5D0C5] hover:border-[#121312]"
+              }`}
+            >
+              Porcentaje contractual
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+        {rentalProps.length > 0 && (
+          <div className="p-3.5 border border-[#D5D0C5] bg-[#F4F1EA]/70 space-y-1.5">
+            <label htmlFor="rent-prop-select" className={labelClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <PiBuildingsLight className="w-3.5 h-3.5 text-[#A80038]" />
+                <span>Cargar desde inmueble en alquiler</span>
+              </span>
+            </label>
+            <select
+              id="rent-prop-select"
+              value={selectedPropId}
+              onChange={(e) => handleSelectProperty(e.target.value)}
+              className={inputClass}
+            >
+              <option value="">Ingreso manual...</option>
+              {rentalProps.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} · {p.title} ({formatAmount(p.rent_price, p.rent_currency || "ARS")})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div className="sm:col-span-5">
             <label htmlFor="rent-base" className={labelClass}>
-              Alquiler base ($) *
+              Alquiler base ({currency}) *
             </label>
             <input
               id="rent-base"
@@ -222,13 +396,17 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
               step="any"
               required
               value={baseAmount}
-              onChange={(e) => setBaseAmount(e.target.value)}
+              onChange={(e) => {
+                setSelectedPropId("");
+                setBaseAmount(e.target.value);
+              }}
+              placeholder="Ej: 450000"
               className={inputClass}
             />
           </div>
-          <div>
+          <div className="sm:col-span-4">
             <label htmlFor="rent-expenses" className={labelClass}>
-              Expensas ($)
+              Expensas ({currency})
             </label>
             <input
               id="rent-expenses"
@@ -237,49 +415,32 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
               step="any"
               value={expensesAmount}
               onChange={(e) => setExpensesAmount(e.target.value)}
+              placeholder="0"
               className={inputClass}
             />
           </div>
+          <div className="sm:col-span-3">
+            <label htmlFor="rent-currency" className={labelClass}>
+              Moneda
+            </label>
+            <select
+              id="rent-currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className={inputClass}
+            >
+              <option value="ARS">ARS</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
         </div>
 
-        {mode === "percentage" ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="rent-pct" className={labelClass}>
-                Porcentaje de ajuste (%) *
-              </label>
-              <input
-                id="rent-pct"
-                type="number"
-                step="any"
-                required
-                value={percentage}
-                onChange={(e) => setPercentage(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="rent-periods" className={labelClass}>
-                Periodos a proyectar
-              </label>
-              <input
-                id="rent-periods"
-                type="number"
-                min="1"
-                max="24"
-                required
-                value={periods}
-                onChange={(e) => setPeriods(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-        ) : (
+        {mode === "index" ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="rent-idx-name" className={labelClass}>
-                  Tipo de indice
+                  Índice oficial
                 </label>
                 <select
                   id="rent-idx-name"
@@ -290,13 +451,13 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                   }}
                   className={inputClass}
                 >
-                  <option value="ICL">ICL (BCRA)</option>
-                  <option value="IPC">IPC (INDEC)</option>
+                  <option value="ICL">ICL (BCRA oficial)</option>
+                  <option value="IPC">IPC (INDEC oficial)</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="rent-periods-idx" className={labelClass}>
-                  Periodos a proyectar
+                  Períodos a proyectar
                 </label>
                 <input
                   id="rent-periods-idx"
@@ -311,143 +472,203 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
               </div>
             </div>
 
-            <div className="p-3.5 border border-[#D5D0C5] bg-[#F4F1EA]/70 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#121312]">
-                  Consultar {indexName} oficial (opcional)
-                </span>
-                <span className="text-[10px] text-[#5A5852]">
-                  {indexName === "ICL" ? "BCRA diario" : "INDEC mensual"}
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="rent-from-date" className={labelClass}>
+                  Fecha inicio / último ajuste
+                </label>
+                <input
+                  id="rent-from-date"
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  className={inputClass}
+                />
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="rent-from-date" className={labelClass}>
-                    Fecha inicio / ultimo ajuste
-                  </label>
-                  <input
-                    id="rent-from-date"
-                    type="date"
-                    value={fromDate}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className={inputClass}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="rent-to-date" className={labelClass}>
-                    Fecha de actualizacion
-                  </label>
-                  <input
-                    id="rent-to-date"
-                    type="date"
-                    value={toDate}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className={inputClass}
-                  />
-                </div>
+              <div>
+                <label htmlFor="rent-to-date" className={labelClass}>
+                  Fecha de actualización
+                </label>
+                <input
+                  id="rent-to-date"
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  className={inputClass}
+                />
               </div>
-
-              <button
-                type="button"
-                disabled={fetchingOfficial || !fromDate || !toDate}
-                onClick={handleFetchOfficialIndex}
-                className="w-full h-9 px-3 border border-[#121312] bg-white hover:bg-[#121312] hover:text-white disabled:opacity-50 text-xs font-semibold uppercase tracking-wider text-[#121312] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                {fetchingOfficial ? (
-                  <>
-                    <PiArrowsClockwiseLight className="w-4 h-4 animate-spin" />
-                    <span>Consultando {indexName}...</span>
-                  </>
-                ) : (
-                  <>
-                    <PiCloudArrowDownLight className="w-4 h-4" />
-                    <span>Traer {indexName} oficial</span>
-                  </>
-                )}
-              </button>
-
-              {officialMeta && (
-                <p className="text-[11px] text-[#5A5852] tabular-nums leading-relaxed">
-                  Fuente: <strong className="text-[#121312]">{officialMeta.source}</strong>. Rango{" "}
-                  {officialMeta.initial_date} ({officialMeta.initial_index}) a{" "}
-                  {officialMeta.current_date} ({officialMeta.current_index}), variacion{" "}
-                  <strong className="text-[#A80038]">+{officialMeta.variation_pct}%</strong>
-                  {officialMeta.months_count ? ` (${officialMeta.months_count} meses)` : ""}.
-                </p>
-              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="rent-idx-init" className={labelClass}>
-                  Indice inicial *
-                </label>
-                <input
-                  id="rent-idx-init"
-                  type="number"
-                  min="0.0001"
-                  step="any"
-                  required
-                  value={initialIndex}
-                  onChange={(e) => {
-                    setInitialIndex(e.target.value);
-                    setOfficialMeta(null);
-                  }}
-                  className={inputClass}
-                />
+            <div className="p-3.5 border border-[#D5D0C5] bg-[#F4F1EA] space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#121312]">
+                  Serie oficial en vivo ({indexName})
+                </span>
+                <button
+                  type="button"
+                  disabled={fetchingOfficial}
+                  onClick={fetchOfficialIndex}
+                  className="text-[11px] font-medium text-[#A80038] hover:underline inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                >
+                  <PiArrowsClockwiseLight
+                    className={`w-3.5 h-3.5 ${fetchingOfficial ? "animate-spin" : ""}`}
+                  />
+                  <span>{fetchingOfficial ? "Consultando..." : "Actualizar"}</span>
+                </button>
               </div>
-              <div>
-                <label htmlFor="rent-idx-curr" className={labelClass}>
-                  Indice actual *
-                </label>
-                <input
-                  id="rent-idx-curr"
-                  type="number"
-                  min="0.0001"
-                  step="any"
-                  required
-                  value={currentIndex}
-                  onChange={(e) => {
-                    setCurrentIndex(e.target.value);
-                    setOfficialMeta(null);
-                  }}
-                  className={inputClass}
-                />
-              </div>
+
+              {fetchingOfficial && !officialMeta ? (
+                <p className="text-xs text-[#5A5852]">
+                  Consultando valores oficiales reales en {indexName === "ICL" ? "BCRA" : "INDEC"}...
+                </p>
+              ) : officialError ? (
+                <div className="flex items-start gap-2 text-xs text-[#7F002A]">
+                  <PiWarningCircleLight className="w-4 h-4 shrink-0 mt-0.5 text-[#A80038]" />
+                  <span>{officialError}</span>
+                </div>
+              ) : officialMeta ? (
+                <div className="space-y-1.5 text-xs tabular-nums">
+                  <div className="flex items-center gap-1.5 text-[#121312] font-medium">
+                    <PiCheckCircleLight className="w-4 h-4 text-[#A80038] shrink-0" />
+                    <span>{officialMeta.source}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                    <div className="p-2 bg-white border border-[#D5D0C5]">
+                      <span className="block text-[#5A5852]">
+                        Inicial ({officialMeta.initial_date})
+                      </span>
+                      <strong className="text-sm text-[#121312]">
+                        {officialMeta.initial_index}
+                      </strong>
+                    </div>
+                    <div className="p-2 bg-white border border-[#D5D0C5]">
+                      <span className="block text-[#5A5852]">
+                        Actual ({officialMeta.current_date})
+                      </span>
+                      <strong className="text-sm text-[#121312]">
+                        {officialMeta.current_index}
+                      </strong>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#5A5852]">
+                    Variación real acumulada:{" "}
+                    <strong className="text-[#A80038]">+{officialMeta.variation_pct}%</strong>
+                    {officialMeta.months_count ? ` (${officialMeta.months_count} meses)` : ""}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="rent-pct" className={labelClass}>
+                Porcentaje contractual (%) *
+              </label>
+              <input
+                id="rent-pct"
+                type="number"
+                min="0"
+                step="any"
+                required
+                value={percentage}
+                onChange={(e) => setPercentage(e.target.value)}
+                placeholder="Ej: 12.5"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="rent-periods" className={labelClass}>
+                Períodos a proyectar
+              </label>
+              <input
+                id="rent-periods"
+                type="number"
+                min="1"
+                max="24"
+                required
+                value={periods}
+                onChange={(e) => setPeriods(e.target.value)}
+                className={inputClass}
+              />
             </div>
           </div>
         )}
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={calculating || fetchingOfficial || !baseAmount || (mode === "index" && !officialMeta)}
           className="w-full h-11 rounded-none bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider cursor-pointer transition-colors"
         >
-          {loading ? "Calculando..." : "Calcular incremento"}
+          {calculating ? "Calculando..." : "Recalcular incremento"}
         </button>
       </form>
 
       <div className="lg:col-span-7 space-y-6">
         {!result ? (
-          <div className="border border-[#D5D0C5] bg-white p-8 text-center space-y-2">
-            <PiCalculatorLight className="w-7 h-7 mx-auto text-[#5A5852]" />
-            <p className="text-base font-serif font-medium text-[#121312]">
-              Completa los valores para calcular el nuevo alquiler y la proyeccion
-            </p>
-            <p className="text-xs text-[#5A5852]">
-              Los calculos se procesan en el servidor y muestran el impacto con expensas incluidas.
-            </p>
-          </div>
+          calcError ? (
+            <div className="border border-[#A80038]/30 bg-[#FCE7EE] p-6 space-y-2">
+              <div className="flex items-start gap-2.5">
+                <PiWarningCircleLight className="w-5 h-5 text-[#A80038] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-[#7F002A]">No se pudo calcular el ajuste</p>
+                  <p className="text-xs text-[#7F002A]/90 mt-1">{calcError}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="border border-[#D5D0C5] bg-white p-8 text-center space-y-2">
+              <PiCalculatorLight className="w-7 h-7 mx-auto text-[#5A5852]" />
+              <p className="text-base font-serif font-medium text-[#121312]">
+                {fetchingOfficial
+                  ? "Obteniendo índices oficiales reales..."
+                  : !baseAmount
+                  ? "Ingresá el alquiler base o elegí una propiedad para calcular"
+                  : mode === "index" && officialError
+                  ? "Ajustá el rango de fechas para obtener la serie oficial"
+                  : "Completá los datos para ver el ajuste real"}
+              </p>
+              <p className="text-xs text-[#5A5852]">
+                El cálculo se actualiza automáticamente apenas se cargan los valores oficiales y el monto base.
+              </p>
+            </div>
+          )
         ) : (
           <>
+            <div className="flex flex-wrap items-center justify-between gap-3 border border-[#D5D0C5] bg-white px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-[11px] uppercase tracking-wider text-[#5A5852]">
+                  {mode === "index" && officialMeta
+                    ? `${officialMeta.type} oficial (${officialMeta.initial_date} al ${officialMeta.current_date})`
+                    : "Ajuste porcentual contractual"}
+                </p>
+                {selectedProp && (
+                  <p className="text-xs font-medium text-[#121312] truncate">
+                    {selectedProp.code} · {selectedProp.title}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#D5D0C5] bg-[#F4F1EA] text-[#121312] hover:border-[#121312] active:scale-[0.99] transition-all cursor-pointer shrink-0"
+              >
+                {copiedSummary ? (
+                  <PiCheckLight className="w-3.5 h-3.5 text-[#A80038]" />
+                ) : (
+                  <PiCopySimpleLight className="w-3.5 h-3.5" />
+                )}
+                <span>{copiedSummary ? "Resumen copiado" : "Copiar resumen"}</span>
+              </button>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
               <div className="bg-white p-4 space-y-1">
                 <span className="text-[11px] font-medium uppercase tracking-wider text-[#5A5852]">
                   Nuevo alquiler
                 </span>
                 <p className="text-xl font-semibold text-[#121312] tabular-nums">
-                  {formatArs(newRent)}
+                  {formatAmount(newRent, currency)}
                 </p>
               </div>
               <div className="bg-white p-4 space-y-1">
@@ -455,7 +676,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                   Diferencia ({appliedPct != null ? formatPct(appliedPct) : "ajuste"})
                 </span>
                 <p className="text-xl font-semibold text-[#A80038] tabular-nums">
-                  + {formatArs(difference)}
+                  + {formatAmount(difference, currency)}
                 </p>
               </div>
               <div className="bg-white p-4 space-y-1">
@@ -463,38 +684,61 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                   Total con expensas
                 </span>
                 <p className="text-xl font-semibold text-[#121312] tabular-nums">
-                  {formatArs(totalWithExpenses)}
+                  {formatAmount(totalWithExpenses, currency)}
                 </p>
               </div>
             </div>
 
             {projectionRows.length > 0 && (
               <div className="border border-[#D5D0C5] bg-white overflow-x-auto">
+                <div className="px-4 py-2.5 border-b border-[#D5D0C5] bg-[#F4F1EA]/70 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#121312]">
+                    Proyección acumulada a variación constante
+                  </span>
+                  <span className="text-[11px] text-[#5A5852]">
+                    Período 1 = nuevo alquiler vigente; siguientes = estimación compuesta
+                  </span>
+                </div>
                 <table className="w-full text-left border-collapse text-xs tabular-nums">
                   <thead>
                     <tr className="border-b border-[#D5D0C5] bg-[#ECE8DF] text-[#5A5852] uppercase tracking-wider">
-                      <th className="py-3 px-4 font-semibold">Periodo</th>
+                      <th className="py-3 px-4 font-semibold">Período</th>
                       <th className="py-3 px-4 font-semibold">Alquiler</th>
-                      <th className="py-3 px-4 font-semibold">Incremento</th>
+                      <th className="py-3 px-4 font-semibold">Incremento del período</th>
                       <th className="py-3 px-4 font-semibold">Total c/ expensas</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#D5D0C5]">
                     {projectionRows.map((row, idx) => {
                       const periodNum = row.period ?? idx + 1;
-                      const rowRent = row.rent_amount ?? row.amount ?? row.new_amount ?? 0;
-                      const rowDiff = row.increment_amount ?? row.difference ?? 0;
+                      const rowRent = Number(row.rent_amount ?? row.amount ?? row.new_amount ?? 0);
+                      const baseRentNum = Number(baseAmount) || 0;
+                      const prevRent =
+                        idx === 0
+                          ? baseRentNum
+                          : Number(
+                              projectionRows[idx - 1]?.rent_amount ??
+                                projectionRows[idx - 1]?.amount ??
+                                projectionRows[idx - 1]?.new_amount ??
+                                baseRentNum
+                            );
+                      const rowDiff =
+                        row.increment_amount ?? row.difference ?? rowRent - prevRent;
                       const rowTotal =
                         row.total_with_expenses ?? row.total_amount ?? rowRent;
                       return (
                         <tr key={periodNum} className="hover:bg-[#F4F1EA]/60">
                           <td className="py-3 px-4 font-semibold text-[#121312]">
-                            Periodo {periodNum}
+                            Período {periodNum}
                           </td>
-                          <td className="py-3 px-4 text-[#121312]">{formatArs(rowRent)}</td>
-                          <td className="py-3 px-4 text-[#A80038]">+ {formatArs(rowDiff)}</td>
+                          <td className="py-3 px-4 text-[#121312]">
+                            {formatAmount(rowRent, currency)}
+                          </td>
+                          <td className="py-3 px-4 text-[#A80038]">
+                            + {formatAmount(rowDiff, currency)}
+                          </td>
                           <td className="py-3 px-4 font-semibold text-[#121312]">
-                            {formatArs(rowTotal)}
+                            {formatAmount(rowTotal, currency)}
                           </td>
                         </tr>
                       );

@@ -4,8 +4,19 @@ import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { PiArrowUpRight } from "react-icons/pi";
+import {
+  PiArrowUpRight,
+  PiShieldCheckLight,
+  PiSignOutLight,
+  PiSquaresFourLight,
+} from "react-icons/pi";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
+import {
+  ADMIN_SESSION_EVENT,
+  fetchOptionalAdminSession,
+  readCachedAdminSession,
+  writeCachedAdminSession,
+} from "@/lib/adminSessionClient";
 
 function getNavLinks(pathname, isMapQuery) {
   const isHome = pathname === "/";
@@ -132,6 +143,7 @@ export default function Navbar() {
   const pathname = usePathname() || "/";
   const isDarkHeroPage = pathname === "/" || pathname.startsWith("/catalogo");
   const [scrolled, setScrolled] = useState(false);
+  const [adminSession, setAdminSession] = useState(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -141,6 +153,41 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const cached = readCachedAdminSession();
+      if (cached) {
+        setAdminSession((prev) => prev || cached);
+      }
+    });
+
+    fetchOptionalAdminSession().then((data) => {
+      if (active) {
+        setAdminSession(data);
+      }
+    });
+
+    const handleSessionChange = (event) => {
+      if (active) {
+        setAdminSession(event?.detail || null);
+      }
+    };
+    window.addEventListener(ADMIN_SESSION_EVENT, handleSessionChange);
+
+    return () => {
+      active = false;
+      window.removeEventListener(ADMIN_SESSION_EVENT, handleSessionChange);
+    };
+  }, []);
+
+  const handleAdminLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
+    writeCachedAdminSession(null);
+    setAdminSession(null);
+  };
 
   const lightText = isDarkHeroPage && !scrolled;
 
@@ -157,20 +204,74 @@ export default function Navbar() {
     <header
       className={`${headerPositionClass} ${headerSurfaceClass} z-50 w-full transition-[background-color,border-color] duration-300 ease-editorial`}
     >
+      {adminSession?.user && (
+        <div className="bg-[#121312] text-white border-b border-white/15">
+          <div className="max-w-7xl mx-auto px-4 min-h-9 py-1.5 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true" className="w-2 h-2 bg-[#A80038] shrink-0" />
+              <PiShieldCheckLight className="w-3.5 h-3.5 text-[#DFC182] shrink-0 hidden min-[380px]:block" />
+              <span className="sm:hidden truncate text-white/90">Estás logueado</span>
+              <span className="hidden sm:inline truncate text-white/85">
+                Estás logueado como{" "}
+                <strong className="font-semibold text-white">
+                  {adminSession.user.full_name || adminSession.user.email}
+                </strong>
+              </span>
+              {adminSession.user.role && (
+                <span className="hidden md:inline-flex items-center px-1.5 py-0.5 bg-white/10 border border-white/15 text-[10px] font-semibold uppercase tracking-wider text-white/85 shrink-0">
+                  {adminSession.user.role}
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={handleAdminLogout}
+                className="hidden sm:inline-flex items-center gap-1 text-[11px] text-white/70 hover:text-white cursor-pointer transition-colors"
+              >
+                <PiSignOutLight className="w-3.5 h-3.5 shrink-0" />
+                <span>Cerrar sesión</span>
+              </button>
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#A80038] hover:bg-[#7F002A] text-white text-[11px] font-semibold uppercase tracking-wider transition-colors whitespace-nowrap"
+              >
+                <PiSquaresFourLight className="w-3.5 h-3.5 shrink-0" />
+                <span>Volver al panel</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
       <nav
         aria-label="Navegación principal"
         className="max-w-7xl mx-auto px-4 h-16 md:h-20 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 sm:gap-4"
       >
         <Link href="/" className="md:justify-self-start flex items-center gap-2.5 sm:gap-3 min-w-0 group">
-          <div className="relative w-12 h-9 sm:w-14 sm:h-10 shrink-0">
+          <div className="relative w-14 h-11 sm:w-16 sm:h-12 shrink-0 overflow-hidden">
             <Image
               src={SITE_CONFIG.logoUrl}
               alt={SITE_CONFIG.brandName}
               fill
               priority
-              className="object-contain"
-              sizes="56px"
+              className={`object-contain scale-[1.34] transition-opacity duration-300 ${
+                lightText ? "opacity-0" : "opacity-100"
+              }`}
+              sizes="64px"
             />
+            {isDarkHeroPage && (
+              <Image
+                src={SITE_CONFIG.logoDarkUrl}
+                alt={SITE_CONFIG.brandName}
+                fill
+                priority
+                className={`object-contain scale-[1.34] transition-opacity duration-300 ${
+                  lightText ? "opacity-100" : "opacity-0"
+                }`}
+                sizes="64px"
+              />
+            )}
           </div>
           <div className="flex items-center gap-2 min-w-0">
             <span

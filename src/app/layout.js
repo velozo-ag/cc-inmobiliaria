@@ -32,6 +32,14 @@ export const metadata = {
     description: SITE_CONFIG.hero.subtitle,
     locale: "es_AR",
     type: "website",
+    images: [
+      {
+        url: SITE_CONFIG.logoSocialUrl,
+        width: 1024,
+        height: 1024,
+        alt: SITE_CONFIG.brandName,
+      },
+    ],
   },
 };
 

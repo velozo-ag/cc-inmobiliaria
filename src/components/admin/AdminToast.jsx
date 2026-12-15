@@ -61,7 +61,7 @@ export function AdminToastContainer({ toasts = [], onDismiss }) {
             <button
               type="button"
               onClick={() => onDismiss?.(toast.id)}
-              aria-label="Cerrar notificacion"
+              aria-label="Cerrar notificación"
               className="p-0.5 opacity-70 hover:opacity-100 cursor-pointer shrink-0 transition-opacity"
             >
               <PiXLight className="w-4 h-4" />

@@ -42,7 +42,7 @@ export default async function CatalogPage({ searchParams }) {
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
       <Navbar />
 
-      <section className="relative overflow-hidden bg-[#1D1E1C] text-white border-b border-[#D5D0C5] pt-32 sm:pt-36 md:pt-36 pb-12 md:pb-16 px-4">
+      <section className="relative overflow-hidden bg-[#1D1E1C] text-white border-b border-[#D5D0C5] pt-36 sm:pt-40 md:pt-40 pb-12 md:pb-16 px-4">
         <Image
           src={SITE_CONFIG.catalogBannerImage}
           alt={SITE_CONFIG.catalogTitle}

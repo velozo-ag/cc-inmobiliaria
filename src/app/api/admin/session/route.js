@@ -4,11 +4,17 @@ import { getApiInternalBaseUrl } from "@/lib/api";
 
 const ADMIN_COOKIE_NAME = "cc_admin_token";
 
-export async function GET() {
+export async function GET(req) {
+  const url = new URL(req.url);
+  const optional = url.searchParams.get("optional") === "1";
+
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
 
   if (!token) {
+    if (optional) {
+      return NextResponse.json({ data: null }, { status: 200 });
+    }
     return NextResponse.json(
       { error: "Sesion no iniciada", errorCode: "UNAUTHORIZED" },
       { status: 401 }
@@ -29,6 +35,9 @@ export async function GET() {
     });
     payload = await backendRes.json().catch(() => null);
   } catch {
+    if (optional) {
+      return NextResponse.json({ data: null }, { status: 200 });
+    }
     return NextResponse.json(
       { error: "Backend no disponible", errorCode: "BAD_GATEWAY" },
       { status: 502 }
@@ -36,10 +45,12 @@ export async function GET() {
   }
 
   if (!backendRes.ok || !payload?.data) {
-    const res = NextResponse.json(
-      payload || { error: "Sesion expirada", errorCode: "UNAUTHORIZED" },
-      { status: backendRes.status === 403 ? 403 : 401 }
-    );
+    const res = optional
+      ? NextResponse.json({ data: null }, { status: 200 })
+      : NextResponse.json(
+          payload || { error: "Sesion expirada", errorCode: "UNAUTHORIZED" },
+          { status: backendRes.status === 403 ? 403 : 401 }
+        );
     if (backendRes.status === 401) {
       res.cookies.set(ADMIN_COOKIE_NAME, "", {
         httpOnly: true,
