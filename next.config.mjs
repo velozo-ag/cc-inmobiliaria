@@ -1,4 +1,29 @@
 /** @type {import('next').NextConfig} */
+function buildDynamicApiRemotePattern() {
+  const raw = (process.env.NEXT_PUBLIC_API_URL || process.env.API_INTERNAL_URL || "").trim();
+  if (!raw) return [];
+  const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(normalized);
+    if (
+      parsed.hostname === "inmobiliaria-api.roosty.site" ||
+      (parsed.hostname === "127.0.0.1" && parsed.port === "8080")
+    ) {
+      return [];
+    }
+    return [
+      {
+        protocol: parsed.protocol.replace(":", ""),
+        hostname: parsed.hostname,
+        ...(parsed.port ? { port: parsed.port } : {}),
+        pathname: "/uploads/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["192.168.1.100", "192.168.1.103", "192.168.1.*", "192.168.0.*", "127.0.0.1"],
@@ -16,6 +41,7 @@ const nextConfig = {
         port: "8080",
         pathname: "/uploads/**",
       },
+      ...buildDynamicApiRemotePattern(),
     ],
   },
   async headers() {
@@ -52,15 +78,6 @@ const nextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Cache-Control", value: "no-store, no-cache, must-revalidate" },
         ],
-      },
-    ];
-  },
-  async rewrites() {
-    const apiBase = (process.env.API_INTERNAL_URL || "http://127.0.0.1:8080").replace(/\/$/, "");
-    return [
-      {
-        source: "/uploads/:path*",
-        destination: `${apiBase}/uploads/:path*`,
       },
     ];
   },

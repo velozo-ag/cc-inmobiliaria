@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { FAQS, NEIGHBORHOODS, SITE_CONFIG, getOperationLabel } from "@/data/properties";
 import { isLocalOrPrivateHost, isValidHostname, resolveTenantDomainFromHeaders } from "@/lib/api";
+import { resolveMediaUrl } from "@/lib/media";
 
 export async function getCanonicalOrigin() {
   const hdrs = await headers();
@@ -23,9 +24,9 @@ export async function getCanonicalOrigin() {
 
 export function resolveAbsoluteUrl(origin, pathOrUrl) {
   if (!pathOrUrl) return `${origin}/`;
-  const trimmed = String(pathOrUrl).trim();
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  const normalizedPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  const resolved = resolveMediaUrl(String(pathOrUrl).trim());
+  if (/^https?:\/\//i.test(resolved)) return resolved;
+  const normalizedPath = resolved.startsWith("/") ? resolved : `/${resolved}`;
   return `${origin}${normalizedPath}`;
 }
 

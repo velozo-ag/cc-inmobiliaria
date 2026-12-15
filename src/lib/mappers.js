@@ -1,3 +1,5 @@
+import { resolveMediaUrl } from "@/lib/media";
+
 const CATEGORY_MAP = {
   casa: "Casas",
   departamento: "Departamentos",
@@ -121,10 +123,10 @@ export function mapApiPropertyToUI(apiProp) {
 
   const rawImages = Array.isArray(apiProp.images) ? [...apiProp.images] : [];
   rawImages.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-  const urls = rawImages.map((img) => img?.url).filter(Boolean);
+  const urls = rawImages.map((img) => resolveMediaUrl(img?.url)).filter(Boolean);
   const gallery = urls.length > 0 ? urls : ["/images/hero/hero_16x9.jpg"];
   const coverObj = rawImages.find((img) => img?.is_cover && img?.url);
-  const image = coverObj ? coverObj.url : gallery[0];
+  const image = coverObj ? resolveMediaUrl(coverObj.url) : gallery[0];
 
   const rawSpecs = Array.isArray(apiProp.specs) ? apiProp.specs : [];
   const specs =
