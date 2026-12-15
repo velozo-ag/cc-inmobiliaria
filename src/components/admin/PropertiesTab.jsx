@@ -317,9 +317,7 @@ export default function PropertiesTab({
 
   const [editingStatusId, setEditingStatusId] = useState(null);
   const [draftStatus, setDraftStatus] = useState("");
-  const [savingStatusId, setSavingStatusId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
   const [openingId, setOpeningId] = useState(null);
 
   const [mode, setMode] = useState("list");
@@ -338,8 +336,9 @@ export default function PropertiesTab({
   const [imageIsCover, setImageIsCover] = useState(false);
   const [dragOverUpload, setDragOverUpload] = useState(false);
   const fileInputRef = useRef(null);
-  const [deletingImageId, setDeletingImageId] = useState(null);
-  const [updatingImageOrder, setUpdatingImageOrder] = useState(false);
+  const previewUrlsRef = useRef(new Set());
+  const imageReorderQueueRef = useRef(Promise.resolve());
+  const imageReorderSeqRef = useRef(0);
 
   const [linkedClients, setLinkedClients] = useState([]);
   const [pendingOwners, setPendingOwners] = useState([]);
@@ -551,6 +550,8 @@ export default function PropertiesTab({
   };
 
   const resetUploadQueue = () => {
+    previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    previewUrlsRef.current.clear();
     setImageFiles([]);
     setImageAlt("");
     setImageIsCover(false);
@@ -559,6 +560,21 @@ export default function PropertiesTab({
       fileInputRef.current.value = "";
     }
   };
+
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
+
+  const syncPropertyImagesInList = useCallback((propertyId, nextImages) => {
+    if (!propertyId) return;
+    setItems((prev) =>
+      prev.map((it) => (it.id === propertyId ? { ...it, images: nextImages } : it))
+    );
+  }, []);
 
   const handleOpenCreate = () => {
     const initial = emptyFormState();
@@ -793,19 +809,26 @@ export default function PropertiesTab({
   };
 
   const handleConfirmStatus = async (prop) => {
-    if (!draftStatus || draftStatus === prop.status) {
+    const nextStatus = draftStatus;
+    if (!nextStatus || nextStatus === prop.status) {
       handleCancelStatusEdit();
       return;
     }
 
-    setSavingStatusId(prop.id);
+    const previousItems = items;
+    setItems((prev) =>
+      prev.map((item) => (item.id === prop.id ? { ...item, status: nextStatus } : item))
+    );
+    handleCancelStatusEdit();
+
     try {
       const res = await fetch(`/api/admin/proxy/admin/properties/${prop.id}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: draftStatus }),
+        body: JSON.stringify({ status: nextStatus }),
       });
       if (res.status === 401) {
+        setItems(previousItems);
         onAuthExpired?.();
         return;
       }
@@ -813,34 +836,36 @@ export default function PropertiesTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo cambiar el estado");
       }
-      setItems((prev) =>
-        prev.map((item) => (item.id === prop.id ? { ...item, status: draftStatus } : item))
-      );
-      const nextLabel = STATUS_META[draftStatus]?.label || draftStatus;
+      const nextLabel = STATUS_META[nextStatus]?.label || nextStatus;
       onNotify?.({
         type: "success",
         title: "Estado actualizado",
         message: `${prop.code} pasó a ${nextLabel}.`,
       });
-      handleCancelStatusEdit();
     } catch (err) {
+      setItems(previousItems);
       onNotify?.({
         type: "error",
         title: "Error cambiando estado",
-        message: err.message || "Intentá nuevamente.",
+        message: err.message || "Se restauró el estado anterior.",
       });
-    } finally {
-      setSavingStatusId(null);
     }
   };
 
   const handleDeleteProperty = async (prop) => {
-    setDeletingId(prop.id);
+    const previousItems = items;
+    const optimisticList = items.filter((p) => p.id !== prop.id);
+    setItems(optimisticList);
+    onCountsChange?.({ inmuebles: optimisticList.length });
+    setConfirmDeleteId(null);
+
     try {
       const res = await fetch(`/api/admin/proxy/admin/properties/${prop.id}`, {
         method: "DELETE",
       });
       if (res.status === 401) {
+        setItems(previousItems);
+        onCountsChange?.({ inmuebles: previousItems.length });
         onAuthExpired?.();
         return;
       }
@@ -848,47 +873,49 @@ export default function PropertiesTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo eliminar el inmueble");
       }
-      const nextList = items.filter((p) => p.id !== prop.id);
-      setItems(nextList);
-      onCountsChange?.({ inmuebles: nextList.length });
-      setConfirmDeleteId(null);
       onNotify?.({
         type: "success",
         title: "Inmueble eliminado",
         message: `${prop.code} · ${prop.title} fue eliminado.`,
       });
     } catch (err) {
+      setItems(previousItems);
+      onCountsChange?.({ inmuebles: previousItems.length });
       onNotify?.({
         type: "error",
         title: "Error eliminando inmueble",
         message: err.message || "No se pudo completar la baja.",
       });
-    } finally {
-      setDeletingId(null);
     }
   };
 
   const handleFilesPicked = (fileList) => {
     const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
-    const selected = Array.from(fileList || []).filter((f) => {
-      if (!allowed.has(f.type)) {
-        onNotify?.({
-          type: "error",
-          title: "Formato no admitido",
-          message: `${f.name}: usá archivos JPEG, PNG o WEBP.`,
-        });
-        return false;
-      }
-      if (f.size > 5 * 1024 * 1024) {
-        onNotify?.({
-          type: "error",
-          title: "Archivo muy pesado",
-          message: `${f.name} supera el límite de 5 MB.`,
-        });
-        return false;
-      }
-      return true;
-    });
+    const selected = Array.from(fileList || [])
+      .filter((f) => {
+        if (!allowed.has(f.type)) {
+          onNotify?.({
+            type: "error",
+            title: "Formato no admitido",
+            message: `${f.name}: usá archivos JPEG, PNG o WEBP.`,
+          });
+          return false;
+        }
+        if (f.size > 5 * 1024 * 1024) {
+          onNotify?.({
+            type: "error",
+            title: "Archivo muy pesado",
+            message: `${f.name} supera el límite de 5 MB.`,
+          });
+          return false;
+        }
+        return true;
+      })
+      .map((file) => {
+        const previewUrl = URL.createObjectURL(file);
+        previewUrlsRef.current.add(previewUrl);
+        return { file, previewUrl };
+      });
     if (selected.length > 0) {
       setImageFiles((prev) => [...prev, ...selected]);
     }
@@ -901,10 +928,11 @@ export default function PropertiesTab({
 
     let uploadedCount = 0;
     let currentSortOrder = images.length;
+    let nextImagesSnapshot = [...images];
 
     try {
       for (let i = 0; i < imageFiles.length; i += 1) {
-        const file = imageFiles[i];
+        const { file } = imageFiles[i];
         setUploadProgress(`Subiendo ${i + 1} de ${imageFiles.length}...`);
 
         const markCover = imageIsCover && i === 0;
@@ -936,15 +964,11 @@ export default function PropertiesTab({
         }
 
         uploadedCount += 1;
-        setImages((prev) => {
-          if (data.data.is_cover) {
-            return [
-              data.data,
-              ...prev.map((img) => ({ ...img, is_cover: false })),
-            ];
-          }
-          return [...prev, data.data];
-        });
+        nextImagesSnapshot = data.data.is_cover
+          ? [data.data, ...nextImagesSnapshot.map((img) => ({ ...img, is_cover: false }))]
+          : [...nextImagesSnapshot, data.data];
+        setImages(nextImagesSnapshot);
+        syncPropertyImagesInList(form.id, nextImagesSnapshot);
       }
 
       resetUploadQueue();
@@ -953,7 +977,6 @@ export default function PropertiesTab({
         title: uploadedCount === 1 ? "Fotografía subida" : `${uploadedCount} fotografías subidas`,
         message: "Las imágenes ya están disponibles en la galería.",
       });
-      loadData({ silent: true });
     } catch (err) {
       onNotify?.({
         type: "error",
@@ -962,7 +985,6 @@ export default function PropertiesTab({
       });
       if (uploadedCount > 0) {
         resetUploadQueue();
-        loadData({ silent: true });
       }
     } finally {
       setUploadingImage(false);
@@ -972,13 +994,22 @@ export default function PropertiesTab({
 
   const handleDeleteImage = async (imageId) => {
     if (!form.id) return;
-    setDeletingImageId(imageId);
+    const propertyId = form.id;
+    const previousImages = images;
+    const previousItems = items;
+    const optimisticImages = images.filter((img) => img.id !== imageId);
+
+    setImages(optimisticImages);
+    syncPropertyImagesInList(propertyId, optimisticImages);
+
     try {
       const res = await fetch(
-        `/api/admin/proxy/admin/properties/${form.id}/images/${imageId}`,
+        `/api/admin/proxy/admin/properties/${propertyId}/images/${imageId}`,
         { method: "DELETE" }
       );
       if (res.status === 401) {
+        setImages(previousImages);
+        setItems(previousItems);
         onAuthExpired?.();
         return;
       }
@@ -986,125 +1017,130 @@ export default function PropertiesTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo eliminar la fotografía");
       }
-      setImages((prev) => prev.filter((img) => img.id !== imageId));
       onNotify?.({
         type: "success",
         title: "Fotografía eliminada",
         message: "Se quitó la imagen de la galería.",
       });
-      loadData({ silent: true });
     } catch (err) {
+      setImages(previousImages);
+      setItems(previousItems);
       onNotify?.({
         type: "error",
         title: "Error eliminando fotografía",
-        message: err.message || "Intentá nuevamente.",
+        message: err.message || "Se restauró la imagen en la galería.",
       });
-    } finally {
-      setDeletingImageId(null);
     }
   };
 
-  const handleSetCoverImage = async (imageId) => {
-    if (!form.id || updatingImageOrder) return;
-    setUpdatingImageOrder(true);
-    const reorderedIds = [
-      imageId,
-      ...images.filter((img) => img.id !== imageId).map((img) => img.id),
-    ];
+  const persistImageOrderQueued = (propertyId, reorderedIds, coverId, prevImages, prevItems, okMsg) => {
+    const seq = imageReorderSeqRef.current + 1;
+    imageReorderSeqRef.current = seq;
 
-    try {
-      const res = await fetch(`/api/admin/proxy/admin/properties/${form.id}/images/reorder`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image_ids: reorderedIds,
-          cover_image_id: imageId,
-        }),
-      });
-      if (res.status === 401) {
-        onAuthExpired?.();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.error || "No se pudo actualizar la portada");
-      }
-      if (Array.isArray(data?.data)) {
-        setImages(data.data);
-      } else {
-        setImages((prev) => {
-          const target = prev.find((img) => img.id === imageId);
-          const rest = prev
-            .filter((img) => img.id !== imageId)
-            .map((img) => ({ ...img, is_cover: false }));
-          return target ? [{ ...target, is_cover: true }, ...rest] : prev;
+    imageReorderQueueRef.current = imageReorderQueueRef.current.then(async () => {
+      try {
+        const res = await fetch(`/api/admin/proxy/admin/properties/${propertyId}/images/reorder`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image_ids: reorderedIds,
+            cover_image_id: coverId,
+          }),
+        });
+        if (res.status === 401) {
+          setImages(prevImages);
+          setItems(prevItems);
+          onAuthExpired?.();
+          return;
+        }
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          throw new Error(data?.error || "No se pudo actualizar el orden");
+        }
+        if (seq === imageReorderSeqRef.current && Array.isArray(data?.data)) {
+          setImages(data.data);
+          syncPropertyImagesInList(propertyId, data.data);
+        }
+        if (okMsg) {
+          onNotify?.(okMsg);
+        }
+      } catch (err) {
+        if (seq === imageReorderSeqRef.current) {
+          setImages(prevImages);
+          setItems(prevItems);
+        }
+        onNotify?.({
+          type: "error",
+          title: "Error guardando galería",
+          message: err.message || "Se restauró el orden anterior.",
         });
       }
-      onNotify?.({
+    });
+  };
+
+  const handleSetCoverImage = (imageId) => {
+    if (!form.id) return;
+    const target = images.find((img) => img.id === imageId);
+    if (!target || target.is_cover) return;
+
+    const previousImages = images;
+    const previousItems = items;
+    const rest = images
+      .filter((img) => img.id !== imageId)
+      .map((img) => ({ ...img, is_cover: false }));
+    const optimisticImages = [{ ...target, is_cover: true }, ...rest].map((img, idx) => ({
+      ...img,
+      sort_order: idx,
+    }));
+
+    setImages(optimisticImages);
+    syncPropertyImagesInList(form.id, optimisticImages);
+
+    persistImageOrderQueued(
+      form.id,
+      optimisticImages.map((img) => img.id),
+      imageId,
+      previousImages,
+      previousItems,
+      {
         type: "success",
         title: "Portada actualizada",
         message: "La imagen seleccionada ahora es la portada del inmueble.",
-      });
-      loadData({ silent: true });
-    } catch (err) {
-      onNotify?.({
-        type: "error",
-        title: "Error cambiando portada",
-        message: err.message || "Intentá nuevamente.",
-      });
-    } finally {
-      setUpdatingImageOrder(false);
-    }
+      }
+    );
   };
 
-  const handleMoveImage = async (index, delta) => {
+  const handleMoveImage = (index, delta) => {
     const targetIndex = index + delta;
-    if (!form.id || updatingImageOrder || targetIndex < 0 || targetIndex >= images.length) {
+    if (!form.id || targetIndex < 0 || targetIndex >= images.length) {
       return;
     }
     if (images[0]?.is_cover && (index === 0 || targetIndex === 0)) {
       return;
     }
 
+    const previousImages = images;
+    const previousItems = items;
     const nextOrder = [...images];
     const [moved] = nextOrder.splice(index, 1);
     nextOrder.splice(targetIndex, 0, moved);
-    const currentCoverId = nextOrder.find((img) => img.is_cover)?.id ?? null;
+    const optimisticImages = nextOrder.map((img, idx) => ({
+      ...img,
+      sort_order: idx,
+    }));
+    const currentCoverId = optimisticImages.find((img) => img.is_cover)?.id ?? null;
 
-    setUpdatingImageOrder(true);
-    try {
-      const res = await fetch(`/api/admin/proxy/admin/properties/${form.id}/images/reorder`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          image_ids: nextOrder.map((img) => img.id),
-          cover_image_id: currentCoverId,
-        }),
-      });
-      if (res.status === 401) {
-        onAuthExpired?.();
-        return;
-      }
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        throw new Error(data?.error || "No se pudo reordenar la galería");
-      }
-      setImages(Array.isArray(data?.data) ? data.data : nextOrder);
-      onNotify?.({
-        type: "info",
-        title: "Orden actualizado",
-        message: "Se guardó el nuevo orden de la galería.",
-      });
-      loadData({ silent: true });
-    } catch (err) {
-      onNotify?.({
-        type: "error",
-        title: "Error reordenando fotos",
-        message: err.message || "Intentá nuevamente.",
-      });
-    } finally {
-      setUpdatingImageOrder(false);
-    }
+    setImages(optimisticImages);
+    syncPropertyImagesInList(form.id, optimisticImages);
+
+    persistImageOrderQueued(
+      form.id,
+      optimisticImages.map((img) => img.id),
+      currentCoverId,
+      previousImages,
+      previousItems,
+      null
+    );
   };
 
   const handleAddPendingOwner = () => {
@@ -1750,14 +1786,13 @@ export default function PropertiesTab({
                 };
                 const warnings = getPropertyWarnings(prop);
                 const isEditingStatus = editingStatusId === prop.id;
-                const isSavingStatus = savingStatusId === prop.id;
                 const isConfirmDelete = confirmDeleteId === prop.id;
-                const isDeleting = deletingId === prop.id;
                 const isOpening = openingId === prop.id;
 
                 return (
                   <div
                     key={prop.id}
+                    style={{ contentVisibility: "auto", containIntrinsicSize: "96px" }}
                     className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#F4F1EA]/50 transition-colors"
                   >
                     <div className="flex items-start gap-4 min-w-0">
@@ -1766,6 +1801,8 @@ export default function PropertiesTab({
                           <img
                             src={coverUrl}
                             alt={prop.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -1825,28 +1862,27 @@ export default function PropertiesTab({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
                       {prop.status === "publicada" && prop.slug && (
                         <Link
                           href={`/${prop.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Abrir ficha pública en nueva pestaña"
-                          className="h-9 px-2.5 rounded-none border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#5A5852] hover:text-[#121312] inline-flex items-center gap-1 transition-colors"
+                          className="h-9 px-3 rounded-none border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#5A5852] hover:text-[#121312] inline-flex items-center gap-1 transition-colors"
                         >
                           <PiArrowSquareOutLight className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Ver ficha</span>
+                          <span>Ver ficha</span>
                         </Link>
                       )}
 
                       {isEditingStatus ? (
-                        <div className="flex items-center gap-1.5 bg-[#F4F1EA] border border-[#D5D0C5] p-1">
+                        <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F1EA] border border-[#D5D0C5] p-1 w-full sm:w-auto">
                           <select
                             value={draftStatus}
                             onChange={(e) => setDraftStatus(e.target.value)}
-                            disabled={isSavingStatus}
                             aria-label={`Nuevo estado para ${prop.title}`}
-                            className="h-7 px-2 rounded-none border border-[#D5D0C5] bg-white text-xs font-medium text-[#121312] focus:outline-none focus:border-[#A80038]"
+                            className="h-8 px-2.5 flex-1 sm:flex-initial rounded-none border border-[#D5D0C5] bg-white text-xs font-medium text-[#121312] focus:outline-none focus:border-[#A80038]"
                           >
                             {PROPERTY_STATUSES.map((st) => (
                               <option key={st.value} value={st.value}>
@@ -1856,19 +1892,18 @@ export default function PropertiesTab({
                           </select>
                           <button
                             type="button"
-                            disabled={isSavingStatus || draftStatus === prop.status}
+                            disabled={draftStatus === prop.status}
                             onClick={() => handleConfirmStatus(prop)}
-                            className="h-7 px-2.5 bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-45 text-white text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-3 bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-45 text-white text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer"
                           >
                             <PiCheckLight className="w-3.5 h-3.5" />
-                            <span>{isSavingStatus ? "..." : "Aplicar"}</span>
+                            <span>Aplicar</span>
                           </button>
                           <button
                             type="button"
-                            disabled={isSavingStatus}
                             onClick={handleCancelStatusEdit}
                             aria-label="Cancelar cambio de estado"
-                            className="h-7 px-2 border border-[#D5D0C5] bg-white hover:border-[#121312] text-[#5A5852] inline-flex items-center cursor-pointer"
+                            className="h-8 w-8 border border-[#D5D0C5] bg-white hover:border-[#121312] text-[#5A5852] inline-flex items-center justify-center cursor-pointer"
                           >
                             <PiXLight className="w-3.5 h-3.5" />
                           </button>
@@ -1898,15 +1933,13 @@ export default function PropertiesTab({
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            disabled={isDeleting}
                             onClick={() => handleDeleteProperty(prop)}
-                            className="h-9 px-3 bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-60 text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
+                            className="h-9 px-3 bg-[#A80038] hover:bg-[#7F002A] text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
                           >
-                            {isDeleting ? "Borrando..." : "Confirmar"}
+                            Confirmar
                           </button>
                           <button
                             type="button"
-                            disabled={isDeleting}
                             onClick={() => setConfirmDeleteId(null)}
                             className="h-9 px-2.5 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs text-[#5A5852] cursor-pointer"
                           >
@@ -1920,7 +1953,7 @@ export default function PropertiesTab({
                             setEditingStatusId(null);
                             setConfirmDeleteId(prop.id);
                           }}
-                          className="h-9 px-2.5 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center cursor-pointer"
+                          className="h-9 w-9 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center justify-center cursor-pointer"
                           aria-label={`Eliminar ${prop.title}`}
                         >
                           <PiTrashLight className="w-4 h-4" />
@@ -2975,25 +3008,34 @@ export default function PropertiesTab({
                       </button>
                     </div>
                     <ul className="divide-y divide-[#D5D0C5] border border-[#D5D0C5] text-xs">
-                      {imageFiles.map((file, idx) => (
+                      {imageFiles.map((entry, idx) => (
                         <li
-                          key={`${file.name}-${file.size}-${idx}`}
+                          key={`${entry.file.name}-${entry.file.size}-${idx}`}
                           className="px-3 py-2 flex items-center justify-between gap-3"
                         >
-                          <span className="truncate text-[#121312]">{file.name}</span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                              src={entry.previewUrl}
+                              alt={entry.file.name}
+                              className="w-12 h-9 object-cover border border-[#D5D0C5] bg-[#ECE8DF] shrink-0"
+                            />
+                            <span className="truncate text-[#121312]">{entry.file.name}</span>
+                          </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="text-[11px] text-[#5A5852] tabular-nums">
-                              {(file.size / (1024 * 1024)).toFixed(2)} MB
+                              {(entry.file.size / (1024 * 1024)).toFixed(2)} MB
                             </span>
                             <button
                               type="button"
-                              onClick={() =>
-                                setImageFiles((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                              aria-label={`Quitar ${file.name}`}
-                              className="p-0.5 text-[#5A5852] hover:text-[#A80038] cursor-pointer"
+                              onClick={() => {
+                                URL.revokeObjectURL(entry.previewUrl);
+                                previewUrlsRef.current.delete(entry.previewUrl);
+                                setImageFiles((prev) => prev.filter((_, i) => i !== idx));
+                              }}
+                              aria-label={`Quitar ${entry.file.name}`}
+                              className="h-8 w-8 border border-[#D5D0C5] bg-white text-[#5A5852] hover:border-[#A80038] hover:text-[#A80038] inline-flex items-center justify-center cursor-pointer"
                             >
-                              <PiXLight className="w-3.5 h-3.5" />
+                              <PiXLight className="w-4 h-4" />
                             </button>
                           </div>
                         </li>
@@ -3046,31 +3088,34 @@ export default function PropertiesTab({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {images.map((img, idx) => {
                     const coverFirst = Boolean(images[0]?.is_cover);
-                    const disableMoveLeft =
-                      updatingImageOrder || idx === 0 || (coverFirst && idx === 1);
-                    const disableMoveRight =
-                      updatingImageOrder || idx === images.length - 1 || (coverFirst && idx === 0);
+                    const disableMoveLeft = idx === 0 || (coverFirst && idx === 1);
+                    const disableMoveRight = idx === images.length - 1 || (coverFirst && idx === 0);
 
                     return (
-                    <div key={img.id} className="border border-[#D5D0C5] bg-[#F4F1EA]">
+                    <div
+                      key={img.id}
+                      style={{ contentVisibility: "auto", containIntrinsicSize: "240px" }}
+                      className="border border-[#D5D0C5] bg-[#F4F1EA]"
+                    >
                       <div className="aspect-[16/10] relative overflow-hidden bg-[#ECE8DF]">
                         <img
                           src={img.url}
                           alt={img.alt_text || form.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                         {img.is_cover ? (
-                          <span className="absolute top-2 left-2 px-2 py-0.5 bg-[#A80038] text-white text-[10px] font-semibold uppercase tracking-wider">
+                          <span className="absolute top-2 left-2 px-2.5 py-1 bg-[#A80038] text-white text-[10px] font-semibold uppercase tracking-wider">
                             Portada
                           </span>
                         ) : (
                           <button
                             type="button"
-                            disabled={updatingImageOrder}
                             onClick={() => handleSetCoverImage(img.id)}
-                            className="absolute top-2 left-2 px-2 py-1 bg-[#121312]/80 hover:bg-[#A80038] disabled:opacity-50 text-white text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-colors"
+                            className="absolute top-2 left-2 h-8 px-2.5 bg-[#121312]/85 hover:bg-[#A80038] active:scale-[0.98] text-white text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer transition-all"
                           >
-                            <PiStarLight className="w-3 h-3" />
+                            <PiStarLight className="w-3.5 h-3.5" />
                             <span>Usar portada</span>
                           </button>
                         )}
@@ -3079,12 +3124,12 @@ export default function PropertiesTab({
                         <span className="truncate text-[#5A5852] flex-1 min-w-0">
                           {img.alt_text || `Foto #${img.id}`}
                         </span>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             disabled={disableMoveLeft}
                             onClick={() => handleMoveImage(idx, -1)}
-                            className="p-0.5 text-[#5A5852] hover:text-[#121312] disabled:opacity-30 cursor-pointer"
+                            className="h-8 w-8 border border-[#D5D0C5] bg-white text-[#5A5852] hover:border-[#121312] hover:text-[#121312] disabled:opacity-30 inline-flex items-center justify-center cursor-pointer"
                             aria-label="Mover foto antes"
                             title={
                               coverFirst && idx === 1
@@ -3092,13 +3137,13 @@ export default function PropertiesTab({
                                 : "Mover antes"
                             }
                           >
-                            <PiCaretLeftLight className="w-3.5 h-3.5" />
+                            <PiCaretLeftLight className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
                             disabled={disableMoveRight}
                             onClick={() => handleMoveImage(idx, 1)}
-                            className="p-0.5 text-[#5A5852] hover:text-[#121312] disabled:opacity-30 cursor-pointer"
+                            className="h-8 w-8 border border-[#D5D0C5] bg-white text-[#5A5852] hover:border-[#121312] hover:text-[#121312] disabled:opacity-30 inline-flex items-center justify-center cursor-pointer"
                             aria-label="Mover foto después"
                             title={
                               coverFirst && idx === 0
@@ -3106,13 +3151,12 @@ export default function PropertiesTab({
                                 : "Mover después"
                             }
                           >
-                            <PiCaretRightLight className="w-3.5 h-3.5" />
+                            <PiCaretRightLight className="w-4 h-4" />
                           </button>
                           <button
                             type="button"
-                            disabled={deletingImageId === img.id}
                             onClick={() => handleDeleteImage(img.id)}
-                            className="p-0.5 text-[#5A5852] hover:text-[#A80038] disabled:opacity-50 cursor-pointer"
+                            className="h-8 w-8 border border-[#D5D0C5] bg-white text-[#5A5852] hover:border-[#A80038] hover:text-[#A80038] inline-flex items-center justify-center cursor-pointer"
                             aria-label="Eliminar foto"
                             title="Eliminar foto"
                           >
@@ -3128,7 +3172,7 @@ export default function PropertiesTab({
             </div>
           )}
 
-          <div className="sticky bottom-0 z-30 border border-[#D5D0C5] bg-[#F4F1EA]/95 backdrop-blur-sm px-5 sm:px-7 py-3.5 shadow-[0_-4px_14px_rgba(18,19,18,0.06)] flex flex-wrap items-center justify-between gap-3">
+          <div className="sticky bottom-0 z-30 border border-[#D5D0C5] bg-[#F4F1EA] px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               {wizardStep > 1 ? (
                 <button

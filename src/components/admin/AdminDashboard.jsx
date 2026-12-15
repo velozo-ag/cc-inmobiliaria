@@ -407,7 +407,7 @@ export default function AdminDashboard() {
   const isEditing = Boolean(editingContext);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F1EA] text-[#121312] flex flex-col">
+    <div data-admin-shell="true" className="min-h-[100dvh] bg-[#F4F1EA] text-[#121312] flex flex-col">
       {!isEditing ? (
         <header className="bg-[#ECE8DF] border-b border-[#D5D0C5] px-6 sm:px-10 lg:px-14 xl:px-16 pt-5 sm:pt-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5">
