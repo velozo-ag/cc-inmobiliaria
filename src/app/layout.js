@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import ChunkErrorRecovery from "@/components/ui/ChunkErrorRecovery";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import { SITE_CONFIG } from "@/data/properties";
 import { fetchPublicTenant } from "@/lib/api";
@@ -105,13 +106,13 @@ export default function RootLayout({ children }) {
           Saltar al contenido principal
         </a>
         <div className="paper-grain" aria-hidden="true" />
+        <ChunkErrorRecovery />
         <SmoothScroll />
         {children}
         <Script
           src="https://static.cloudflareinsights.com/beacon.min.js"
-          type="module"
           data-cf-beacon='{"token": "e439d72b368c47c3ab7967bde0884312"}'
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       </body>
     </html>

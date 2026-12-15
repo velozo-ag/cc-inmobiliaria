@@ -7,7 +7,9 @@ import {
   PiMagnifyingGlassLight,
   PiMapPinLight,
   PiSpinnerGapLight,
+  PiXLight,
 } from "react-icons/pi";
+import { loadMaplibreGl } from "@/lib/loadMaplibre";
 
 const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DEFAULT_CENTER = [-58.8341, -27.4692];
@@ -106,7 +108,7 @@ export default function AdminLocationPicker({
     let map = null;
     const initial = parseCoordPair(lat, lng);
 
-    import("maplibre-gl")
+    loadMaplibreGl()
       .then((maplibregl) => {
         if (cancelled) return;
         mlRef.current = maplibregl;
@@ -290,7 +292,10 @@ export default function AdminLocationPicker({
   };
 
   return (
-    <div className="sm:col-span-2 lg:col-span-4 border border-[#D5D0C5] bg-[#F4F1EA]/70 p-4 space-y-3">
+    <div
+      data-no-wizard-enter="true"
+      className="sm:col-span-2 lg:col-span-4 border border-[#D5D0C5] bg-[#F4F1EA]/70 p-4 space-y-3"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="space-y-0.5">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#121312]">
@@ -315,11 +320,34 @@ export default function AdminLocationPicker({
                 e.preventDefault();
                 e.stopPropagation();
                 handleLookup();
+              } else if (e.key === "Escape") {
+                if (suggestions.length > 0) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSuggestions([]);
+                } else if (query) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setQuery("");
+                }
               }
             }}
             placeholder="Pegá enlace de Google Maps, coordenadas (-27.47, -58.82) o calle y altura..."
-            className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] placeholder:text-[#5A5852]/60 focus:outline-none focus:border-[#A80038]"
+            className="w-full h-10 pl-9 pr-9 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] placeholder:text-[#5A5852]/60 focus:outline-none focus:border-[#A80038]"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setSuggestions([]);
+              }}
+              aria-label="Limpiar búsqueda de ubicación"
+              className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#5A5852] hover:text-[#121312] cursor-pointer"
+            >
+              <PiXLight className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <button

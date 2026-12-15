@@ -7,6 +7,7 @@ import {
   PiRulerLight,
   PiTrashLight,
 } from "react-icons/pi";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 
 const ORIENTATIONS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 
@@ -357,6 +358,7 @@ export default function FloorplanBuilder({
   }, [value]);
 
   const [selectedId, setSelectedId] = useState(() => fp.rooms[0]?.id || null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
   const svgRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -382,7 +384,7 @@ export default function FloorplanBuilder({
     }));
   };
 
-  const handleApplyTemplate = (key) => {
+  const applyTemplateImmediate = (key) => {
     if (key === "clear") {
       updateFp({ ...fp, rooms: [] });
       setSelectedId(null);
@@ -397,6 +399,30 @@ export default function FloorplanBuilder({
       rooms: clonedRooms,
     });
     setSelectedId(clonedRooms[0]?.id || null);
+  };
+
+  const handleApplyTemplate = (key) => {
+    if (fp.rooms.length > 0) {
+      if (key === "clear") {
+        setPendingConfirm({
+          key: "clear",
+          title: "Vaciar croquis",
+          description: `Se eliminarán los ${fp.rooms.length} ambientes cargados en el plano actual.`,
+          confirmLabel: "Vaciar croquis",
+          variant: "danger",
+        });
+        return;
+      }
+      setPendingConfirm({
+        key,
+        title: "Reemplazar croquis actual",
+        description: `Tenés ${fp.rooms.length} ambientes dibujados. ¿Querés reemplazarlos con esta plantilla?`,
+        confirmLabel: "Aplicar plantilla",
+        variant: "warning",
+      });
+      return;
+    }
+    applyTemplateImmediate(key);
   };
 
   const handleAddRoom = () => {
@@ -798,7 +824,20 @@ export default function FloorplanBuilder({
                   </div>
 
                   {selectedRoom && (
-                    <div className="border border-[#D5D0C5] bg-white p-4 space-y-3">
+                    <div
+                      data-no-wizard-enter="true"
+                      onKeyDown={(e) => {
+                        if (
+                          e.key === "Enter" &&
+                          (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")
+                        ) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          e.target.blur();
+                        }
+                      }}
+                      className="border border-[#D5D0C5] bg-white p-4 space-y-3"
+                    >
                       <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#D5D0C5]">
                         <span className="text-xs font-semibold text-[#121312] truncate">
                           Editando: {selectedRoom.label}
@@ -1010,6 +1049,23 @@ export default function FloorplanBuilder({
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(pendingConfirm)}
+        variant={pendingConfirm?.variant || "warning"}
+        title={pendingConfirm?.title || "Confirmar acción"}
+        description={pendingConfirm?.description || ""}
+        confirmLabel={pendingConfirm?.confirmLabel || "Confirmar"}
+        cancelLabel="Cancelar"
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => {
+          const targetKey = pendingConfirm?.key;
+          setPendingConfirm(null);
+          if (targetKey) {
+            applyTemplateImmediate(targetKey);
+          }
+        }}
+      />
     </div>
   );
 }

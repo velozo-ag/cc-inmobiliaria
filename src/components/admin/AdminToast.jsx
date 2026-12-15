@@ -28,12 +28,12 @@ const TOAST_STYLES = {
   },
 };
 
-export function AdminToastContainer({ toasts = [], onDismiss }) {
+export function AdminToastContainer({ toasts = [], onDismiss, onPause, onResume }) {
   if (!toasts.length) return null;
 
   return (
     <div
-      className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-[calc(100vw-2.5rem)] max-w-sm pointer-events-none"
+      className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-[95] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
       aria-live="polite"
       aria-relevant="additions removals"
     >
@@ -44,7 +44,9 @@ export function AdminToastContainer({ toasts = [], onDismiss }) {
         return (
           <div
             key={toast.id}
-            role="status"
+            role={toast.type === "error" ? "alert" : "status"}
+            onMouseEnter={() => onPause?.(toast.id)}
+            onMouseLeave={() => onResume?.(toast.id)}
             className={`pointer-events-auto animate-view-enter rounded-none border border-l-4 shadow-md p-3.5 flex items-start gap-3 ${style.container}`}
           >
             <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${style.iconColor}`} />
@@ -62,7 +64,7 @@ export function AdminToastContainer({ toasts = [], onDismiss }) {
               type="button"
               onClick={() => onDismiss?.(toast.id)}
               aria-label="Cerrar notificación"
-              className="p-0.5 opacity-70 hover:opacity-100 cursor-pointer shrink-0 transition-opacity"
+              className="h-7 w-7 -mr-1 -mt-1 flex items-center justify-center opacity-70 hover:opacity-100 hover:bg-black/5 cursor-pointer shrink-0 transition-all"
             >
               <PiXLight className="w-4 h-4" />
             </button>

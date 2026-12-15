@@ -16,6 +16,7 @@ import {
   PiSquareLight,
 } from "react-icons/pi";
 import { PROPERTIES, SITE_CONFIG, getOperationBadgeClass, getOperationLabel } from "@/data/properties";
+import { loadMaplibreGl } from "@/lib/loadMaplibre";
 
 const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DEFAULT_CITY_CENTER = [-58.8385, -27.4765];
@@ -225,7 +226,7 @@ export default function LocationMap3D({
     auto3DTriggeredRef.current = false;
     hasFittedOnceRef.current = false;
 
-    import("maplibre-gl")
+    loadMaplibreGl()
       .then((maplibregl) => {
         if (cancelled) return;
         maplibreglRef.current = maplibregl;

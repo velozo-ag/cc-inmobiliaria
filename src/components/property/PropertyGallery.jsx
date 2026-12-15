@@ -17,13 +17,16 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
   const hasFloorplan = Boolean(item?.floorplan?.rooms?.length);
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxMode, setLightboxMode] = useState(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
   const scrollTrackRef = useRef(null);
-  const lightboxTrackRef = useRef(null);
   const lightboxThumbsRef = useRef(null);
   const suppressMainScrollUntilRef = useRef(0);
-  const suppressLightboxScrollUntilRef = useRef(0);
+  const lastNavTimeRef = useRef(0);
   const pointerStartRef = useRef(null);
+  const inlineTouchStartRef = useRef(null);
+  const lightboxTouchRef = useRef(null);
   const activeIndexRef = useRef(0);
 
   const safeActiveIndex =
@@ -36,8 +39,10 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
   const visibleThumbs = images.slice(0, 4);
   const overflowCount = Math.max(0, images.length - 4);
 
-  const syncTrackToIndex = useCallback((track, idx, smooth = true) => {
+  const syncInlineTrack = useCallback((idx, smooth = true) => {
+    const track = scrollTrackRef.current;
     if (!track || track.clientWidth === 0) return;
+    suppressMainScrollUntilRef.current = smooth ? Date.now() + 450 : Date.now() + 90;
     track.scrollTo({
       left: idx * track.clientWidth,
       behavior: smooth ? "smooth" : "auto",
@@ -45,23 +50,23 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
   }, []);
 
   const goToSlide = useCallback(
-    (idx, { smooth = true } = {}) => {
+    (idx, { syncInline = true, allowSmooth = true } = {}) => {
       if (images.length === 0) return;
       const clamped = (idx + images.length) % images.length;
+      const now = Date.now();
+      const isRapid = now - lastNavTimeRef.current < 260;
+      lastNavTimeRef.current = now;
+
       activeIndexRef.current = clamped;
       setActiveIndex(clamped);
+      setDragOffsetX(0);
+      setIsDragging(false);
 
-      if (scrollTrackRef.current) {
-        suppressMainScrollUntilRef.current = smooth ? Date.now() + 520 : Date.now() + 120;
-        syncTrackToIndex(scrollTrackRef.current, clamped, smooth);
-      }
-
-      if (lightboxTrackRef.current) {
-        suppressLightboxScrollUntilRef.current = smooth ? Date.now() + 520 : Date.now() + 120;
-        syncTrackToIndex(lightboxTrackRef.current, clamped, smooth);
+      if (syncInline && !lightboxMode) {
+        syncInlineTrack(clamped, allowSmooth && !isRapid);
       }
     },
-    [images.length, syncTrackToIndex]
+    [images.length, lightboxMode, syncInlineTrack]
   );
 
   const openPhotoLightbox = useCallback(
@@ -70,6 +75,8 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
       const clamped = Math.max(0, Math.min(idx, images.length - 1));
       activeIndexRef.current = clamped;
       setActiveIndex(clamped);
+      setDragOffsetX(0);
+      setIsDragging(false);
       setLightboxMode("photo");
     },
     [images.length]
@@ -78,26 +85,14 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
   const closeLightbox = useCallback(() => {
     const currentIdx = activeIndexRef.current;
     setLightboxMode(null);
-    if (scrollTrackRef.current) {
-      suppressMainScrollUntilRef.current = Date.now() + 120;
-      syncTrackToIndex(scrollTrackRef.current, currentIdx, false);
-    }
-  }, [syncTrackToIndex]);
+    setDragOffsetX(0);
+    setIsDragging(false);
+    syncInlineTrack(currentIdx, false);
+  }, [syncInlineTrack]);
 
   const handleMainScroll = () => {
     if (Date.now() < suppressMainScrollUntilRef.current) return;
     const track = scrollTrackRef.current;
-    if (!track || track.clientWidth === 0) return;
-    const nextIdx = Math.round(track.scrollLeft / track.clientWidth);
-    if (nextIdx !== activeIndexRef.current && nextIdx >= 0 && nextIdx < images.length) {
-      activeIndexRef.current = nextIdx;
-      setActiveIndex(nextIdx);
-    }
-  };
-
-  const handleLightboxScroll = () => {
-    if (Date.now() < suppressLightboxScrollUntilRef.current) return;
-    const track = lightboxTrackRef.current;
     if (!track || track.clientWidth === 0) return;
     const nextIdx = Math.round(track.scrollLeft / track.clientWidth);
     if (nextIdx !== activeIndexRef.current && nextIdx >= 0 && nextIdx < images.length) {
@@ -121,6 +116,82 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
     openPhotoLightbox(idx);
   };
 
+  const handleInlineTouchStart = (e) => {
+    if (images.length <= 1 || !e.touches?.[0]) return;
+    const track = scrollTrackRef.current;
+    inlineTouchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      scrollLeft: track ? track.scrollLeft : 0,
+    };
+  };
+
+  const handleInlineTouchEnd = (e) => {
+    const start = inlineTouchStartRef.current;
+    inlineTouchStartRef.current = null;
+    if (!start || !e.changedTouches?.[0] || images.length <= 1) return;
+    const track = scrollTrackRef.current;
+    if (track && Math.abs(track.scrollLeft - start.scrollLeft) > 8) {
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      goToSlide(activeIndexRef.current + (dx < 0 ? 1 : -1));
+    }
+  };
+
+  const handleLightboxTouchStart = (e) => {
+    if (images.length <= 1 || !e.touches?.[0]) return;
+    lightboxTouchRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      lockedHorizontal: false,
+      aborted: false,
+    };
+  };
+
+  const handleLightboxTouchMove = (e) => {
+    const state = lightboxTouchRef.current;
+    if (!state || state.aborted || !e.touches?.[0]) return;
+    const dx = e.touches[0].clientX - state.startX;
+    const dy = e.touches[0].clientY - state.startY;
+
+    if (!state.lockedHorizontal) {
+      if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+        state.aborted = true;
+        return;
+      }
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        state.lockedHorizontal = true;
+        setIsDragging(true);
+      }
+    }
+
+    if (state.lockedHorizontal) {
+      setDragOffsetX(dx);
+    }
+  };
+
+  const handleLightboxTouchEnd = (e) => {
+    const state = lightboxTouchRef.current;
+    lightboxTouchRef.current = null;
+    if (!state || !state.lockedHorizontal || !e.changedTouches?.[0]) {
+      setIsDragging(false);
+      setDragOffsetX(0);
+      return;
+    }
+
+    const dx = e.changedTouches[0].clientX - state.startX;
+    setIsDragging(false);
+
+    if (Math.abs(dx) > 48) {
+      goToSlide(activeIndexRef.current + (dx < 0 ? 1 : -1), { syncInline: false });
+    } else {
+      setDragOffsetX(0);
+    }
+  };
+
   useEffect(() => {
     const openFloorplanHandler = () => {
       if (hasFloorplan) setLightboxMode("floorplan");
@@ -130,41 +201,32 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
   }, [hasFloorplan]);
 
   useEffect(() => {
-    if (lightboxMode !== "photo") return undefined;
-    const frame = window.requestAnimationFrame(() => {
-      const track = lightboxTrackRef.current;
-      if (track) {
-        suppressLightboxScrollUntilRef.current = Date.now() + 140;
-        syncTrackToIndex(track, activeIndexRef.current, false);
-      }
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [lightboxMode, syncTrackToIndex]);
-
-  useEffect(() => {
     if (lightboxMode !== "photo") return;
     const thumbStrip = lightboxThumbsRef.current;
     if (!thumbStrip) return;
     const activeThumb = thumbStrip.children[safeActiveIndex];
-    if (activeThumb && typeof activeThumb.scrollIntoView === "function") {
-      activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    if (!activeThumb) return;
+
+    const stripLeft = thumbStrip.scrollLeft;
+    const stripRight = stripLeft + thumbStrip.clientWidth;
+    const thumbLeft = activeThumb.offsetLeft;
+    const thumbRight = thumbLeft + activeThumb.offsetWidth;
+
+    if (thumbLeft < stripLeft || thumbRight > stripRight) {
+      thumbStrip.scrollLeft = Math.max(
+        0,
+        thumbLeft - (thumbStrip.clientWidth - activeThumb.offsetWidth) / 2
+      );
     }
   }, [lightboxMode, safeActiveIndex]);
 
   useEffect(() => {
     const syncOnResize = () => {
-      if (scrollTrackRef.current) {
-        suppressMainScrollUntilRef.current = Date.now() + 120;
-        syncTrackToIndex(scrollTrackRef.current, activeIndexRef.current, false);
-      }
-      if (lightboxTrackRef.current) {
-        suppressLightboxScrollUntilRef.current = Date.now() + 120;
-        syncTrackToIndex(lightboxTrackRef.current, activeIndexRef.current, false);
-      }
+      syncInlineTrack(activeIndexRef.current, false);
     };
     window.addEventListener("resize", syncOnResize);
     return () => window.removeEventListener("resize", syncOnResize);
-  }, [syncTrackToIndex]);
+  }, [syncInlineTrack]);
 
   useEffect(() => {
     if (!lightboxMode) return undefined;
@@ -176,10 +238,16 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
         closeLightbox();
       } else if (lightboxMode === "photo" && e.key === "ArrowRight") {
         e.preventDefault();
-        goToSlide(activeIndexRef.current + 1);
+        goToSlide(activeIndexRef.current + 1, { syncInline: false });
       } else if (lightboxMode === "photo" && e.key === "ArrowLeft") {
         e.preventDefault();
-        goToSlide(activeIndexRef.current - 1);
+        goToSlide(activeIndexRef.current - 1, { syncInline: false });
+      } else if (lightboxMode === "photo" && e.key === "Home") {
+        e.preventDefault();
+        goToSlide(0, { syncInline: false });
+      } else if (lightboxMode === "photo" && e.key === "End") {
+        e.preventDefault();
+        goToSlide(images.length - 1, { syncInline: false });
       }
     };
 
@@ -188,9 +256,27 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [lightboxMode, closeLightbox, goToSlide]);
+  }, [lightboxMode, images.length, closeLightbox, goToSlide]);
 
   if (images.length === 0) return null;
+
+  const prevIndex = images.length > 1 ? (safeActiveIndex - 1 + images.length) % images.length : 0;
+  const nextIndex = images.length > 1 ? (safeActiveIndex + 1) % images.length : 0;
+  const nextWarmIndex = images.length > 2 ? (safeActiveIndex + 2) % images.length : null;
+  const stageSlots =
+    images.length > 2
+      ? [
+          { key: `lb-slot-${prevIndex}`, idx: prevIndex, offsetPct: -100 },
+          { key: `lb-slot-${safeActiveIndex}`, idx: safeActiveIndex, offsetPct: 0 },
+          { key: `lb-slot-${nextIndex}`, idx: nextIndex, offsetPct: 100 },
+        ]
+      : images.length === 2
+      ? [
+          { key: `lb-dup-${prevIndex}`, idx: prevIndex, offsetPct: -100 },
+          { key: `lb-slot-${safeActiveIndex}`, idx: safeActiveIndex, offsetPct: 0 },
+          { key: `lb-slot-${nextIndex}`, idx: nextIndex, offsetPct: 100 },
+        ]
+      : [{ key: "lb-slot-0", idx: 0, offsetPct: 0 }];
 
   return (
     <>
@@ -208,8 +294,9 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
             <div
               ref={scrollTrackRef}
               onScroll={handleMainScroll}
-              data-lenis-prevent
-              className="w-full h-full flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onTouchStart={handleInlineTouchStart}
+              onTouchEnd={handleInlineTouchEnd}
+              className="w-full h-full flex gallery-inline-track"
             >
               {images.map((imgUrl, idx) => (
                 <button
@@ -337,7 +424,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#5A5852]">
-          <span>Deslizá o usá las flechas ({images.length} fotos)</span>
+          <span>Usá las flechas o tocá una foto para ampliar ({images.length} fotos)</span>
           <div className="flex flex-wrap items-center gap-4">
             {hasFloorplan && (
               <button
@@ -405,36 +492,61 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
               <span className="hidden lg:inline text-white/75 truncate max-w-md">{title}</span>
             </div>
 
-            <button
-              type="button"
-              onClick={closeLightbox}
-              aria-label="Cerrar visor"
-              className="p-2 border border-white/25 hover:bg-white hover:text-[#121312] transition-colors cursor-pointer shrink-0"
-            >
-              <PiXLight className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              {lightboxMode === "photo" && images.length > 1 && (
+                <span className="hidden md:inline text-[11px] text-white/55">
+                  Flechas cambian · Esc cierra
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={closeLightbox}
+                aria-label="Cerrar visor"
+                className="p-2 border border-white/25 hover:bg-white hover:text-[#121312] transition-colors cursor-pointer shrink-0"
+              >
+                <PiXLight className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {lightboxMode === "photo" ? (
             <div className="flex-1 min-h-0 flex flex-col gap-3 pt-3">
-              <div className="relative flex-1 min-h-0 flex items-center justify-center">
+              <div
+                className="relative flex-1 min-h-0 overflow-hidden select-none"
+                onTouchStart={handleLightboxTouchStart}
+                onTouchMove={handleLightboxTouchMove}
+                onTouchEnd={handleLightboxTouchEnd}
+              >
                 <div
-                  ref={lightboxTrackRef}
-                  onScroll={handleLightboxScroll}
-                  data-lenis-prevent
-                  className="w-full h-full flex overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className={`relative w-full h-full ${
+                    isDragging ? "" : "transition-transform duration-150 ease-out"
+                  }`}
+                  style={
+                    dragOffsetX !== 0
+                      ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
+                      : undefined
+                  }
                 >
-                  {images.map((imgUrl, idx) => (
+                  {stageSlots.map((slot) => (
                     <div
-                      key={`lb-slide-${imgUrl}-${idx}`}
-                      className="relative w-full h-full shrink-0 snap-center snap-always flex items-center justify-center"
+                      key={slot.key}
+                      onClick={(e) => {
+                        if (slot.offsetPct === 0 && e.target === e.currentTarget) {
+                          closeLightbox();
+                        }
+                      }}
+                      style={{ transform: `translate3d(${slot.offsetPct}%, 0, 0)` }}
+                      className="absolute inset-0 flex items-center justify-center"
                     >
-                      <div className="relative w-full max-w-5xl h-full">
+                      <div
+                        className="relative w-full max-w-5xl h-full pointer-events-none"
+                      >
                         <Image
-                          src={imgUrl}
-                          alt={`${title} vista ampliada ${idx + 1}`}
+                          src={images[slot.idx]}
+                          alt={`${title} vista ampliada ${slot.idx + 1}`}
                           fill
-                          loading={Math.abs(idx - safeActiveIndex) <= 1 ? "eager" : "lazy"}
+                          loading="eager"
+                          decoding="sync"
                           quality={90}
                           className="object-contain select-none"
                           sizes="100vw"
@@ -444,21 +556,37 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                   ))}
                 </div>
 
+                {nextWarmIndex !== null && (
+                  <div
+                    className="pointer-events-none fixed -left-[9999px] top-0 w-screen max-w-5xl h-px overflow-hidden opacity-0"
+                    aria-hidden="true"
+                  >
+                    <Image
+                      src={images[nextWarmIndex]}
+                      alt=""
+                      fill
+                      quality={90}
+                      loading="eager"
+                      sizes="100vw"
+                    />
+                  </div>
+                )}
+
                 {images.length > 1 && (
                   <>
                     <button
                       type="button"
-                      onClick={() => goToSlide(safeActiveIndex - 1)}
+                      onClick={() => goToSlide(safeActiveIndex - 1, { syncInline: false })}
                       aria-label="Imagen anterior"
-                      className="absolute left-1 sm:left-3 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] transition-colors cursor-pointer"
+                      className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
                     >
                       <PiCaretLeftLight className="w-5 h-5" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => goToSlide(safeActiveIndex + 1)}
+                      onClick={() => goToSlide(safeActiveIndex + 1, { syncInline: false })}
                       aria-label="Siguiente imagen"
-                      className="absolute right-1 sm:right-3 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] transition-colors cursor-pointer"
+                      className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
                     >
                       <PiCaretRightLight className="w-5 h-5" />
                     </button>
@@ -478,7 +606,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                       <button
                         key={`lb-thumb-${imgUrl}-${idx}`}
                         type="button"
-                        onClick={() => goToSlide(idx)}
+                        onClick={() => goToSlide(idx, { syncInline: false })}
                         aria-label={`Ver fotografía ${idx + 1}`}
                         className={`relative w-16 sm:w-20 aspect-[16/10] shrink-0 overflow-hidden bg-[#1D1E1C] border transition-all cursor-pointer ${
                           isCurrent

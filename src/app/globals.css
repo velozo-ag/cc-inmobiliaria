@@ -165,3 +165,22 @@ body:has([data-admin-shell]) .paper-grain {
     transition: none !important;
   }
 }
+
+.gallery-inline-track {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  scrollbar-width: none;
+}
+
+.gallery-inline-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-inline-track {
+    overflow-x: hidden;
+    scroll-snap-type: none;
+  }
+}

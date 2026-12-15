@@ -16,8 +16,8 @@ import {
   PiSignOutLight,
   PiUserLight,
   PiUsersLight,
-  PiWarningLight,
 } from "react-icons/pi";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import { AdminToastContainer } from "@/components/admin/AdminToast";
 import PropertiesTab from "@/components/admin/PropertiesTab";
 import ClientsTab from "@/components/admin/ClientsTab";
@@ -100,6 +100,7 @@ export default function AdminDashboard() {
   const [confirmingExit, setConfirmingExit] = useState(false);
   const [tabCounts, setTabCounts] = useState({ inmuebles: null, propietarios: null });
   const [showJsonImporter, setShowJsonImporter] = useState(false);
+  const [confirmLogoutDirty, setConfirmLogoutDirty] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -110,34 +111,76 @@ export default function AdminDashboard() {
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef(new Map());
 
-  const dismissToast = useCallback((id) => {
-    const timer = toastTimersRef.current.get(id);
-    if (timer) {
-      window.clearTimeout(timer);
-      toastTimersRef.current.delete(id);
+  const scheduleToastRemoval = useCallback((id, delayMs) => {
+    const existing = toastTimersRef.current.get(id);
+    if (existing?.timerId) {
+      window.clearTimeout(existing.timerId);
     }
+    const safeDelay = Math.max(1200, Number(delayMs) || 4200);
+    const timerId = window.setTimeout(() => {
+      toastTimersRef.current.delete(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, safeDelay);
+    toastTimersRef.current.set(id, {
+      timerId,
+      remaining: safeDelay,
+      startedAt: Date.now(),
+    });
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    const entry = toastTimersRef.current.get(id);
+    if (entry?.timerId) {
+      window.clearTimeout(entry.timerId);
+    }
+    toastTimersRef.current.delete(id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const pauseToast = useCallback((id) => {
+    const entry = toastTimersRef.current.get(id);
+    if (!entry || !entry.timerId) return;
+    window.clearTimeout(entry.timerId);
+    const elapsed = Date.now() - entry.startedAt;
+    toastTimersRef.current.set(id, {
+      timerId: null,
+      remaining: Math.max(1400, entry.remaining - elapsed),
+      startedAt: entry.startedAt,
+    });
+  }, []);
+
+  const resumeToast = useCallback(
+    (id) => {
+      const entry = toastTimersRef.current.get(id);
+      if (!entry || entry.timerId) return;
+      scheduleToastRemoval(id, entry.remaining);
+    },
+    [scheduleToastRemoval]
+  );
+
   const notify = useCallback(
-    ({ type = "info", title = "", message = "" }) => {
+    ({ type = "info", title = "", message = "", duration = 4200 }) => {
       if (!title && !message) return;
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, type, title, message }]);
-
-      const timer = window.setTimeout(() => {
-        toastTimersRef.current.delete(id);
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4200);
-      toastTimersRef.current.set(id, timer);
+      setToasts((prev) => {
+        const filtered = prev.filter(
+          (t) => !(t.title === title && t.message === message && t.type === type)
+        );
+        return [...filtered.slice(-3), { id, type, title, message }];
+      });
+      scheduleToastRemoval(id, type === "error" ? Math.max(5200, duration) : duration);
     },
-    []
+    [scheduleToastRemoval]
   );
 
   useEffect(() => {
     const timers = toastTimersRef.current;
     return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.forEach((entry) => {
+        if (entry?.timerId) {
+          window.clearTimeout(entry.timerId);
+        }
+      });
       timers.clear();
     };
   }, []);
@@ -208,8 +251,10 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLogout = async () => {
+  const performLogout = useCallback(async () => {
     await fetch("/api/admin/logout", { method: "POST" }).catch(() => null);
+    setConfirmLogoutDirty(false);
+    setConfirmingExit(false);
     setSession(null);
     setEditingContext(null);
     writeCachedAdminSession(null);
@@ -218,7 +263,15 @@ export default function AdminDashboard() {
       title: "Sesión cerrada",
       message: "Saliste del panel de administración.",
     });
-  };
+  }, [notify]);
+
+  const handleLogout = useCallback(() => {
+    if (editingContext?.isDirty) {
+      setConfirmLogoutDirty(true);
+      return;
+    }
+    performLogout();
+  }, [editingContext, performLogout]);
 
   const handleAuthExpired = useCallback(() => {
     setSession(null);
@@ -254,17 +307,17 @@ export default function AdminDashboard() {
 
   const handleRequestExit = useCallback(() => {
     if (!editingContext) return;
-    if (editingContext.isDirty && !showConfirmExit) {
+    if (editingContext.isDirty) {
       setConfirmingExit(true);
       return;
     }
     setConfirmingExit(false);
     editingContext.onExit?.();
-  }, [editingContext, showConfirmExit]);
+  }, [editingContext]);
 
   if (checkingSession) {
     return (
-      <div className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
+      <div data-admin-shell="true" className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
         <main id="contenido-principal" className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md w-full border border-[#D5D0C5] bg-white p-8 space-y-4">
             <div className="relative w-20 h-14 overflow-hidden">
@@ -280,14 +333,19 @@ export default function AdminDashboard() {
             <p className="text-sm text-[#5A5852]">Verificando sesión administrativa...</p>
           </div>
         </main>
-        <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
+        <AdminToastContainer
+          toasts={toasts}
+          onDismiss={dismissToast}
+          onPause={pauseToast}
+          onResume={resumeToast}
+        />
       </div>
     );
   }
 
   if (!session) {
     return (
-      <div className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
+      <div data-admin-shell="true" className="min-h-[100dvh] bg-[#F4F1EA] flex flex-col justify-between">
         <main id="contenido-principal" className="flex-1 flex items-center justify-center px-5 py-10">
           <div className="max-w-md w-full border border-[#D5D0C5] bg-white p-6 sm:p-8 space-y-6">
             <div className="flex items-stretch gap-4 pb-5 border-b border-[#D5D0C5]">
@@ -334,9 +392,13 @@ export default function AdminDashboard() {
                     id="admin-email"
                     type="email"
                     required
+                    autoFocus
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (loginError) setLoginError("");
+                    }}
                     placeholder="admin@ccinmobiliaria.com.ar"
                     className="w-full h-11 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                   />
@@ -358,7 +420,10 @@ export default function AdminDashboard() {
                     required
                     autoComplete="current-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (loginError) setLoginError("");
+                    }}
                     className="w-full h-11 pl-9 pr-10 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                   />
                   <button
@@ -523,61 +588,37 @@ export default function AdminDashboard() {
 
             <AdminSessionControls session={session} onLogout={handleLogout} />
           </div>
-
-          {showConfirmExit && (
-            <div className="p-3 border border-[#A80038]/40 bg-[#FCE7EE] flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2 text-[#7F002A] font-medium">
-                <PiWarningLight className="w-4 h-4 shrink-0 text-[#A80038]" />
-                <span>Tenés cambios sin guardar. Si salís ahora se perderán las modificaciones pendientes.</span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setConfirmingExit(false)}
-                  className="h-8 px-3 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#121312] cursor-pointer"
-                >
-                  Seguir editando
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmingExit(false);
-                    editingContext.onExit?.();
-                  }}
-                  className="h-8 px-3 bg-[#A80038] hover:bg-[#7F002A] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer"
-                >
-                  Descartar y salir
-                </button>
-              </div>
-            </div>
-          )}
         </header>
       )}
 
       <main id="contenido-principal" className="flex-1 w-full px-6 sm:px-10 lg:px-14 xl:px-16 py-6 sm:py-8">
-        {activeTab === "inmuebles" && (
+        <div className={activeTab === "inmuebles" ? "block" : "hidden"} aria-hidden={activeTab !== "inmuebles"}>
           <PropertiesTab
+            isActive={activeTab === "inmuebles"}
             onAuthExpired={handleAuthExpired}
             onNotify={notify}
             onClientsChanged={handleClientsChanged}
             onEditingChange={setEditingContext}
+            onRequestExit={handleRequestExit}
             onCountsChange={handleCountsChange}
             refreshKey={propertiesVersion}
           />
-        )}
-        {activeTab === "propietarios" && (
+        </div>
+        <div className={activeTab === "propietarios" ? "block" : "hidden"} aria-hidden={activeTab !== "propietarios"}>
           <ClientsTab
+            isActive={activeTab === "propietarios"}
             onAuthExpired={handleAuthExpired}
             onNotify={notify}
             refreshKey={clientsVersion}
             onEditingChange={setEditingContext}
+            onRequestExit={handleRequestExit}
             onPropertiesChanged={handlePropertiesChanged}
             onCountsChange={handleCountsChange}
           />
-        )}
-        {activeTab === "incrementos" && (
+        </div>
+        <div className={activeTab === "incrementos" ? "block" : "hidden"} aria-hidden={activeTab !== "incrementos"}>
           <RentIncrementTab onAuthExpired={handleAuthExpired} onNotify={notify} />
-        )}
+        </div>
       </main>
 
       <footer className="border-t border-[#D5D0C5] bg-[#ECE8DF] px-6 sm:px-10 lg:px-14 xl:px-16 py-4 mt-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5A5852]">
@@ -622,7 +663,37 @@ export default function AdminDashboard() {
         onNotify={notify}
       />
 
-      <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
+      <AdminConfirmModal
+        open={showConfirmExit}
+        variant="warning"
+        title="Tenés cambios sin guardar"
+        description="Si volvés al listado ahora, se perderán las modificaciones pendientes que todavía no guardaste."
+        confirmLabel="Descartar y salir"
+        cancelLabel="Seguir editando"
+        onCancel={() => setConfirmingExit(false)}
+        onConfirm={() => {
+          setConfirmingExit(false);
+          editingContext?.onExit?.();
+        }}
+      />
+
+      <AdminConfirmModal
+        open={confirmLogoutDirty}
+        variant="warning"
+        title="Tenés cambios sin guardar"
+        description="Si cerrás sesión ahora, se descartarán las modificaciones pendientes en el editor."
+        confirmLabel="Cerrar sesión"
+        cancelLabel="Cancelar"
+        onCancel={() => setConfirmLogoutDirty(false)}
+        onConfirm={performLogout}
+      />
+
+      <AdminToastContainer
+        toasts={toasts}
+        onDismiss={dismissToast}
+        onPause={pauseToast}
+        onResume={resumeToast}
+      />
     </div>
   );
 }

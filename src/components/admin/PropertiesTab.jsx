@@ -30,6 +30,7 @@ import {
   PiWarningLight,
   PiXLight,
 } from "react-icons/pi";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import AdminLocationPicker from "@/components/admin/AdminLocationPicker";
 import FloorplanBuilder, {
   createEmptyFloorplan,
@@ -296,10 +297,12 @@ async function fetchPropertiesBundle() {
 }
 
 export default function PropertiesTab({
+  isActive = true,
   onAuthExpired,
   onNotify,
   onClientsChanged,
   onEditingChange,
+  onRequestExit,
   onCountsChange,
   refreshKey = 0,
 }) {
@@ -317,7 +320,7 @@ export default function PropertiesTab({
 
   const [editingStatusId, setEditingStatusId] = useState(null);
   const [draftStatus, setDraftStatus] = useState("");
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
   const [openingId, setOpeningId] = useState(null);
 
   const [mode, setMode] = useState("list");
@@ -336,6 +339,7 @@ export default function PropertiesTab({
   const [imageIsCover, setImageIsCover] = useState(false);
   const [dragOverUpload, setDragOverUpload] = useState(false);
   const fileInputRef = useRef(null);
+  const specsContainerRef = useRef(null);
   const previewUrlsRef = useRef(new Set());
   const imageReorderQueueRef = useRef(Promise.resolve());
   const imageReorderSeqRef = useRef(0);
@@ -450,6 +454,7 @@ export default function PropertiesTab({
   }, [mode, form, initialFormSnapshot]);
 
   useEffect(() => {
+    if (!isActive) return;
     if (mode === "form") {
       onEditingChange?.({
         badge: form.id ? "Editando" : "Alta",
@@ -463,7 +468,7 @@ export default function PropertiesTab({
     } else {
       onEditingChange?.(null);
     }
-  }, [mode, form.id, form.code, form.title, isDirty, onEditingChange]);
+  }, [isActive, mode, form.id, form.code, form.title, isDirty, onEditingChange]);
 
   useEffect(() => {
     return () => onEditingChange?.(null);
@@ -628,13 +633,35 @@ export default function PropertiesTab({
     }
   };
 
+  const focusFieldById = (id) => {
+    if (typeof window === "undefined") return;
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (el && typeof el.focus === "function") {
+        el.focus();
+      }
+    });
+  };
+
   const validateRequiredIdentity = () => {
-    if (!form.code.trim() || !form.title.trim()) {
+    if (!form.code.trim()) {
       onNotify?.({
         type: "error",
-        title: "Campos obligatorios",
-        message: "Completá el código y el título del inmueble antes de continuar.",
+        title: "Código obligatorio",
+        message: "Ingresá el código interno del inmueble (ej. CC-08) antes de continuar.",
       });
+      setWizardStep(1);
+      focusFieldById("prop-code");
+      return false;
+    }
+    if (!form.title.trim()) {
+      onNotify?.({
+        type: "error",
+        title: "Título obligatorio",
+        message: "Ingresá el título comercial del inmueble antes de continuar.",
+      });
+      setWizardStep(1);
+      focusFieldById("prop-title");
       return false;
     }
     if (!form.for_sale && !form.for_rent) {
@@ -643,6 +670,8 @@ export default function PropertiesTab({
         title: "Operación requerida",
         message: "Seleccioná al menos una operación activa (Venta o Alquiler).",
       });
+      setWizardStep(1);
+      focusFieldById("prop-for-sale");
       return false;
     }
     return true;
@@ -745,24 +774,34 @@ export default function PropertiesTab({
         throw new Error(data?.error || "Error guardando inmueble");
       }
 
-      const savedForm = mapDetailToForm(data.data);
+      const savedItem = data.data;
+      const savedForm = mapDetailToForm(savedItem);
       setInitialFormSnapshot(JSON.stringify(savedForm));
       setForm(savedForm);
-      setImages(Array.isArray(data.data.images) ? data.data.images : []);
-      setLinkedClients(Array.isArray(data.data.clients) ? data.data.clients : []);
+      setImages(Array.isArray(savedItem.images) ? savedItem.images : []);
+      setLinkedClients(Array.isArray(savedItem.clients) ? savedItem.clients : []);
       setPendingOwners([]);
+
+      setItems((prev) => {
+        const exists = prev.some((it) => it.id === savedItem.id);
+        const nextList = exists
+          ? prev.map((it) => (it.id === savedItem.id ? savedItem : it))
+          : [savedItem, ...prev];
+        onCountsChange?.({ inmuebles: nextList.length });
+        return nextList;
+      });
 
       onNotify?.({
         type: "success",
         title: isEdit ? "Inmueble actualizado" : "Inmueble creado",
         message: isEdit
-          ? `${data.data.code} guardado correctamente.`
+          ? `${savedItem.code} guardado correctamente.`
           : nextStep === 6
-          ? `${data.data.code} creado. Ya podés subir fotografías a la galería.`
-          : `${data.data.code} guardado en la cartera.`,
+          ? `${savedItem.code} creado. Ya podés subir fotografías a la galería.`
+          : `${savedItem.code} guardado en la cartera.`,
       });
 
-      await loadData({ silent: true });
+      loadData();
 
       if (returnToList) {
         setMode("list");
@@ -771,7 +810,7 @@ export default function PropertiesTab({
         scrollWizardTop();
       }
 
-      return data.data;
+      return savedItem;
     } catch (err) {
       onNotify?.({
         type: "error",
@@ -797,8 +836,55 @@ export default function PropertiesTab({
     scrollWizardTop();
   };
 
+  const handleWizardKeyDown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      if (!saving) {
+        persistProperty();
+      }
+      return;
+    }
+
+    if (
+      e.key !== "Enter" ||
+      e.shiftKey ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.nativeEvent?.isComposing
+    ) {
+      return;
+    }
+
+    const target = e.target;
+    if (!target || typeof target.closest !== "function") return;
+    if (
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "BUTTON" ||
+      target.tagName === "A" ||
+      target.type === "file" ||
+      target.closest("[data-no-wizard-enter='true']")
+    ) {
+      return;
+    }
+    if (target.tagName !== "INPUT" && target.tagName !== "SELECT") {
+      return;
+    }
+
+    e.preventDefault();
+    if (saving) return;
+
+    if (form.id) {
+      persistProperty();
+    } else if (wizardStep < 5) {
+      handleGoToStep(wizardStep + 1);
+    } else if (wizardStep === 5) {
+      persistProperty({ nextStep: 6 });
+    }
+  };
+
   const handleOpenStatusEdit = (prop) => {
-    setConfirmDeleteId(null);
+    setPendingConfirm(null);
     setEditingStatusId(prop.id);
     setDraftStatus(prop.status);
   };
@@ -857,7 +943,7 @@ export default function PropertiesTab({
     const optimisticList = items.filter((p) => p.id !== prop.id);
     setItems(optimisticList);
     onCountsChange?.({ inmuebles: optimisticList.length });
-    setConfirmDeleteId(null);
+    setPendingConfirm(null);
 
     try {
       const res = await fetch(`/api/admin/proxy/admin/properties/${prop.id}`, {
@@ -923,7 +1009,15 @@ export default function PropertiesTab({
 
   const handleUploadImage = async (e) => {
     e.preventDefault();
-    if (!form.id || imageFiles.length === 0) return;
+    if (!form.id) return;
+    if (imageFiles.length === 0) {
+      onNotify?.({
+        type: "info",
+        title: "Elegí una fotografía",
+        message: "Seleccioná o arrastrá al menos una imagen antes de subir.",
+      });
+      return;
+    }
     setUploadingImage(true);
 
     let uploadedCount = 0;
@@ -1224,6 +1318,10 @@ export default function PropertiesTab({
   const handleDetachClient = async (clientId, role) => {
     if (!form.id) return;
     const key = `${clientId}-${role}`;
+    const previousLinked = linkedClients;
+    setLinkedClients((prev) =>
+      prev.filter((c) => !(c.client_id === clientId && c.role === role))
+    );
     setDetachingKey(key);
     try {
       const qs = role ? `?role=${encodeURIComponent(role)}` : "";
@@ -1232,6 +1330,7 @@ export default function PropertiesTab({
         { method: "DELETE" }
       );
       if (res.status === 401) {
+        setLinkedClients(previousLinked);
         onAuthExpired?.();
         return;
       }
@@ -1239,16 +1338,14 @@ export default function PropertiesTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo desvincular");
       }
-      setLinkedClients((prev) =>
-        prev.filter((c) => !(c.client_id === clientId && c.role === role))
-      );
       onNotify?.({
         type: "success",
         title: "Vínculo removido",
         message: "La persona fue desvinculada de este inmueble.",
       });
-      loadData({ silent: true });
+      loadData();
     } catch (err) {
+      setLinkedClients(previousLinked);
       onNotify?.({
         type: "error",
         title: "Error desvinculando",
@@ -1370,7 +1467,21 @@ export default function PropertiesTab({
   const labelClass = "block text-[11px] font-medium uppercase tracking-wider text-[#5A5852] mb-1";
 
   const renderQuickOwnerPanel = () => (
-    <div className="p-4 border border-[#A80038]/35 bg-[#FCE7EE]/35 space-y-3">
+    <form
+      data-no-wizard-enter="true"
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleQuickCreateOwner();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          setShowQuickOwner(false);
+        }
+      }}
+      className="p-4 border border-[#A80038]/35 bg-[#FCE7EE]/35 space-y-3"
+    >
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#D5D0C5]">
         <span className="text-xs font-semibold text-[#121312] inline-flex items-center gap-1.5">
           <PiUserPlusLight className="w-4 h-4 text-[#A80038]" />
@@ -1394,6 +1505,7 @@ export default function PropertiesTab({
           <input
             id="qo-name"
             type="text"
+            autoFocus
             value={quickOwner.full_name}
             onChange={(e) => setQuickOwner({ ...quickOwner, full_name: e.target.value })}
             placeholder="María González"
@@ -1501,9 +1613,8 @@ export default function PropertiesTab({
           Cancelar
         </button>
         <button
-          type="button"
+          type="submit"
           disabled={creatingOwner}
-          onClick={handleQuickCreateOwner}
           className="h-9 px-4 bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-60 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer"
         >
           <PiCheckLight className="w-4 h-4" />
@@ -1516,7 +1627,7 @@ export default function PropertiesTab({
           </span>
         </button>
       </div>
-    </div>
+    </form>
   );
 
   return (
@@ -1615,9 +1726,25 @@ export default function PropertiesTab({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && search) {
+                      e.preventDefault();
+                      setSearch("");
+                    }
+                  }}
                   placeholder="Buscar código, título, calle o propietario"
-                  className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
+                  className="w-full h-10 pl-9 pr-9 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#5A5852] hover:text-[#121312] cursor-pointer"
+                  >
+                    <PiXLight className="w-4 h-4" />
+                  </button>
+                )}
               </div>
 
               <select
@@ -1786,7 +1913,6 @@ export default function PropertiesTab({
                 };
                 const warnings = getPropertyWarnings(prop);
                 const isEditingStatus = editingStatusId === prop.id;
-                const isConfirmDelete = confirmDeleteId === prop.id;
                 const isOpening = openingId === prop.id;
 
                 return (
@@ -1879,8 +2005,18 @@ export default function PropertiesTab({
                       {isEditingStatus ? (
                         <div className="flex flex-wrap items-center gap-1.5 bg-[#F4F1EA] border border-[#D5D0C5] p-1 w-full sm:w-auto">
                           <select
+                            autoFocus
                             value={draftStatus}
                             onChange={(e) => setDraftStatus(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleConfirmStatus(prop);
+                              } else if (e.key === "Escape") {
+                                e.preventDefault();
+                                handleCancelStatusEdit();
+                              }
+                            }}
                             aria-label={`Nuevo estado para ${prop.title}`}
                             className="h-8 px-2.5 flex-1 sm:flex-initial rounded-none border border-[#D5D0C5] bg-white text-xs font-medium text-[#121312] focus:outline-none focus:border-[#A80038]"
                           >
@@ -1929,36 +2065,18 @@ export default function PropertiesTab({
                         <span>{isOpening ? "Abriendo..." : "Editar"}</span>
                       </button>
 
-                      {isConfirmDelete ? (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProperty(prop)}
-                            className="h-9 px-3 bg-[#A80038] hover:bg-[#7F002A] text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
-                          >
-                            Confirmar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="h-9 px-2.5 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs text-[#5A5852] cursor-pointer"
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingStatusId(null);
-                            setConfirmDeleteId(prop.id);
-                          }}
-                          className="h-9 w-9 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center justify-center cursor-pointer"
-                          aria-label={`Eliminar ${prop.title}`}
-                        >
-                          <PiTrashLight className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingStatusId(null);
+                          setPendingConfirm({ type: "delete-property", prop });
+                        }}
+                        className="h-9 w-9 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center justify-center cursor-pointer transition-colors"
+                        aria-label={`Eliminar ${prop.title}`}
+                        title="Eliminar inmueble"
+                      >
+                        <PiTrashLight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -1967,7 +2085,7 @@ export default function PropertiesTab({
           )}
         </>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-6" onKeyDown={handleWizardKeyDown}>
           <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="space-y-1">
@@ -2155,6 +2273,7 @@ export default function PropertiesTab({
                 <div className="p-4 border border-[#D5D0C5] bg-[#F4F1EA]/60 space-y-3">
                   <label className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#121312] cursor-pointer">
                     <input
+                      id="prop-for-sale"
                       type="checkbox"
                       checked={form.for_sale}
                       onChange={(e) => setForm({ ...form, for_sale: e.target.checked })}
@@ -2620,11 +2739,12 @@ export default function PropertiesTab({
                 </div>
 
                 {Array.isArray(form.specs) && form.specs.length > 0 && (
-                  <div className="space-y-2">
+                  <div ref={specsContainerRef} data-no-wizard-enter="true" className="space-y-2">
                     {form.specs.map((spec, idx) => (
                       <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                         <input
                           type="text"
+                          data-spec-label="true"
                           value={spec.label || ""}
                           onChange={(e) =>
                             setForm((prev) => ({
@@ -2634,11 +2754,19 @@ export default function PropertiesTab({
                               ),
                             }))
                           }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const row = e.currentTarget.parentElement;
+                              row?.querySelector("[data-spec-value='true']")?.focus();
+                            }
+                          }}
                           placeholder="Etiqueta (ej: Orientación)"
                           className={`sm:col-span-5 ${inputClass}`}
                         />
                         <input
                           type="text"
+                          data-spec-value="true"
                           value={spec.value || ""}
                           onChange={(e) =>
                             setForm((prev) => ({
@@ -2648,6 +2776,31 @@ export default function PropertiesTab({
                               ),
                             }))
                           }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const hasNext = idx < form.specs.length - 1;
+                              if (hasNext) {
+                                const labels =
+                                  specsContainerRef.current?.querySelectorAll("[data-spec-label='true']");
+                                labels?.[idx + 1]?.focus();
+                              } else if ((spec.label || "").trim() || (spec.value || "").trim()) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  specs: [...prev.specs, { label: "", value: "" }],
+                                }));
+                                window.requestAnimationFrame(() => {
+                                  const labels =
+                                    specsContainerRef.current?.querySelectorAll("[data-spec-label='true']");
+                                  labels?.[idx + 1]?.focus();
+                                });
+                              } else if (form.id) {
+                                persistProperty();
+                              } else {
+                                handleGoToStep(4);
+                              }
+                            }
+                          }}
                           placeholder="Valor (ej: Norte, 68 m²)"
                           className={`sm:col-span-6 ${inputClass}`}
                         />
@@ -2711,7 +2864,14 @@ export default function PropertiesTab({
 
                   {showQuickOwner && renderQuickOwnerPanel()}
 
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-4 border border-[#D5D0C5] bg-[#F4F1EA]/60">
+                  <form
+                    data-no-wizard-enter="true"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAddPendingOwner();
+                    }}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-4 border border-[#D5D0C5] bg-[#F4F1EA]/60"
+                  >
                     <div className="md:col-span-5">
                       <label htmlFor="pending-client" className={labelClass}>
                         Propietario / contacto existente
@@ -2764,16 +2924,15 @@ export default function PropertiesTab({
                     </div>
                     <div className="md:col-span-2">
                       <button
-                        type="button"
+                        type="submit"
                         disabled={!linkClientId}
-                        onClick={handleAddPendingOwner}
                         className="w-full h-10 px-3 bg-[#121312] hover:bg-[#A80038] disabled:opacity-45 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <PiPlusLight className="w-4 h-4" />
                         <span>Agregar</span>
                       </button>
                     </div>
-                  </div>
+                  </form>
 
                   {pendingOwners.length > 0 && (
                     <div className="divide-y divide-[#D5D0C5] border border-[#D5D0C5]">
@@ -2822,6 +2981,7 @@ export default function PropertiesTab({
                   {showQuickOwner && renderQuickOwnerPanel()}
 
                   <form
+                    data-no-wizard-enter="true"
                     onSubmit={handleAttachClient}
                     className="space-y-3 p-4 border border-[#D5D0C5] bg-[#F4F1EA]"
                   >
@@ -2913,7 +3073,14 @@ export default function PropertiesTab({
                             <button
                               type="button"
                               disabled={detachingKey === key}
-                              onClick={() => handleDetachClient(lc.client_id, lc.role)}
+                              onClick={() =>
+                                setPendingConfirm({
+                                  type: "detach-client",
+                                  clientId: lc.client_id,
+                                  role: lc.role,
+                                  fullName: lc.full_name,
+                                })
+                              }
                               className="h-8 px-2.5 border border-[#D5D0C5] hover:border-[#A80038] hover:text-[#A80038] disabled:opacity-50 text-[#5A5852] inline-flex items-center gap-1 cursor-pointer shrink-0"
                             >
                               <PiUserMinusLight className="w-3.5 h-3.5" />
@@ -2944,6 +3111,7 @@ export default function PropertiesTab({
               </div>
 
               <form
+                data-no-wizard-enter="true"
                 onSubmit={handleUploadImage}
                 className="space-y-4 p-4 border border-[#D5D0C5] bg-[#F4F1EA]"
               >
@@ -3155,7 +3323,12 @@ export default function PropertiesTab({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteImage(img.id)}
+                            onClick={() =>
+                              setPendingConfirm({
+                                type: "delete-image",
+                                img,
+                              })
+                            }
                             className="h-8 w-8 border border-[#D5D0C5] bg-white text-[#5A5852] hover:border-[#A80038] hover:text-[#A80038] inline-flex items-center justify-center cursor-pointer"
                             aria-label="Eliminar foto"
                             title="Eliminar foto"
@@ -3188,7 +3361,7 @@ export default function PropertiesTab({
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => setMode("list")}
+                  onClick={() => (onRequestExit ? onRequestExit() : setMode("list"))}
                   className="h-10 px-4 rounded-none border border-[#D5D0C5] bg-white hover:border-[#121312] disabled:opacity-50 text-xs font-medium text-[#121312] cursor-pointer"
                 >
                   Cancelar
@@ -3197,6 +3370,11 @@ export default function PropertiesTab({
               <span className="hidden sm:inline text-xs text-[#5A5852] tabular-nums">
                 Paso {wizardStep} de {WIZARD_STEPS.length} · {WIZARD_STEPS[wizardStep - 1]?.shortLabel}
                 {isDirty ? " · Cambios sin guardar" : ""}
+                {wizardStep <= 5
+                  ? form.id
+                    ? " · Enter guarda · Ctrl+S"
+                    : " · Enter continúa"
+                  : ""}
               </span>
             </div>
 
@@ -3271,6 +3449,46 @@ export default function PropertiesTab({
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(pendingConfirm)}
+        variant="danger"
+        title={
+          pendingConfirm?.type === "delete-property"
+            ? `Eliminar ${pendingConfirm.prop?.code || "inmueble"}`
+            : pendingConfirm?.type === "delete-image"
+            ? "Eliminar fotografía"
+            : pendingConfirm?.type === "detach-client"
+            ? "Desvincular propietario"
+            : "Confirmar acción"
+        }
+        description={
+          pendingConfirm?.type === "delete-property"
+            ? `Se dará de baja "${pendingConfirm.prop?.title || ""}" junto a su ficha y galería asociada.`
+            : pendingConfirm?.type === "delete-image"
+            ? `¿Querés quitar "${pendingConfirm.img?.alt_text || `Foto #${pendingConfirm.img?.id || ""}`}" de la galería de este inmueble?`
+            : pendingConfirm?.type === "detach-client"
+            ? `Se quitará a ${pendingConfirm.fullName || "esta persona"} (${pendingConfirm.role || "propietario"}) de este inmueble.`
+            : ""
+        }
+        confirmLabel={
+          pendingConfirm?.type === "detach-client" ? "Desvincular" : "Eliminar"
+        }
+        cancelLabel="Cancelar"
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => {
+          const action = pendingConfirm;
+          setPendingConfirm(null);
+          if (!action) return;
+          if (action.type === "delete-property" && action.prop) {
+            handleDeleteProperty(action.prop);
+          } else if (action.type === "delete-image" && action.img) {
+            handleDeleteImage(action.img.id);
+          } else if (action.type === "detach-client" && action.clientId != null) {
+            handleDetachClient(action.clientId, action.role);
+          }
+        }}
+      />
     </div>
   );
 }

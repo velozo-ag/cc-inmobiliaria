@@ -12,7 +12,9 @@ import {
   PiTrashLight,
   PiUsersLight,
   PiWhatsappLogoLight,
+  PiXLight,
 } from "react-icons/pi";
+import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 
 const CLIENT_TYPES = [
   { value: "propietario", label: "Propietario" },
@@ -81,10 +83,12 @@ async function fetchClientsBundle() {
 }
 
 export default function ClientsTab({
+  isActive = true,
   onAuthExpired,
   onNotify,
   refreshKey = 0,
   onEditingChange,
+  onRequestExit,
   onPropertiesChanged,
   onCountsChange,
 }) {
@@ -109,8 +113,7 @@ export default function ClientsTab({
 
   const [saving, setSaving] = useState(false);
   const [openingId, setOpeningId] = useState(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
 
   const applyClientsBundle = useCallback(
     ({ nextClients, nextProps }, showToast = false) => {
@@ -210,6 +213,7 @@ export default function ClientsTab({
   }, [mode, form, initialSnapshot]);
 
   useEffect(() => {
+    if (!isActive) return;
     if (mode === "form") {
       onEditingChange?.({
         badge: form.id ? "Editando" : "Alta",
@@ -221,7 +225,7 @@ export default function ClientsTab({
     } else {
       onEditingChange?.(null);
     }
-  }, [mode, form.id, form.full_name, isDirty, onEditingChange]);
+  }, [isActive, mode, form.id, form.full_name, isDirty, onEditingChange]);
 
   useEffect(() => {
     return () => onEditingChange?.(null);
@@ -256,7 +260,7 @@ export default function ClientsTab({
     setLinkedProps([]);
     setPendingProps([]);
     resetLinkInputs();
-    setConfirmDeleteId(null);
+    setPendingConfirm(null);
     setMode("form");
   };
 
@@ -280,7 +284,7 @@ export default function ClientsTab({
 
   const handleOpenEdit = async (id) => {
     setOpeningId(id);
-    setConfirmDeleteId(null);
+    setPendingConfirm(null);
     try {
       const c = await refreshClientDetail(id);
       if (!c) return;
@@ -386,12 +390,20 @@ export default function ClientsTab({
       const nextForm = { ...form, id: savedClient.id };
       setInitialSnapshot(JSON.stringify(nextForm));
       setForm(nextForm);
+      setClients((prev) => {
+        const exists = prev.some((c) => c.id === savedClient.id);
+        const nextList = exists
+          ? prev.map((c) => (c.id === savedClient.id ? savedClient : c))
+          : [savedClient, ...prev];
+        onCountsChange?.({ propietarios: nextList.length });
+        return nextList;
+      });
       onNotify?.({
         type: "success",
         title: isEdit ? "Propietario actualizado" : "Propietario registrado",
         message: `${savedClient.full_name} guardado correctamente.`,
       });
-      await loadClients({ silent: true });
+      loadClients();
       setMode("list");
     } catch (err) {
       onNotify?.({
@@ -433,10 +445,39 @@ export default function ClientsTab({
         },
       ]);
       setLinkPropId("");
+      onNotify?.({
+        type: "info",
+        title: "Pre-asignado",
+        message: `${selectedProp.code} se vinculará al guardar el propietario.`,
+      });
       return;
     }
 
+    const alreadyLinked = linkedProps.some(
+      (p) => Number(p.property_id) === Number(selectedProp.id) && p.role === linkRole
+    );
+    if (alreadyLinked) {
+      onNotify?.({
+        type: "info",
+        title: "Ya asignado",
+        message: `${selectedProp.code} ya figura vinculado con ese rol.`,
+      });
+      return;
+    }
+
+    const previousLinked = linkedProps;
+    const optimisticEntry = {
+      property_id: selectedProp.id,
+      code: selectedProp.code,
+      title: selectedProp.title,
+      status: selectedProp.status,
+      role: linkRole,
+      ownership_pct: toOptFloat(linkPct),
+    };
+    setLinkedProps((prev) => [...prev, optimisticEntry]);
+    setLinkPropId("");
     setLinkingProp(true);
+
     try {
       const res = await fetch(`/api/admin/proxy/admin/properties/${selectedProp.id}/clients`, {
         method: "POST",
@@ -445,10 +486,11 @@ export default function ClientsTab({
           client_id: Number(form.id),
           role: linkRole,
           ownership_pct: toOptFloat(linkPct),
-          is_primary: linkedProps.length === 0,
+          is_primary: previousLinked.length === 0,
         }),
       });
       if (res.status === 401) {
+        setLinkedProps(previousLinked);
         onAuthExpired?.();
         return;
       }
@@ -457,18 +499,22 @@ export default function ClientsTab({
         throw new Error(data?.error || "No se pudo asignar el inmueble");
       }
 
-      const detail = await refreshClientDetail(form.id);
-      if (detail) {
-        setLinkedProps(Array.isArray(detail.properties) ? detail.properties : []);
-      }
-      setLinkPropId("");
       onPropertiesChanged?.();
       onNotify?.({
         type: "success",
         title: "Inmueble asignado",
         message: `${selectedProp.code} · ${selectedProp.title} quedó vinculado.`,
       });
+
+      refreshClientDetail(form.id)
+        .then((detail) => {
+          if (detail) {
+            setLinkedProps(Array.isArray(detail.properties) ? detail.properties : []);
+          }
+        })
+        .catch(() => null);
     } catch (err) {
+      setLinkedProps(previousLinked);
       onNotify?.({
         type: "error",
         title: "Error asignando inmueble",
@@ -487,6 +533,10 @@ export default function ClientsTab({
       return;
     }
 
+    const previousLinked = linkedProps;
+    setLinkedProps((prev) =>
+      prev.filter((p) => !(Number(p.property_id) === Number(propertyId) && p.role === role))
+    );
     const key = `${propertyId}-${role}`;
     setDetachingKey(key);
     try {
@@ -496,6 +546,7 @@ export default function ClientsTab({
         { method: "DELETE" }
       );
       if (res.status === 401) {
+        setLinkedProps(previousLinked);
         onAuthExpired?.();
         return;
       }
@@ -503,9 +554,6 @@ export default function ClientsTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo desvincular el inmueble");
       }
-      setLinkedProps((prev) =>
-        prev.filter((p) => !(Number(p.property_id) === Number(propertyId) && p.role === role))
-      );
       onPropertiesChanged?.();
       onNotify?.({
         type: "success",
@@ -513,6 +561,7 @@ export default function ClientsTab({
         message: "El inmueble fue desvinculado de este propietario.",
       });
     } catch (err) {
+      setLinkedProps(previousLinked);
       onNotify?.({
         type: "error",
         title: "Error desvinculando",
@@ -524,12 +573,19 @@ export default function ClientsTab({
   };
 
   const handleDelete = async (client) => {
-    setDeletingId(client.id);
+    const previousClients = clients;
+    const optimisticList = clients.filter((c) => c.id !== client.id);
+    setClients(optimisticList);
+    onCountsChange?.({ propietarios: optimisticList.length });
+    setPendingConfirm(null);
+
     try {
       const res = await fetch(`/api/admin/proxy/admin/clients/${client.id}`, {
         method: "DELETE",
       });
       if (res.status === 401) {
+        setClients(previousClients);
+        onCountsChange?.({ propietarios: previousClients.length });
         onAuthExpired?.();
         return;
       }
@@ -537,10 +593,6 @@ export default function ClientsTab({
       if (!res.ok) {
         throw new Error(data?.error || "No se pudo eliminar el registro");
       }
-      const nextClients = clients.filter((c) => c.id !== client.id);
-      setClients(nextClients);
-      onCountsChange?.({ propietarios: nextClients.length });
-      setConfirmDeleteId(null);
       onPropertiesChanged?.();
       onNotify?.({
         type: "success",
@@ -548,13 +600,13 @@ export default function ClientsTab({
         message: `${client.full_name} fue eliminado.`,
       });
     } catch (err) {
+      setClients(previousClients);
+      onCountsChange?.({ propietarios: previousClients.length });
       onNotify?.({
         type: "error",
         title: "Error eliminando registro",
-        message: err.message || "No se pudo completar la baja.",
+        message: err.message || "Se restauró el contacto en la cartera.",
       });
-    } finally {
-      setDeletingId(null);
     }
   };
 
@@ -575,9 +627,25 @@ export default function ClientsTab({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && search) {
+                      e.preventDefault();
+                      setSearch("");
+                    }
+                  }}
                   placeholder="Buscar por nombre, DNI/CUIT, teléfono o email"
-                  className="w-full h-10 pl-9 pr-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
+                  className="w-full h-10 pl-9 pr-9 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Limpiar búsqueda"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 flex items-center justify-center text-[#5A5852] hover:text-[#121312] cursor-pointer"
+                  >
+                    <PiXLight className="w-4 h-4" />
+                  </button>
+                )}
               </div>
 
               <select
@@ -697,8 +765,6 @@ export default function ClientsTab({
             <div className="border border-[#D5D0C5] bg-white divide-y divide-[#D5D0C5]">
               {filteredClients.map((c) => {
                 const isOpening = openingId === c.id;
-                const isConfirmDelete = confirmDeleteId === c.id;
-                const isDeleting = deletingId === c.id;
                 const waHref = buildDirectWhatsAppHref(c.whatsapp || c.phone);
                 const telDigits = String(c.phone || "").replace(/[^\d+]/g, "");
 
@@ -758,35 +824,15 @@ export default function ClientsTab({
                         <span>{isOpening ? "Abriendo..." : "Editar"}</span>
                       </button>
 
-                      {isConfirmDelete ? (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => handleDelete(c)}
-                            className="h-9 px-3 bg-[#A80038] hover:bg-[#7F002A] disabled:opacity-60 text-white text-[11px] font-semibold uppercase tracking-wider cursor-pointer"
-                          >
-                            {isDeleting ? "Borrando..." : "Confirmar"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="h-9 px-2.5 border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs text-[#5A5852] cursor-pointer"
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(c.id)}
-                          className="h-9 px-2.5 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center cursor-pointer"
-                          aria-label={`Eliminar ${c.full_name}`}
-                        >
-                          <PiTrashLight className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setPendingConfirm({ type: "delete-client", client: c })}
+                        className="h-9 w-9 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs text-[#5A5852] inline-flex items-center justify-center cursor-pointer transition-colors"
+                        aria-label={`Eliminar ${c.full_name}`}
+                        title="Eliminar contacto"
+                      >
+                        <PiTrashLight className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -810,6 +856,14 @@ export default function ClientsTab({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <form
               onSubmit={handleSave}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+                  e.preventDefault();
+                  if (!saving) {
+                    e.currentTarget.requestSubmit();
+                  }
+                }
+              }}
               className="lg:col-span-7 border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -821,6 +875,7 @@ export default function ClientsTab({
                     id="cli-name"
                     type="text"
                     required
+                    autoFocus={!form.id}
                     value={form.full_name}
                     onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                     className={inputClass}
@@ -925,14 +980,16 @@ export default function ClientsTab({
                 />
               </div>
 
-              <div className="sticky bottom-0 z-30 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 px-5 sm:px-7 py-3.5 bg-[#F4F1EA]/95 backdrop-blur-sm border-t border-[#D5D0C5] shadow-[0_-4px_14px_rgba(18,19,18,0.06)] flex flex-wrap items-center justify-between gap-3">
+              <div className="sticky bottom-0 z-30 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 px-5 sm:px-7 py-3.5 bg-[#F4F1EA] border-t border-[#D5D0C5] flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs text-[#5A5852]">
                   {form.id ? `Editando ${form.full_name || "contacto"}` : "Nuevo propietario / cliente"}
+                  {isDirty ? " · Cambios sin guardar" : ""}
+                  {" · Enter guarda · Ctrl+S"}
                 </span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setMode("list")}
+                    onClick={() => (onRequestExit ? onRequestExit() : setMode("list"))}
                     className="h-10 px-5 rounded-none border border-[#D5D0C5] bg-white hover:border-[#121312] text-xs font-medium text-[#121312] cursor-pointer"
                   >
                     Cancelar
@@ -961,7 +1018,13 @@ export default function ClientsTab({
                 </p>
               </div>
 
-              <div className="space-y-3 p-4 border border-[#D5D0C5] bg-[#F4F1EA]">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleAssignProperty();
+                }}
+                className="space-y-3 p-4 border border-[#D5D0C5] bg-[#F4F1EA]"
+              >
                 <div>
                   <label htmlFor="cli-assign-prop" className={labelClass}>
                     Seleccionar inmueble
@@ -1017,15 +1080,14 @@ export default function ClientsTab({
                 </div>
 
                 <button
-                  type="button"
+                  type="submit"
                   disabled={!linkPropId || linkingProp}
-                  onClick={handleAssignProperty}
                   className="w-full h-9 px-4 rounded-none bg-[#121312] hover:bg-[#A80038] disabled:opacity-50 text-white text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
                   <PiLinkLight className="w-4 h-4" />
                   <span>{linkingProp ? "Asignando..." : "Asignar inmueble"}</span>
                 </button>
-              </div>
+              </form>
 
               {activePropertiesList.length === 0 ? (
                 <p className="text-xs text-[#5A5852]">
@@ -1053,7 +1115,19 @@ export default function ClientsTab({
                         <button
                           type="button"
                           disabled={detachingKey === key}
-                          onClick={() => handleDetachProperty(p.property_id, p.role)}
+                          onClick={() => {
+                            if (!form.id) {
+                              handleDetachProperty(p.property_id, p.role);
+                              return;
+                            }
+                            setPendingConfirm({
+                              type: "detach-property",
+                              propertyId: p.property_id,
+                              role: p.role,
+                              code: p.code,
+                              title: p.title,
+                            });
+                          }}
                           className="h-8 px-2.5 border border-[#D5D0C5] hover:border-[#A80038] hover:text-[#A80038] disabled:opacity-50 text-[#5A5852] inline-flex items-center gap-1 cursor-pointer shrink-0"
                         >
                           <PiTrashLight className="w-3.5 h-3.5" />
@@ -1068,6 +1142,40 @@ export default function ClientsTab({
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={Boolean(pendingConfirm)}
+        variant="danger"
+        title={
+          pendingConfirm?.type === "delete-client"
+            ? `Eliminar a ${pendingConfirm.client?.full_name || "contacto"}`
+            : pendingConfirm?.type === "detach-property"
+            ? `Desvincular ${pendingConfirm.code || "inmueble"}`
+            : "Confirmar acción"
+        }
+        description={
+          pendingConfirm?.type === "delete-client"
+            ? "Se eliminará esta persona de tu cartera junto con sus vínculos asociados."
+            : pendingConfirm?.type === "detach-property"
+            ? `Se quitará "${pendingConfirm.code || ""} · ${pendingConfirm.title || ""}" (${pendingConfirm.role || ""}) de este propietario.`
+            : ""
+        }
+        confirmLabel={
+          pendingConfirm?.type === "detach-property" ? "Desvincular" : "Eliminar"
+        }
+        cancelLabel="Cancelar"
+        onCancel={() => setPendingConfirm(null)}
+        onConfirm={() => {
+          const action = pendingConfirm;
+          setPendingConfirm(null);
+          if (!action) return;
+          if (action.type === "delete-client" && action.client) {
+            handleDelete(action.client);
+          } else if (action.type === "detach-property" && action.propertyId != null) {
+            handleDetachProperty(action.propertyId, action.role);
+          }
+        }}
+      />
     </div>
   );
 }
