@@ -8,6 +8,7 @@ import {
   PiArrowUpRight,
   PiBuildingsLight,
   PiCalculatorLight,
+  PiCodeLight,
   PiEyeLight,
   PiEyeSlashLight,
   PiLockSimpleLight,
@@ -21,6 +22,7 @@ import { AdminToastContainer } from "@/components/admin/AdminToast";
 import PropertiesTab from "@/components/admin/PropertiesTab";
 import ClientsTab from "@/components/admin/ClientsTab";
 import RentIncrementTab from "@/components/admin/RentIncrementTab";
+import PropertyJsonImporterModal from "@/components/admin/PropertyJsonImporterModal";
 import { SITE_CONFIG } from "@/data/properties";
 import { writeCachedAdminSession } from "@/lib/adminSessionClient";
 
@@ -97,6 +99,7 @@ export default function AdminDashboard() {
   const [editingContext, setEditingContext] = useState(null);
   const [confirmingExit, setConfirmingExit] = useState(false);
   const [tabCounts, setTabCounts] = useState({ inmuebles: null, propietarios: null });
+  const [showJsonImporter, setShowJsonImporter] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -593,11 +596,31 @@ export default function AdminDashboard() {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{SITE_CONFIG.locationLabel}</span>
           <span>·</span>
+          <button
+            type="button"
+            onClick={() => setShowJsonImporter(true)}
+            className="inline-flex items-center gap-1.5 text-[#121312] font-medium hover:text-[#A80038] hover:underline transition-colors cursor-pointer"
+          >
+            <PiCodeLight className="w-3.5 h-3.5 text-[#A80038]" />
+            <span>Importar propiedades (JSON)</span>
+          </button>
+          <span>·</span>
           <Link href="/" className="text-[#121312] font-medium hover:text-[#A80038] hover:underline transition-colors">
             Ir al sitio público
           </Link>
         </div>
       </footer>
+
+      <PropertyJsonImporterModal
+        open={showJsonImporter}
+        onClose={() => setShowJsonImporter(false)}
+        onImported={() => {
+          setPropertiesVersion((v) => v + 1);
+          setClientsVersion((v) => v + 1);
+        }}
+        onAuthExpired={handleAuthExpired}
+        onNotify={notify}
+      />
 
       <AdminToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>

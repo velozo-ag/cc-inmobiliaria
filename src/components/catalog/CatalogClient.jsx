@@ -42,7 +42,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
   const [onlyOutdoor, setOnlyOutdoor] = useState(false);
   const [under100k, setUnder100k] = useState(Boolean(initialFilters.max));
   const [sortOrder, setSortOrder] = useState("featured");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialFilters.q || "");
   const [alertWish, setAlertWish] = useState("");
   const [viewMode, setViewMode] = useState(initialFilters.vista === "mapa" ? "mapa" : "lista");
 

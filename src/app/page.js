@@ -18,9 +18,59 @@ import HomeShowcase from "@/components/home/HomeShowcase";
 import Reveal from "@/components/ui/Reveal";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import { NEIGHBORHOODS, SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
-import { fetchPublicProperties } from "@/lib/api";
+import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
+import {
+  buildOrganizationAndSiteGraph,
+  getCanonicalOrigin,
+  resolveAbsoluteUrl,
+  safeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
+  const title = `${tenant.brandName} | Inmobiliaria en Corrientes Capital (MP 20)`;
+  const description = `${tenant.brandName} en ${SITE_CONFIG.addressDisplay}. ${SITE_CONFIG.hero.subtitle}`;
+  const ogImages = [
+    {
+      url: resolveAbsoluteUrl(origin, SITE_CONFIG.hero.image),
+      width: 1920,
+      height: 1080,
+      alt: tenant.brandName,
+    },
+    {
+      url: resolveAbsoluteUrl(origin, SITE_CONFIG.logoSocialUrl),
+      width: 1024,
+      height: 1024,
+      alt: `${tenant.brandName} MP 20`,
+    },
+  ];
+
+  return {
+    title: {
+      absolute: title,
+    },
+    description,
+    alternates: {
+      canonical: "/",
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${origin}/`,
+      locale: "es_AR",
+      type: "website",
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImages[0].url],
+    },
+  };
+}
 
 const HIGHLIGHT_ICONS = {
   buildings: PiBuildingsLight,
@@ -31,7 +81,12 @@ const HIGHLIGHT_ICONS = {
 
 export default async function HomePage() {
   const { hero, highlightsSection, ctaBanner } = SITE_CONFIG;
-  const properties = await fetchPublicProperties();
+  const [origin, tenant, properties] = await Promise.all([
+    getCanonicalOrigin(),
+    fetchPublicTenant(),
+    fetchPublicProperties(),
+  ]);
+  const homeGraph = buildOrganizationAndSiteGraph(origin, tenant, properties);
 
   const whatsappDirectUrl = buildWhatsAppUrl(
     `Hola ${SITE_CONFIG.brandName}, me contacto desde su web para consultar por propiedades disponibles.`
@@ -39,6 +94,10 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(homeGraph) }}
+      />
       <Navbar />
 
       <main id="contenido-principal" className="flex-1 overflow-x-clip">

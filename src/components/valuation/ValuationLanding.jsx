@@ -11,13 +11,21 @@ import Footer from "@/components/layout/Footer";
 import ValuationFunnelForm from "@/components/valuation/ValuationFunnelForm";
 import Reveal from "@/components/ui/Reveal";
 import { FAQS, SITE_CONFIG, VALUATION_PHASES } from "@/data/properties";
+import { fetchPublicTenant } from "@/lib/api";
+import { buildValuationGraph, getCanonicalOrigin, safeJsonLd } from "@/lib/seo";
 
-export default function ValuationLanding() {
+export default async function ValuationLanding() {
+  const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
+  const valuationGraph = buildValuationGraph(origin, tenant);
   const reviewsLabel =
     SITE_CONFIG.googleReviewsCount === "1" ? "1 reseña" : `${SITE_CONFIG.googleReviewsCount} reseñas`;
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(valuationGraph) }}
+      />
       <Navbar />
 
       <main id="contenido-principal" className="flex-1">

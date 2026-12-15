@@ -14,24 +14,75 @@ import PropertyInquiryForm from "@/components/property/PropertyInquiryForm";
 import PropertyActionsBar from "@/components/property/PropertyActionsBar";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import Reveal from "@/components/ui/Reveal";
-import { SITE_CONFIG } from "@/data/properties";
-import { fetchPublicProperties, fetchPublicPropertyBySlug } from "@/lib/api";
+import { SITE_CONFIG, getOperationLabel } from "@/data/properties";
+import { fetchPublicProperties, fetchPublicPropertyBySlug, fetchPublicTenant } from "@/lib/api";
+import {
+  buildPropertyDetailGraph,
+  getCanonicalOrigin,
+  resolveAbsoluteUrl,
+  safeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const item = await fetchPublicPropertyBySlug(slug);
-  if (!item) return {};
+  const [origin, item] = await Promise.all([
+    getCanonicalOrigin(),
+    fetchPublicPropertyBySlug(slug),
+  ]);
+  if (!item) {
+    return {
+      title: "Propiedad no encontrada",
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const opLabel = getOperationLabel(item);
+  const ogTitle = `${item.title} (${opLabel} · ${item.priceLabel})`;
+  const description =
+    item.summary ||
+    `${item.category} en ${opLabel.toLowerCase()} en ${item.location}. ${item.priceLabel}.`;
+  const rawImages =
+    Array.isArray(item.gallery) && item.gallery.length > 0 ? item.gallery : [item.image];
+  const ogImages = rawImages
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((img) => ({
+      url: resolveAbsoluteUrl(origin, img),
+      width: 1600,
+      height: 1000,
+      alt: item.title,
+    }));
+
   return {
     title: item.title,
-    description: item.summary,
+    description,
+    alternates: {
+      canonical: `/${item.slug}`,
+    },
+    openGraph: {
+      title: ogTitle,
+      description,
+      url: `${origin}/${item.slug}`,
+      type: "article",
+      locale: "es_AR",
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+      images: ogImages.map((img) => img.url),
+    },
   };
 }
 
 export default async function PropertyDetailPage({ params }) {
   const { slug } = await params;
-  const [item, allProperties] = await Promise.all([
+  const [origin, tenant, item, allProperties] = await Promise.all([
+    getCanonicalOrigin(),
+    fetchPublicTenant(),
     fetchPublicPropertyBySlug(slug),
     fetchPublicProperties(),
   ]);
@@ -40,10 +91,15 @@ export default async function PropertyDetailPage({ params }) {
     notFound();
   }
 
+  const detailGraph = buildPropertyDetailGraph(origin, item, tenant);
   const relatedItems = allProperties.filter((other) => other.slug !== item.slug).slice(0, 2);
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(detailGraph) }}
+      />
       <Navbar />
 
       <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-6 sm:pt-10 pb-16 sm:pb-24">

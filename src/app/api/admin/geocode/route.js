@@ -1,7 +1,5 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
-const ADMIN_COOKIE_NAME = "cc_admin_token";
+import { requireVerifiedAdminSession } from "@/lib/adminSecurity";
 
 const ALLOWED_MAPS_HOSTS = new Set([
   "maps.app.goo.gl",
@@ -11,7 +9,60 @@ const ALLOWED_MAPS_HOSTS = new Set([
   "maps.google.com",
   "google.com.ar",
   "www.google.com.ar",
+  "consent.google.com",
 ]);
+
+function isSafeMapsUrl(parsedUrl) {
+  if (!parsedUrl || parsedUrl.protocol !== "https:") return false;
+  if (parsedUrl.username || parsedUrl.password) return false;
+  const host = parsedUrl.hostname.toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "::1" ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(host) ||
+    host.includes(":")
+  ) {
+    return false;
+  }
+  return ALLOWED_MAPS_HOSTS.has(host);
+}
+
+async function resolveGoogleMapsUrlSafely(initialParsedUrl) {
+  let currentUrl = initialParsedUrl;
+  const maxRedirects = 4;
+
+  for (let hop = 0; hop <= maxRedirects; hop += 1) {
+    if (!isSafeMapsUrl(currentUrl)) {
+      throw new Error("Destino de redireccion no permitido");
+    }
+
+    const res = await fetch(currentUrl.toString(), {
+      method: "GET",
+      redirect: "manual",
+      signal: AbortSignal.timeout(6500),
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+      },
+      cache: "no-store",
+    });
+
+    res.body?.cancel?.().catch(() => null);
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get("location");
+      if (!location) {
+        return currentUrl.toString();
+      }
+      currentUrl = new URL(location, currentUrl);
+      continue;
+    }
+
+    return res.url || currentUrl.toString();
+  }
+
+  return currentUrl.toString();
+}
 
 function roundCoord(val) {
   const num = Number(val);
@@ -159,13 +210,9 @@ async function nominatimSearch(query) {
 }
 
 export async function GET(request) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  if (!token) {
-    return NextResponse.json(
-      { error: "Sesion no iniciada", errorCode: "UNAUTHORIZED" },
-      { status: 401 }
-    );
+  const auth = await requireVerifiedAdminSession();
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const { searchParams } = new URL(request.url);
@@ -249,10 +296,7 @@ export async function GET(request) {
         );
       }
 
-      if (
-        parsedUrl.protocol !== "https:" ||
-        !ALLOWED_MAPS_HOSTS.has(parsedUrl.hostname.toLowerCase())
-      ) {
+      if (!isSafeMapsUrl(parsedUrl)) {
         return NextResponse.json(
           { error: "Solo se admiten enlaces oficiales de Google Maps (https)" },
           { status: 400 }
@@ -260,18 +304,7 @@ export async function GET(request) {
       }
 
       try {
-        const res = await fetch(parsedUrl.toString(), {
-          method: "GET",
-          redirect: "follow",
-          signal: AbortSignal.timeout(7000),
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
-          },
-          cache: "no-store",
-        });
-        resolvedUrl = res.url || rawUrl;
-        res.body?.cancel?.().catch(() => null);
+        resolvedUrl = await resolveGoogleMapsUrlSafely(parsedUrl);
         coords = extractCoordsFromText(resolvedUrl);
       } catch {
         return NextResponse.json(

@@ -1,7 +1,6 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { requireVerifiedAdminSession } from "@/lib/adminSecurity";
 
-const ADMIN_COOKIE_NAME = "cc_admin_token";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function shiftDays(isoDate, deltaDays) {
@@ -15,13 +14,9 @@ function todayISO() {
 }
 
 export async function GET(request) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  if (!token) {
-    return NextResponse.json(
-      { error: "Sesion no iniciada", errorCode: "UNAUTHORIZED" },
-      { status: 401 }
-    );
+  const auth = await requireVerifiedAdminSession();
+  if (!auth.ok) {
+    return auth.response;
   }
 
   const { searchParams } = new URL(request.url);

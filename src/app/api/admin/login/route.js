@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
+import {
+  ADMIN_COOKIE_NAME,
+  getAdminCookieOptions,
+  isSameOriginMutation,
+} from "@/lib/adminSecurity";
 import { getApiInternalBaseUrl, resolveTenantDomainFromHeaders } from "@/lib/api";
 
-export const ADMIN_COOKIE_NAME = "cc_admin_token";
-
 export async function POST(req) {
+  if (!isSameOriginMutation(req)) {
+    return NextResponse.json(
+      { error: "Origen no permitido", errorCode: "FORBIDDEN" },
+      { status: 403 }
+    );
+  }
   let body = null;
   try {
     body = await req.json();
@@ -63,13 +72,7 @@ export async function POST(req) {
     { status: 200 }
   );
 
-  response.cookies.set(ADMIN_COOKIE_NAME, payload.data.token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 16,
-  });
+  response.cookies.set(ADMIN_COOKIE_NAME, payload.data.token, getAdminCookieOptions());
 
   return response;
 }

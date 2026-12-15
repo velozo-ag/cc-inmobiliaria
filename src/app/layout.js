@@ -4,6 +4,8 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import { SITE_CONFIG } from "@/data/properties";
+import { fetchPublicTenant } from "@/lib/api";
+import { getCanonicalOrigin, resolveAbsoluteUrl } from "@/lib/seo";
 
 const jakarta = localFont({
   src: "./fonts/PlusJakartaSans-Variable.woff2",
@@ -21,27 +23,68 @@ const newsreader = localFont({
   display: "swap",
 });
 
-export const metadata = {
-  title: {
-    template: `%s | ${SITE_CONFIG.brandName}`,
-    default: `${SITE_CONFIG.brandName} | ${SITE_CONFIG.brandTagline}`,
-  },
-  description: SITE_CONFIG.hero.subtitle,
-  openGraph: {
-    title: `${SITE_CONFIG.brandName} | ${SITE_CONFIG.brandTagline}`,
+export async function generateMetadata() {
+  const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
+  const defaultTitle = `${tenant.brandName} | ${SITE_CONFIG.brandTagline}`;
+  const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.logoSocialUrl);
+
+  return {
+    metadataBase: new URL(origin),
+    applicationName: tenant.brandName,
+    title: {
+      template: `%s | ${tenant.brandName}`,
+      default: defaultTitle,
+    },
     description: SITE_CONFIG.hero.subtitle,
-    locale: "es_AR",
-    type: "website",
-    images: [
-      {
-        url: SITE_CONFIG.logoSocialUrl,
-        width: 1024,
-        height: 1024,
-        alt: SITE_CONFIG.brandName,
-      },
+    keywords: [
+      "inmobiliaria corrientes",
+      "ccinmobiliaria",
+      "cc inmobiliaria",
+      "corredora inmobiliaria mp 20",
+      "propiedades en corrientes capital",
+      "departamentos en venta corrientes",
+      "casas en venta corrientes",
+      "alquileres en corrientes capital",
+      "tasaciones corrientes",
     ],
-  },
-};
+    authors: [{ name: tenant.brandName }],
+    creator: tenant.brandName,
+    publisher: tenant.brandName,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    openGraph: {
+      siteName: tenant.brandName,
+      title: defaultTitle,
+      description: SITE_CONFIG.hero.subtitle,
+      url: origin,
+      locale: "es_AR",
+      type: "website",
+      images: [
+        {
+          url: ogImage,
+          width: 1024,
+          height: 1024,
+          alt: tenant.brandName,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description: SITE_CONFIG.hero.subtitle,
+      images: [ogImage],
+    },
+  };
+}
 
 export default function RootLayout({ children }) {
   return (

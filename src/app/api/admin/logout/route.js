@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
+import { clearAdminCookie, isSameOriginMutation } from "@/lib/adminSecurity";
 
-const ADMIN_COOKIE_NAME = "cc_admin_token";
-
-export async function POST() {
+export async function POST(req) {
+  if (!isSameOriginMutation(req)) {
+    return NextResponse.json(
+      { error: "Origen no permitido", errorCode: "FORBIDDEN" },
+      { status: 403 }
+    );
+  }
   const response = NextResponse.json({ data: { ok: true } }, { status: 200 });
-  response.cookies.set(ADMIN_COOKIE_NAME, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 0,
-  });
-  return response;
+  return clearAdminCookie(response);
 }

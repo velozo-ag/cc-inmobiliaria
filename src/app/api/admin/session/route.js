@@ -1,8 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getApiInternalBaseUrl } from "@/lib/api";
-
-const ADMIN_COOKIE_NAME = "cc_admin_token";
+import {
+  ADMIN_COOKIE_NAME,
+  clearAdminCookie,
+  verifyAdminToken,
+} from "@/lib/adminSecurity";
 
 export async function GET(req) {
   const url = new URL(req.url);
@@ -16,52 +18,30 @@ export async function GET(req) {
       return NextResponse.json({ data: null }, { status: 200 });
     }
     return NextResponse.json(
-      { error: "Sesion no iniciada", errorCode: "UNAUTHORIZED" },
+      { error: "Sesión no iniciada", errorCode: "UNAUTHORIZED" },
       { status: 401 }
     );
   }
 
-  const apiBase = getApiInternalBaseUrl();
-
-  let backendRes = null;
-  let payload = null;
-  try {
-    backendRes = await fetch(`${apiBase}/api/v1/auth/me`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      cache: "no-store",
-    });
-    payload = await backendRes.json().catch(() => null);
-  } catch {
+  const verified = await verifyAdminToken(token);
+  if (!verified.ok) {
     if (optional) {
-      return NextResponse.json({ data: null }, { status: 200 });
+      const res = NextResponse.json({ data: null }, { status: 200 });
+      if (verified.status === 401) {
+        clearAdminCookie(res);
+      }
+      return res;
     }
-    return NextResponse.json(
-      { error: "Backend no disponible", errorCode: "BAD_GATEWAY" },
-      { status: 502 }
-    );
-  }
 
-  if (!backendRes.ok || !payload?.data) {
-    const res = optional
-      ? NextResponse.json({ data: null }, { status: 200 })
-      : NextResponse.json(
-          payload || { error: "Sesion expirada", errorCode: "UNAUTHORIZED" },
-          { status: backendRes.status === 403 ? 403 : 401 }
-        );
-    if (backendRes.status === 401) {
-      res.cookies.set(ADMIN_COOKIE_NAME, "", {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-        maxAge: 0,
-      });
+    const res = NextResponse.json(
+      verified.payload || { error: verified.error, errorCode: verified.errorCode },
+      { status: verified.status }
+    );
+    if (verified.status === 401) {
+      clearAdminCookie(res);
     }
     return res;
   }
 
-  return NextResponse.json(payload, { status: 200 });
+  return NextResponse.json(verified.payload, { status: 200 });
 }

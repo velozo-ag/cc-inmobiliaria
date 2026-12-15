@@ -4,6 +4,11 @@ import { PROPERTIES, SITE_CONFIG, getPropertyBySlug } from "@/data/properties";
 import { mapApiPropertyToUI } from "@/lib/mappers";
 
 const DEFAULT_FALLBACK_REDIRECT = "https://roosty.com.ar";
+const SAFE_HOSTNAME_RE = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+export function isValidHostname(host) {
+  return Boolean(host && SAFE_HOSTNAME_RE.test(host));
+}
 
 export function isLocalOrPrivateHost(host) {
   if (!host) return true;
@@ -26,6 +31,9 @@ export function resolveTenantDomainFromHeaders(hdrs) {
   const cleanHost = firstHost.replace(/:\d+$/, "");
   if (isLocalOrPrivateHost(cleanHost)) {
     return process.env.DEV_TENANT_DOMAIN || "ccinmobiliaria.com.ar";
+  }
+  if (!isValidHostname(cleanHost)) {
+    return "invalid-host.local";
   }
   return cleanHost;
 }

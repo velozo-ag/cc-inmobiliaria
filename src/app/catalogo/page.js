@@ -4,20 +4,60 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import CatalogClient from "@/components/catalog/CatalogClient";
 import { SITE_CONFIG } from "@/data/properties";
-import { fetchPublicProperties } from "@/lib/api";
+import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
+import {
+  buildCatalogGraph,
+  getCanonicalOrigin,
+  resolveAbsoluteUrl,
+  safeJsonLd,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: SITE_CONFIG.catalogTitle,
-  description: SITE_CONFIG.catalogSubtitle,
-};
+export async function generateMetadata() {
+  const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
+  const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.catalogBannerImage);
+  const title = `${SITE_CONFIG.catalogTitle} | Venta y Alquiler`;
+
+  return {
+    title,
+    description: SITE_CONFIG.catalogSubtitle,
+    alternates: {
+      canonical: "/catalogo",
+    },
+    openGraph: {
+      title: `${title} | ${tenant.brandName}`,
+      description: SITE_CONFIG.catalogSubtitle,
+      url: `${origin}/catalogo`,
+      locale: "es_AR",
+      type: "website",
+      images: [
+        {
+          url: ogImage,
+          width: 1600,
+          height: 1000,
+          alt: SITE_CONFIG.catalogTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${tenant.brandName}`,
+      description: SITE_CONFIG.catalogSubtitle,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function CatalogPage({ searchParams }) {
-  const [resolvedSearch, properties] = await Promise.all([
+  const [resolvedSearch, origin, tenant, properties] = await Promise.all([
     searchParams,
+    getCanonicalOrigin(),
+    fetchPublicTenant(),
     fetchPublicProperties(),
   ]);
+  const catalogGraph = buildCatalogGraph(origin, properties, tenant);
+
   const initialFilters = {
     operacion: resolvedSearch?.operacion || "Todas",
     categoria: resolvedSearch?.categoria || "Todas",
@@ -26,6 +66,7 @@ export default async function CatalogPage({ searchParams }) {
     cochera: resolvedSearch?.cochera === "1",
     max: resolvedSearch?.max === "100000",
     vista: resolvedSearch?.vista === "mapa" ? "mapa" : "lista",
+    q: resolvedSearch?.q || "",
   };
 
   const catalogKey = [
@@ -36,10 +77,15 @@ export default async function CatalogPage({ searchParams }) {
     initialFilters.cochera ? "1" : "0",
     initialFilters.max ? "1" : "0",
     initialFilters.vista,
+    initialFilters.q,
   ].join("|");
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(catalogGraph) }}
+      />
       <Navbar />
 
       <section className="relative overflow-hidden bg-[#1D1E1C] text-white border-b border-[#D5D0C5] pt-36 sm:pt-40 md:pt-40 pb-12 md:pb-16 px-4">
