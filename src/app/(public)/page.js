@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
-  const title = `${brandName} | Inmobiliaria en Corrientes Capital`;
+  const title = `Inmobiliaria en Corrientes Capital | ${brandName}`;
   const description =
     "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.";
   const ogImageUrl = resolveAbsoluteUrl(origin, "/images/og/og_home.jpg");

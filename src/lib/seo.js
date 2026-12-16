@@ -240,7 +240,7 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     "@type": "WebPage",
     "@id": `${origin}/#webpage`,
     url: `${origin}/`,
-    name: `${tenant.brandName} | Inmobiliaria en Corrientes Capital`,
+    name: `Inmobiliaria en Corrientes Capital | ${tenant.brandName}`,
     description:
       "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.",
     inLanguage: "es-AR",
