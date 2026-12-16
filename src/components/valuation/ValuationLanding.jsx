@@ -6,8 +6,6 @@ import {
   PiShieldCheckLight,
   PiStarFill,
 } from "react-icons/pi";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import ValuationFunnelForm from "@/components/valuation/ValuationFunnelForm";
 import Reveal from "@/components/ui/Reveal";
 import { FAQS, SITE_CONFIG, VALUATION_PHASES } from "@/data/properties";
@@ -21,12 +19,11 @@ export default async function ValuationLanding() {
     SITE_CONFIG.googleReviewsCount === "1" ? "1 reseña" : `${SITE_CONFIG.googleReviewsCount} reseñas`;
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(valuationGraph) }}
       />
-      <Navbar />
 
       <main id="contenido-principal" className="flex-1">
         <section className="max-w-7xl mx-auto px-4 py-10 sm:py-14 lg:py-20 border-b border-[#D5D0C5]">
@@ -145,8 +142,6 @@ export default async function ValuationLanding() {
           </div>
         </section>
       </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

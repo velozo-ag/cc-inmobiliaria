@@ -72,7 +72,7 @@ export async function GET() {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
+      "Cache-Control": "public, max-age=120, s-maxage=900, stale-while-revalidate=3600",
       Vary: "Host",
     },
   });

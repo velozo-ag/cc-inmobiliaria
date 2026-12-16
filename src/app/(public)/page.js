@@ -11,8 +11,6 @@ import {
   PiShieldCheckLight,
   PiWhatsappLogoLight,
 } from "react-icons/pi";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import HeroVideo from "@/components/home/HeroVideo";
 import HomeShowcase from "@/components/home/HomeShowcase";
 import Reveal from "@/components/ui/Reveal";
@@ -93,12 +91,11 @@ export default async function HomePage() {
   );
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(homeGraph) }}
       />
-      <Navbar />
 
       <main id="contenido-principal" className="flex-1 overflow-x-clip">
         <section className="relative w-full min-h-[100dvh] flex flex-col justify-center overflow-hidden bg-[#1D1E1C] text-white pt-36 sm:pt-40 md:pt-32 pb-12 md:pb-16">
@@ -263,7 +260,7 @@ export default async function HomePage() {
             </p>
           </Reveal>
 
-          <Reveal delay={80} className="mb-8 sm:mb-10">
+          <Reveal delay={60} className="mb-8 sm:mb-10">
             <LocationMap3D key="home-map" properties={properties} />
           </Reveal>
 
@@ -271,7 +268,7 @@ export default async function HomePage() {
             {NEIGHBORHOODS.map((hood, idx) => {
               const unitCount = properties.filter((p) => p.neighborhood === hood.name).length;
               return (
-                <Reveal key={hood.name} delay={idx * 60} className="bg-[#F4F1EA]">
+                <Reveal key={hood.name} delay={idx * 45} className="bg-[#F4F1EA]">
                   <Link
                     href={`/catalogo?zona=${encodeURIComponent(hood.zoneFilter)}`}
                     className="h-full p-5 sm:p-6 flex flex-col justify-between gap-4 group hover:bg-[#ECE8DF] transition-colors duration-200"
@@ -330,7 +327,7 @@ export default async function HomePage() {
               {highlightsSection.items.map((item, idx) => {
                 const IconComponent = HIGHLIGHT_ICONS[item.iconKey] || PiBuildingsLight;
                 return (
-                  <Reveal key={item.title} delay={idx * 70}>
+                  <Reveal key={item.title} delay={idx * 55}>
                     <div className="py-6 sm:py-7 flex items-start gap-4 sm:gap-5">
                       <IconComponent className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 mt-0.5 text-[var(--brand-accent)]" />
                       <div className="space-y-1.5 min-w-0">
@@ -357,13 +354,13 @@ export default async function HomePage() {
             src={ctaBanner.image}
             alt={ctaBanner.title}
             fill
-            quality={85}
+            quality={80}
             className="object-cover scale-105"
             sizes="100vw"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 backdrop-blur-[4px] bg-gradient-to-r from-[#121312]/90 via-[#121312]/78 to-[#121312]/62"
+            className="absolute inset-0 bg-gradient-to-r from-[#121312]/92 via-[#121312]/80 to-[#121312]/65"
           />
 
           <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -396,8 +393,8 @@ export default async function HomePage() {
             </Reveal>
 
             <Reveal
-              delay={90}
-              className="lg:col-span-6 bg-[#121312]/55 backdrop-blur-md border border-white/15 p-6 sm:p-8 space-y-5"
+              delay={60}
+              className="lg:col-span-6 bg-[#121312]/80 border border-white/15 p-6 sm:p-8 space-y-5"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pb-5 border-b border-white/15 text-xs text-white/80">
                 <div className="space-y-1.5">
@@ -433,8 +430,6 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

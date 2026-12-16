@@ -1,10 +1,8 @@
-import { fetchPublicTenant } from "@/lib/api";
 import { getCanonicalOrigin } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export default async function robots() {
-  await fetchPublicTenant();
   const origin = await getCanonicalOrigin();
 
   return {
@@ -16,10 +14,13 @@ export default async function robots() {
       },
       {
         userAgent: [
+          "Googlebot",
+          "GoogleOther",
+          "Google-CloudVertexBot",
+          "Google-Extended",
           "OAI-SearchBot",
           "ChatGPT-User",
           "PerplexityBot",
-          "Google-Extended",
           "ClaudeBot",
           "Applebot-Extended",
         ],

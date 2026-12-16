@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import CatalogClient from "@/components/catalog/CatalogClient";
 import { SITE_CONFIG } from "@/data/properties";
 import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
@@ -81,12 +79,11 @@ export default async function CatalogPage({ searchParams }) {
   ].join("|");
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(catalogGraph) }}
       />
-      <Navbar />
 
       <section className="relative overflow-hidden bg-[#1D1E1C] text-white border-b border-[#D5D0C5] pt-36 sm:pt-40 md:pt-40 pb-12 md:pb-16 px-4">
         <Image
@@ -130,8 +127,6 @@ export default async function CatalogPage({ searchParams }) {
       </section>
 
       <CatalogClient key={catalogKey} properties={properties} initialFilters={initialFilters} />
-
-      <Footer />
-    </div>
+    </>
   );
 }

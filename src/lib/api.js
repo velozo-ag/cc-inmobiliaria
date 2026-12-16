@@ -75,6 +75,7 @@ async function fetchPublicUncached(apiBase, tenantDomain, path) {
   try {
     res = await fetch(`${apiBase}${path}`, {
       cache: "no-store",
+      signal: AbortSignal.timeout(4500),
       headers: {
         "X-Tenant-Domain": tenantDomain,
       },

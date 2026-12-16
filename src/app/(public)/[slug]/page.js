@@ -7,8 +7,6 @@ import {
   PiMapPinLight,
   PiShieldCheckLight,
 } from "react-icons/pi";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import PropertyGallery from "@/components/property/PropertyGallery";
 import PropertyInquiryForm from "@/components/property/PropertyInquiryForm";
 import PropertyActionsBar from "@/components/property/PropertyActionsBar";
@@ -95,12 +93,11 @@ export default async function PropertyDetailPage({ params }) {
   const relatedItems = allProperties.filter((other) => other.slug !== item.slug).slice(0, 2);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(detailGraph) }}
       />
-      <Navbar />
 
       <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-6 sm:pt-10 pb-16 sm:pb-24">
         <nav
@@ -277,53 +274,51 @@ export default async function PropertyDetailPage({ params }) {
         {relatedItems.length > 0 && (
           <Reveal>
             <section className="mt-16 sm:mt-24 pt-12 sm:pt-14 border-t border-[#D5D0C5]">
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-10">
-              <h2 className="text-2xl md:text-3xl font-serif font-normal tracking-tight">
-                Más opciones en {SITE_CONFIG.brandName}
-              </h2>
-              <Link
-                href="/catalogo"
-                className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
-              >
-                Ver todo ({allProperties.length})
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
-              {relatedItems.map((rel) => (
+              <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-10">
+                <h2 className="text-2xl md:text-3xl font-serif font-normal tracking-tight">
+                  Más opciones en {SITE_CONFIG.brandName}
+                </h2>
                 <Link
-                  key={rel.slug}
-                  href={`/${rel.slug}`}
-                  className="group grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center"
+                  href="/catalogo"
+                  className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap"
                 >
-                  <div className="sm:col-span-5 relative aspect-[16/10] overflow-hidden rounded-none bg-black/5">
-                    <Image
-                      src={rel.image}
-                      alt={rel.title}
-                      fill
-                      quality={75}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 640px) 100vw, 240px"
-                    />
-                  </div>
-                  <div className="sm:col-span-7 space-y-1.5">
-                    <span className="text-xs font-semibold text-[var(--brand-accent)] tabular-nums">
-                      {rel.priceLabel}
-                    </span>
-                    <h3 className="text-lg font-serif font-normal tracking-tight group-hover:underline">
-                      {rel.title}
-                    </h3>
-                    <p className="text-xs text-[#5A5852]">{rel.location}</p>
-                  </div>
+                  Ver todo ({allProperties.length})
                 </Link>
-              ))}
-            </div>
-          </section>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+                {relatedItems.map((rel) => (
+                  <Link
+                    key={rel.slug}
+                    href={`/${rel.slug}`}
+                    className="group grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-5 items-center"
+                  >
+                    <div className="sm:col-span-5 relative aspect-[16/10] overflow-hidden rounded-none bg-black/5">
+                      <Image
+                        src={rel.image}
+                        alt={rel.title}
+                        fill
+                        quality={75}
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 640px) 100vw, 240px"
+                      />
+                    </div>
+                    <div className="sm:col-span-7 space-y-1.5">
+                      <span className="text-xs font-semibold text-[var(--brand-accent)] tabular-nums">
+                        {rel.priceLabel}
+                      </span>
+                      <h3 className="text-lg font-serif font-normal tracking-tight group-hover:underline">
+                        {rel.title}
+                      </h3>
+                      <p className="text-xs text-[#5A5852]">{rel.location}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
           </Reveal>
         )}
       </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

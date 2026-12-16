@@ -46,6 +46,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
       <>
         <Link
           href="/"
+          prefetch={true}
           className={`whitespace-nowrap transition-colors ${
             isHome
               ? lightText
@@ -62,6 +63,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
           <Link
             key={link.href}
             href={link.href}
+            prefetch={true}
             className={`whitespace-nowrap transition-colors ${
               link.active
                 ? lightText
@@ -83,6 +85,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
     <Link
       key={link.href}
       href={link.href}
+      prefetch={true}
       className={`relative inline-flex items-center h-9 whitespace-nowrap transition-colors duration-200 ${
         link.active
           ? lightText
@@ -198,7 +201,9 @@ export default function Navbar() {
   );
 
   const headerPositionClass = isDarkHeroPage ? "fixed top-0 inset-x-0" : "sticky top-0";
-  const headerSurfaceClass = scrolled
+  const headerSurfaceClass = !isDarkHeroPage
+    ? "bg-[#F4F1EA]/98 border-b border-[#D5D0C5]"
+    : scrolled
     ? "bg-[#F4F1EA]/98 border-b border-[#D5D0C5]"
     : "bg-transparent border-b border-transparent";
 
@@ -250,30 +255,29 @@ export default function Navbar() {
         aria-label="Navegación principal"
         className="max-w-7xl mx-auto px-4 h-16 md:h-20 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-3 sm:gap-4"
       >
-        <Link href="/" className="md:justify-self-start flex items-center gap-2.5 sm:gap-3 min-w-0 group">
+        <Link href="/" prefetch={true} className="md:justify-self-start flex items-center gap-2.5 sm:gap-3 min-w-0 group">
           <div className="relative w-14 h-11 sm:w-16 sm:h-12 shrink-0 overflow-hidden">
             <Image
               src={SITE_CONFIG.logoUrl}
               alt={SITE_CONFIG.brandName}
               fill
               priority
-              className={`object-contain scale-[1.34] transition-opacity duration-300 ${
+              className={`object-contain scale-[1.34] transition-opacity duration-200 ${
                 lightText ? "opacity-0" : "opacity-100"
               }`}
               sizes="64px"
             />
-            {isDarkHeroPage && (
-              <Image
-                src={SITE_CONFIG.logoDarkUrl}
-                alt={SITE_CONFIG.brandName}
-                fill
-                priority
-                className={`object-contain scale-[1.34] transition-opacity duration-300 ${
-                  lightText ? "opacity-100" : "opacity-0"
-                }`}
-                sizes="64px"
-              />
-            )}
+            <Image
+              src={SITE_CONFIG.logoDarkUrl}
+              alt=""
+              aria-hidden="true"
+              fill
+              priority
+              className={`object-contain scale-[1.34] transition-opacity duration-200 ${
+                lightText ? "opacity-100" : "opacity-0"
+              }`}
+              sizes="64px"
+            />
           </div>
           <div className="flex items-center gap-2 min-w-0">
             <span

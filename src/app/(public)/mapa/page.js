@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { PiArrowUpRight } from "react-icons/pi";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import LocationMap3D from "@/components/property/LocationMap3D";
 import { NEIGHBORHOODS, SITE_CONFIG } from "@/data/properties";
 import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
@@ -60,12 +58,11 @@ export default async function MapaPage() {
   const mapGraph = buildCatalogGraph(origin, properties, tenant);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#F4F1EA] text-[#121312]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(mapGraph) }}
       />
-      <Navbar />
 
       <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-8 pb-20 sm:pb-24 space-y-8 sm:space-y-10">
         <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#D5D0C5]">
@@ -129,8 +126,6 @@ export default async function MapaPage() {
           </div>
         </section>
       </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }

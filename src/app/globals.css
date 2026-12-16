@@ -105,19 +105,21 @@ body:has([data-admin-shell]) .paper-grain {
 
 @keyframes pageFade {
   0% {
-    opacity: 0;
+    opacity: 0.72;
+    transform: translateY(4px);
   }
   100% {
     opacity: 1;
+    transform: translateY(0);
   }
 }
 
 .animate-view-enter {
-  animation: viewEnter 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: viewEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-page-fade {
-  animation: pageFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes navProgressSlide {

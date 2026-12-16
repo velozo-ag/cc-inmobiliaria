@@ -67,7 +67,7 @@ export default function NavigationProgress() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 inset-x-0 z-[120] h-[3px] bg-[#A80038]/20 pointer-events-none overflow-hidden"
+      className="fixed top-0 inset-x-0 z-[120] h-[2px] bg-[#A80038]/15 pointer-events-none overflow-hidden opacity-0 animate-[pageFade_180ms_120ms_ease-out_forwards]"
     >
       <div className="h-full w-2/3 bg-[#A80038] animate-nav-progress" />
     </div>
