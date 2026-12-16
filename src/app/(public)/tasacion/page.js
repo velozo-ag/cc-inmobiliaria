@@ -11,7 +11,7 @@ export async function generateMetadata() {
   const title = "Tasaciones de Propiedades MP 20 en Corrientes Capital";
   const description =
     "Tasación profesional en 24 horas en Corrientes Capital basada en valores reales de mercado, auditoría documental y estrategia de comercialización.";
-  const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home.jpg");
+  const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
   return {
     title,
