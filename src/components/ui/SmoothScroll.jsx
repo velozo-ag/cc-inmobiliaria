@@ -25,7 +25,18 @@ export default function SmoothScroll() {
       virtualScroll: ({ event }) => !(event?.ctrlKey || event?.metaKey),
     });
 
+    const handleScrollLock = (event) => {
+      if (event?.detail?.locked) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+
+    window.addEventListener("cc:scroll-lock", handleScrollLock);
+
     return () => {
+      window.removeEventListener("cc:scroll-lock", handleScrollLock);
       lenis.destroy();
     };
   }, [isAdminRoute]);

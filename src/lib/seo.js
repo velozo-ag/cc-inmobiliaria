@@ -4,22 +4,26 @@ import { isLocalOrPrivateHost, isValidHostname, resolveTenantDomainFromHeaders }
 import { resolveMediaUrl } from "@/lib/media";
 
 export async function getCanonicalOrigin() {
-  const hdrs = await headers();
-  const domain = resolveTenantDomainFromHeaders(hdrs);
-  const rawHost = (hdrs?.get("x-forwarded-host") || hdrs?.get("host") || "").toLowerCase();
-  const cleanHost = rawHost.split(",")[0].trim().replace(/:\d+$/, "");
+  try {
+    const hdrs = await headers();
+    const domain = resolveTenantDomainFromHeaders(hdrs);
+    const rawHost = (hdrs?.get("x-forwarded-host") || hdrs?.get("host") || "").toLowerCase();
+    const cleanHost = rawHost.split(",")[0].trim().replace(/:\d+$/, "");
 
-  if (isLocalOrPrivateHost(cleanHost)) {
-    const envOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-    if (envOrigin) return envOrigin;
-    return isValidHostname(domain) ? `https://${domain}` : "https://ccinmobiliaria.com.ar";
+    if (isLocalOrPrivateHost(cleanHost)) {
+      const envOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
+      if (envOrigin) return envOrigin;
+      return isValidHostname(domain) ? `https://${domain}` : "https://ccinmobiliaria.com.ar";
+    }
+
+    if (!isValidHostname(domain) || domain === "invalid-host.local") {
+      return "https://roosty.com.ar";
+    }
+
+    return `https://${domain}`;
+  } catch {
+    return "https://ccinmobiliaria.com.ar";
   }
-
-  if (!isValidHostname(domain) || domain === "invalid-host.local") {
-    return "https://roosty.com.ar";
-  }
-
-  return `https://${domain}`;
 }
 
 export function resolveAbsoluteUrl(origin, pathOrUrl) {
@@ -217,7 +221,9 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     "@id": websiteId,
     url: `${origin}/`,
     name: tenant.brandName,
-    alternateName: `${tenant.brandName} · ${SITE_CONFIG.locationLabel}`,
+    alternateName: isDefaultBrand
+      ? ["ccinmobiliaria", "CC Inmobiliaria Corrientes", "CC Inmobiliaria MP 20"]
+      : tenant.brandName,
     inLanguage: "es-AR",
     publisher: { "@id": orgId },
     potentialAction: {
@@ -234,8 +240,9 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     "@type": "WebPage",
     "@id": `${origin}/#webpage`,
     url: `${origin}/`,
-    name: `${tenant.brandName} | Inmobiliaria en Corrientes Capital (MP 20)`,
-    description: SITE_CONFIG.hero.subtitle,
+    name: `${tenant.brandName} | Inmobiliaria en Corrientes Capital`,
+    description:
+      "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.",
     inLanguage: "es-AR",
     isPartOf: { "@id": websiteId },
     about: { "@id": orgId },
@@ -251,19 +258,9 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
 
   const navItems = [
     {
-      name: "Propiedades en Corrientes",
-      description: "Catálogo completo de casas, departamentos, lotes, quintas y terrenos.",
+      name: "Propiedades en Corrientes Capital",
+      description: "Catálogo completo de casas, departamentos, lotes, quintas y terrenos en venta y alquiler.",
       url: `${origin}/catalogo`,
-    },
-    {
-      name: "Propiedades en Venta",
-      description: "Unidades y desarrollos en venta con documentación verificada MP 20.",
-      url: `${origin}/catalogo?operacion=Venta`,
-    },
-    {
-      name: "Propiedades en Alquiler",
-      description: "Departamentos y casas disponibles para alquilar en Corrientes Capital.",
-      url: `${origin}/catalogo?operacion=Alquiler`,
     },
     {
       name: "Mapa de Propiedades",
@@ -274,6 +271,16 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
       name: "Tasaciones MP 20",
       description: "Tasación profesional en 24 horas basada en cierres reales de mercado.",
       url: `${origin}/tasacion`,
+    },
+    {
+      name: "Barrios de Corrientes",
+      description: "Propiedades seleccionadas en B° Libertad, B° La Cruz, B° San Martín y Av. 3 de Abril.",
+      url: `${origin}/#barrios`,
+    },
+    {
+      name: "Contacto y Oficina",
+      description: "Atención directa en Don Bosco 1180, Corrientes Capital y WhatsApp.",
+      url: `${origin}/#contacto`,
     },
   ].map((entry) => ({
     "@type": "SiteNavigationElement",

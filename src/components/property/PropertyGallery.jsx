@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   PiArrowsOutSimpleLight,
@@ -230,8 +231,14 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
 
   useEffect(() => {
     if (!lightboxMode) return undefined;
-    const prevOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+    const prevBodyOverflow = document.body.style.overflow;
+
+    document.documentElement.style.overflow = "hidden";
+    document.documentElement.style.overscrollBehavior = "none";
     document.body.style.overflow = "hidden";
+    window.dispatchEvent(new CustomEvent("cc:scroll-lock", { detail: { locked: true } }));
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -253,7 +260,10 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      document.body.style.overflow = prevBodyOverflow;
+      window.dispatchEvent(new CustomEvent("cc:scroll-lock", { detail: { locked: false } }));
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [lightboxMode, images.length, closeLightbox, goToSlide]);
@@ -424,7 +434,9 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-[#5A5852]">
-          <span>Usá las flechas o tocá una foto para ampliar ({images.length} fotos)</span>
+          <span className="tabular-nums">
+            {images.length} {images.length === 1 ? "fotografía" : "fotografías"}
+          </span>
           <div className="flex flex-wrap items-center gap-4">
             {hasFloorplan && (
               <button
@@ -448,56 +460,52 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
         </div>
       </div>
 
-      {lightboxMode && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          data-lenis-prevent
-          aria-label={
-            lightboxMode === "floorplan"
-              ? `Croquis interactivo de ${title}`
-              : `Galería de ${title}`
-          }
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeLightbox();
-          }}
-          className="fixed inset-0 z-[100] h-[100dvh] bg-[#121312]/96 text-white flex flex-col p-3 sm:p-6 md:p-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
-              <button
-                type="button"
-                onClick={() => openPhotoLightbox(safeActiveIndex)}
-                className={`px-2.5 sm:px-3 py-1.5 border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
-                  lightboxMode === "photo"
-                    ? "bg-white text-[#121312] border-white font-semibold"
-                    : "border-white/25 text-white/85 hover:text-white"
-                }`}
-              >
-                Fotos ({safeActiveIndex + 1}/{images.length})
-              </button>
-              {hasFloorplan && (
+      {lightboxMode &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            data-lenis-prevent
+            aria-label={
+              lightboxMode === "floorplan"
+                ? `Croquis interactivo de ${title}`
+                : `Galería de ${title}`
+            }
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeLightbox();
+            }}
+            className="fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#121312]/96 text-white flex flex-col p-3 sm:p-6 md:p-8 overscroll-none"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
                 <button
                   type="button"
-                  onClick={() => setLightboxMode("floorplan")}
-                  className={`px-2.5 sm:px-3 py-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
-                    lightboxMode === "floorplan"
+                  onClick={() => openPhotoLightbox(safeActiveIndex)}
+                  className={`px-2.5 sm:px-3 py-1.5 border transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                    lightboxMode === "photo"
                       ? "bg-white text-[#121312] border-white font-semibold"
                       : "border-white/25 text-white/85 hover:text-white"
                   }`}
                 >
-                  Croquis
+                  Fotos ({safeActiveIndex + 1}/{images.length})
                 </button>
-              )}
-              <span className="hidden lg:inline text-white/75 truncate max-w-md">{title}</span>
-            </div>
+                {hasFloorplan && (
+                  <button
+                    type="button"
+                    onClick={() => setLightboxMode("floorplan")}
+                    className={`px-2.5 sm:px-3 py-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
+                      lightboxMode === "floorplan"
+                        ? "bg-white text-[#121312] border-white font-semibold"
+                        : "border-white/25 text-white/85 hover:text-white"
+                    }`}
+                  >
+                    Croquis
+                  </button>
+                )}
+                <span className="hidden lg:inline text-white/75 truncate max-w-md">{title}</span>
+              </div>
 
-            <div className="flex items-center gap-3 shrink-0">
-              {lightboxMode === "photo" && images.length > 1 && (
-                <span className="hidden md:inline text-[11px] text-white/55">
-                  Flechas cambian · Esc cierra
-                </span>
-              )}
               <button
                 type="button"
                 onClick={closeLightbox}
@@ -507,137 +515,135 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                 <PiXLight className="w-5 h-5" />
               </button>
             </div>
-          </div>
 
-          {lightboxMode === "photo" ? (
-            <div className="flex-1 min-h-0 flex flex-col gap-3 pt-3">
-              <div
-                className="relative flex-1 min-h-0 overflow-hidden select-none"
-                onTouchStart={handleLightboxTouchStart}
-                onTouchMove={handleLightboxTouchMove}
-                onTouchEnd={handleLightboxTouchEnd}
-              >
+            {lightboxMode === "photo" ? (
+              <div className="flex-1 min-h-0 flex flex-col gap-3 pt-3 touch-none">
                 <div
-                  className={`relative w-full h-full ${
-                    isDragging ? "" : "transition-transform duration-150 ease-out"
-                  }`}
-                  style={
-                    dragOffsetX !== 0
-                      ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
-                      : undefined
-                  }
+                  className="relative flex-1 min-h-0 overflow-hidden select-none"
+                  onTouchStart={handleLightboxTouchStart}
+                  onTouchMove={handleLightboxTouchMove}
+                  onTouchEnd={handleLightboxTouchEnd}
                 >
-                  {stageSlots.map((slot) => (
-                    <div
-                      key={slot.key}
-                      onClick={(e) => {
-                        if (slot.offsetPct === 0 && e.target === e.currentTarget) {
-                          closeLightbox();
-                        }
-                      }}
-                      style={{ transform: `translate3d(${slot.offsetPct}%, 0, 0)` }}
-                      className="absolute inset-0 flex items-center justify-center"
-                    >
-                      <div
-                        className="relative w-full max-w-5xl h-full pointer-events-none"
-                      >
-                        <Image
-                          src={images[slot.idx]}
-                          alt={`${title} vista ampliada ${slot.idx + 1}`}
-                          fill
-                          loading="eager"
-                          decoding="sync"
-                          quality={90}
-                          className="object-contain select-none"
-                          sizes="100vw"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {nextWarmIndex !== null && (
                   <div
-                    className="pointer-events-none fixed -left-[9999px] top-0 w-screen max-w-5xl h-px overflow-hidden opacity-0"
-                    aria-hidden="true"
+                    className={`relative w-full h-full ${
+                      isDragging ? "" : "transition-transform duration-150 ease-out"
+                    }`}
+                    style={
+                      dragOffsetX !== 0
+                        ? { transform: `translate3d(${dragOffsetX}px, 0, 0)` }
+                        : undefined
+                    }
                   >
-                    <Image
-                      src={images[nextWarmIndex]}
-                      alt=""
-                      fill
-                      quality={90}
-                      loading="eager"
-                      sizes="100vw"
-                    />
+                    {stageSlots.map((slot) => (
+                      <div
+                        key={slot.key}
+                        onClick={(e) => {
+                          if (slot.offsetPct === 0 && e.target === e.currentTarget) {
+                            closeLightbox();
+                          }
+                        }}
+                        style={{ transform: `translate3d(${slot.offsetPct}%, 0, 0)` }}
+                        className="absolute inset-0 flex items-center justify-center"
+                      >
+                        <div className="relative w-full max-w-5xl h-full pointer-events-none">
+                          <Image
+                            src={images[slot.idx]}
+                            alt={`${title} vista ampliada ${slot.idx + 1}`}
+                            fill
+                            loading="eager"
+                            decoding="sync"
+                            quality={90}
+                            className="object-contain select-none"
+                            sizes="100vw"
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                )}
+
+                  {nextWarmIndex !== null && (
+                    <div
+                      className="pointer-events-none fixed -left-[9999px] top-0 w-screen max-w-5xl h-px overflow-hidden opacity-0"
+                      aria-hidden="true"
+                    >
+                      <Image
+                        src={images[nextWarmIndex]}
+                        alt=""
+                        fill
+                        quality={90}
+                        loading="eager"
+                        sizes="100vw"
+                      />
+                    </div>
+                  )}
+
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => goToSlide(safeActiveIndex - 1, { syncInline: false })}
+                        aria-label="Imagen anterior"
+                        className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
+                      >
+                        <PiCaretLeftLight className="w-5 h-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goToSlide(safeActiveIndex + 1, { syncInline: false })}
+                        aria-label="Siguiente imagen"
+                        className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
+                      >
+                        <PiCaretRightLight className="w-5 h-5" />
+                      </button>
+                    </>
+                  )}
+                </div>
 
                 {images.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => goToSlide(safeActiveIndex - 1, { syncInline: false })}
-                      aria-label="Imagen anterior"
-                      className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
-                    >
-                      <PiCaretLeftLight className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => goToSlide(safeActiveIndex + 1, { syncInline: false })}
-                      aria-label="Siguiente imagen"
-                      className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 p-2.5 sm:p-3 bg-[#121312]/80 border border-white/25 hover:bg-white hover:text-[#121312] active:scale-95 transition-all cursor-pointer"
-                    >
-                      <PiCaretRightLight className="w-5 h-5" />
-                    </button>
-                  </>
+                  <div
+                    ref={lightboxThumbsRef}
+                    data-lenis-prevent
+                    className="shrink-0 w-fit max-w-full mx-auto flex items-center gap-2 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {images.map((imgUrl, idx) => {
+                      const isCurrent = idx === safeActiveIndex;
+                      return (
+                        <button
+                          key={`lb-thumb-${imgUrl}-${idx}`}
+                          type="button"
+                          onClick={() => goToSlide(idx, { syncInline: false })}
+                          aria-label={`Ver fotografía ${idx + 1}`}
+                          className={`relative w-16 sm:w-20 aspect-[16/10] shrink-0 overflow-hidden bg-[#1D1E1C] border transition-all cursor-pointer ${
+                            isCurrent
+                              ? "border-white ring-1 ring-white opacity-100"
+                              : "border-white/20 opacity-55 hover:opacity-90"
+                          }`}
+                        >
+                          <Image
+                            src={imgUrl}
+                            alt={`${title} miniatura ampliada ${idx + 1}`}
+                            fill
+                            quality={60}
+                            className="object-cover"
+                            sizes="80px"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
-
-              {images.length > 1 && (
-                <div
-                  ref={lightboxThumbsRef}
-                  data-lenis-prevent
-                  className="shrink-0 w-fit max-w-full mx-auto flex items-center gap-2 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
-                  {images.map((imgUrl, idx) => {
-                    const isCurrent = idx === safeActiveIndex;
-                    return (
-                      <button
-                        key={`lb-thumb-${imgUrl}-${idx}`}
-                        type="button"
-                        onClick={() => goToSlide(idx, { syncInline: false })}
-                        aria-label={`Ver fotografía ${idx + 1}`}
-                        className={`relative w-16 sm:w-20 aspect-[16/10] shrink-0 overflow-hidden bg-[#1D1E1C] border transition-all cursor-pointer ${
-                          isCurrent
-                            ? "border-white ring-1 ring-white opacity-100"
-                            : "border-white/20 opacity-55 hover:opacity-90"
-                        }`}
-                      >
-                        <Image
-                          src={imgUrl}
-                          alt={`${title} miniatura ampliada ${idx + 1}`}
-                          fill
-                          quality={60}
-                          className="object-cover"
-                          sizes="80px"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex-1 min-h-0 overflow-y-auto py-3 sm:py-5 flex items-start justify-center">
-              <PropertyFloorplan
-                item={item}
-                onOpenPhoto={(idx) => openPhotoLightbox(idx)}
-              />
-            </div>
-          )}
-        </div>
-      )}
+            ) : (
+              <div className="flex-1 min-h-0 overflow-y-auto py-3 sm:py-5 flex items-start justify-center overscroll-contain">
+                <PropertyFloorplan
+                  item={item}
+                  onOpenPhoto={(idx) => openPhotoLightbox(idx)}
+                />
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

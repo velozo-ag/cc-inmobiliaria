@@ -58,8 +58,12 @@ export function resolveTenantDomainFromHeaders(hdrs) {
 }
 
 export const getServerTenantDomain = cache(async () => {
-  const hdrs = await headers();
-  return resolveTenantDomainFromHeaders(hdrs);
+  try {
+    const hdrs = await headers();
+    return resolveTenantDomainFromHeaders(hdrs);
+  } catch {
+    return process.env.DEV_TENANT_DOMAIN || "ccinmobiliaria.com.ar";
+  }
 });
 
 export function getApiInternalBaseUrl() {
@@ -143,61 +147,82 @@ const serverFetchJSON = cache(async (path) => {
 });
 
 export const fetchPublicProperties = cache(async (queryParams = {}) => {
-  const qs = new URLSearchParams();
-  const entries = Object.entries({ limit: "100", ...queryParams }).sort(([a], [b]) =>
-    a.localeCompare(b)
-  );
-  for (const [key, value] of entries) {
-    if (value !== undefined && value !== null && String(value).trim() !== "") {
-      qs.set(key, String(value));
+  try {
+    const qs = new URLSearchParams();
+    const entries = Object.entries({ limit: "100", ...queryParams }).sort(([a], [b]) =>
+      a.localeCompare(b)
+    );
+    for (const [key, value] of entries) {
+      if (value !== undefined && value !== null && String(value).trim() !== "") {
+        qs.set(key, String(value));
+      }
     }
-  }
 
-  const res = await serverFetchJSON(`/api/v1/properties?${qs.toString()}`);
-  if (res.networkError || res.status >= 500) {
+    const res = await serverFetchJSON(`/api/v1/properties?${qs.toString()}`);
+    if (res.networkError || res.status >= 500) {
+      return PROPERTIES;
+    }
+
+    if (res.ok && Array.isArray(res.payload?.data)) {
+      return res.payload.data.map(mapApiPropertyToUI).filter(Boolean);
+    }
+
+    return PROPERTIES;
+  } catch (err) {
+    if (typeof err?.digest === "string" && err.digest.startsWith("NEXT_REDIRECT")) {
+      throw err;
+    }
     return PROPERTIES;
   }
-
-  if (res.ok && Array.isArray(res.payload?.data)) {
-    return res.payload.data.map(mapApiPropertyToUI).filter(Boolean);
-  }
-
-  return PROPERTIES;
 });
 
 export const fetchPublicPropertyBySlug = cache(async (slug) => {
   if (!slug) return null;
-  const res = await serverFetchJSON(`/api/v1/properties/${encodeURIComponent(slug)}`);
+  try {
+    const res = await serverFetchJSON(`/api/v1/properties/${encodeURIComponent(slug)}`);
 
-  if (res.networkError || res.status >= 500) {
+    if (res.networkError || res.status >= 500) {
+      return getPropertyBySlug(slug);
+    }
+
+    if (res.status === 404) {
+      return null;
+    }
+
+    if (res.ok && res.payload?.data) {
+      return mapApiPropertyToUI(res.payload.data);
+    }
+
+    return null;
+  } catch (err) {
+    if (typeof err?.digest === "string" && err.digest.startsWith("NEXT_REDIRECT")) {
+      throw err;
+    }
     return getPropertyBySlug(slug);
   }
-
-  if (res.status === 404) {
-    return null;
-  }
-
-  if (res.ok && res.payload?.data) {
-    return mapApiPropertyToUI(res.payload.data);
-  }
-
-  return null;
 });
 
 export const fetchPublicTenant = cache(async () => {
-  const res = await serverFetchJSON("/api/v1/tenant/public");
+  try {
+    const res = await serverFetchJSON("/api/v1/tenant/public");
 
-  if (res.networkError || res.status >= 500 || !res.ok || !res.payload?.data) {
+    if (res.networkError || res.status >= 500 || !res.ok || !res.payload?.data) {
+      return SITE_CONFIG;
+    }
+
+    const t = res.payload.data;
+    return {
+      ...SITE_CONFIG,
+      brandName: t.name || SITE_CONFIG.brandName,
+      phoneDisplay: t.contact_phone || SITE_CONFIG.phoneDisplay,
+      whatsappNumber: t.contact_whatsapp || SITE_CONFIG.whatsappNumber,
+      addressDisplay: t.office_address || SITE_CONFIG.addressDisplay,
+      tenantSlug: t.slug || "",
+    };
+  } catch (err) {
+    if (typeof err?.digest === "string" && err.digest.startsWith("NEXT_REDIRECT")) {
+      throw err;
+    }
     return SITE_CONFIG;
   }
-
-  const t = res.payload.data;
-  return {
-    ...SITE_CONFIG,
-    brandName: t.name || SITE_CONFIG.brandName,
-    phoneDisplay: t.contact_phone || SITE_CONFIG.phoneDisplay,
-    whatsappNumber: t.contact_whatsapp || SITE_CONFIG.whatsappNumber,
-    addressDisplay: t.office_address || SITE_CONFIG.addressDisplay,
-    tenantSlug: t.slug || "",
-  };
 });

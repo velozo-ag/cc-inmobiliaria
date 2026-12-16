@@ -354,18 +354,18 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
           </button>
         </div>
       ) : (
-        <div key="view-lista" className="animate-view-enter grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+        <div key="view-lista" className="animate-view-enter grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-14 items-stretch">
           {filteredItems.map((item, idx) => {
             const itemWaUrl = buildWhatsAppUrl(
               `Hola ${SITE_CONFIG.brandName}, consulto por: ${item.title} (${item.code}).`
             );
             const photoCount = item.gallery?.length || 1;
             const cardBody = (
-              <article className="group h-full flex flex-col justify-between space-y-5">
-                <div className="space-y-4">
+              <article className="group h-full flex flex-col justify-between gap-5">
+                <div className="space-y-4 flex-1 flex flex-col">
                   <Link
                     href={`/${item.slug}`}
-                    className="relative aspect-[16/10] overflow-hidden rounded-none block bg-[#ECE8DF]"
+                    className="relative aspect-[16/10] overflow-hidden rounded-none block bg-[#ECE8DF] shrink-0"
                   >
                     <Image
                       src={item.image}
@@ -385,46 +385,48 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                     </span>
                   </Link>
 
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2.5 text-xs">
-                    <span className="inline-flex items-center gap-1.5 text-[#5A5852] tabular-nums">
+                  <div className="flex items-center justify-between gap-3 border-b border-[#D5D0C5] pb-2.5 text-xs shrink-0">
+                    <span className="inline-flex items-center gap-1.5 text-[#5A5852] tabular-nums min-w-0">
                       {item.pinned && (
                         <PiStarFill
                           className="w-3.5 h-3.5 text-[var(--brand-gold-accent)] shrink-0"
                           aria-label="Propiedad destacada"
                         />
                       )}
-                      <span>
+                      <span className="truncate">
                         {item.code} · {getOperationLabel(item)} · {item.category} ({photoCount} fotos)
                       </span>
                     </span>
-                    <span className="font-semibold text-sm text-[#121312] tabular-nums">
+                    <span className="font-semibold text-sm text-[#121312] tabular-nums shrink-0 whitespace-nowrap">
                       {item.priceLabel}
                     </span>
                   </div>
 
-                  <div className="space-y-2">
-                    <p className="inline-flex items-center gap-1.5 text-xs text-[#5A5852]">
+                  <div className="space-y-2 flex-1 flex flex-col">
+                    <p className="inline-flex items-center gap-1.5 text-xs text-[#5A5852] min-w-0 max-w-full">
                       <PiMapPinLight className="w-3.5 h-3.5 text-[var(--brand-accent)] shrink-0" />
-                      <span>{item.location}</span>
+                      <span className="truncate">{item.location}</span>
                     </p>
 
                     <Link href={`/${item.slug}`} className="block">
-                      <h2 className="text-2xl font-serif font-medium tracking-tight group-hover:underline">
+                      <h2 className="text-2xl font-serif font-medium tracking-tight leading-snug line-clamp-2 md:min-h-[2.6em] group-hover:underline">
                         {item.title}
                       </h2>
                     </Link>
 
-                    <p className="text-sm text-[#5A5852] leading-relaxed">{item.summary}</p>
+                    <p className="text-sm text-[#5A5852] leading-relaxed line-clamp-2 md:min-h-[2.85em]">
+                      {item.summary}
+                    </p>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#D5D0C5] space-y-4">
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-medium tabular-nums">
-                    <span>{item.primaryMetric}</span>
-                    <span className="text-[#D5D0C5]">|</span>
-                    <span>{item.secondaryMetric}</span>
-                    <span className="text-[#D5D0C5]">|</span>
-                    <span>{item.tertiaryMetric}</span>
+                <div className="pt-4 border-t border-[#D5D0C5] space-y-4 shrink-0">
+                  <div className="flex items-center gap-3 text-xs font-medium tabular-nums overflow-hidden whitespace-nowrap">
+                    <span className="truncate">{item.primaryMetric}</span>
+                    <span className="text-[#D5D0C5] shrink-0">|</span>
+                    <span className="truncate">{item.secondaryMetric}</span>
+                    <span className="text-[#D5D0C5] shrink-0">|</span>
+                    <span className="truncate">{item.tertiaryMetric}</span>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3">

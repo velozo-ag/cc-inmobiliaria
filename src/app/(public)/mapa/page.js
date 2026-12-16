@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
+  const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.catalogBannerImage);
   const title = "Mapa de Propiedades en Corrientes Capital";
   const description =
@@ -26,7 +27,8 @@ export async function generateMetadata() {
       canonical: "/mapa",
     },
     openGraph: {
-      title: `${title} | ${tenant.brandName}`,
+      siteName: brandName,
+      title: `${title} | ${brandName}`,
       description,
       url: `${origin}/mapa`,
       locale: "es_AR",
@@ -36,13 +38,14 @@ export async function generateMetadata() {
           url: ogImage,
           width: 1600,
           height: 1000,
+          type: "image/jpeg",
           alt: title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${tenant.brandName}`,
+      title: `${title} | ${brandName}`,
       description,
       images: [ogImage],
     },

@@ -25,8 +25,9 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const [origin, item] = await Promise.all([
+  const [origin, tenant, item] = await Promise.all([
     getCanonicalOrigin(),
+    fetchPublicTenant(),
     fetchPublicPropertyBySlug(slug),
   ]);
   if (!item) {
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const opLabel = getOperationLabel(item);
   const ogTitle = `${item.title} (${opLabel} · ${item.priceLabel})`;
   const description =
@@ -60,6 +62,7 @@ export async function generateMetadata({ params }) {
       canonical: `/${item.slug}`,
     },
     openGraph: {
+      siteName: brandName,
       title: ogTitle,
       description,
       url: `${origin}/${item.slug}`,

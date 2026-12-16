@@ -27,18 +27,42 @@ const newsreader = localFont({
 });
 
 export async function generateMetadata() {
-  const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
-  const defaultTitle = `${tenant.brandName} | ${SITE_CONFIG.brandTagline}`;
-  const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.logoSocialUrl);
+  let origin = "https://ccinmobiliaria.com.ar";
+  let tenant = SITE_CONFIG;
+  try {
+    const [resolvedOrigin, resolvedTenant] = await Promise.all([
+      getCanonicalOrigin(),
+      fetchPublicTenant(),
+    ]);
+    if (resolvedOrigin) origin = resolvedOrigin;
+    if (resolvedTenant) tenant = resolvedTenant;
+  } catch (err) {
+    if (typeof err?.digest === "string" && err.digest.startsWith("NEXT_REDIRECT")) {
+      throw err;
+    }
+  }
+
+  const brandName = tenant.brandName || SITE_CONFIG.brandName;
+  const defaultTitle = `${brandName} | Inmobiliaria en Corrientes Capital`;
+  const defaultDescription =
+    "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.";
+  const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home.jpg");
+
+  let metadataBase;
+  try {
+    metadataBase = new URL(origin);
+  } catch {
+    metadataBase = new URL("https://ccinmobiliaria.com.ar");
+  }
 
   return {
-    metadataBase: new URL(origin),
-    applicationName: tenant.brandName,
+    metadataBase,
+    applicationName: brandName,
     title: {
-      template: `%s | ${tenant.brandName}`,
+      template: `%s | ${brandName}`,
       default: defaultTitle,
     },
-    description: SITE_CONFIG.hero.subtitle,
+    description: defaultDescription,
     keywords: [
       "inmobiliaria corrientes",
       "ccinmobiliaria",
@@ -50,9 +74,19 @@ export async function generateMetadata() {
       "alquileres en corrientes capital",
       "tasaciones corrientes",
     ],
-    authors: [{ name: tenant.brandName }],
-    creator: tenant.brandName,
-    publisher: tenant.brandName,
+    authors: [{ name: brandName }],
+    creator: brandName,
+    publisher: brandName,
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
+        { url: "/icon-96x96.png", type: "image/png", sizes: "96x96" },
+        { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
+      ],
+      shortcut: [{ url: "/favicon.ico" }],
+      apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     robots: {
       index: true,
       follow: true,
@@ -65,25 +99,26 @@ export async function generateMetadata() {
       },
     },
     openGraph: {
-      siteName: tenant.brandName,
+      siteName: brandName,
       title: defaultTitle,
-      description: SITE_CONFIG.hero.subtitle,
-      url: origin,
+      description: defaultDescription,
+      url: `${origin}/`,
       locale: "es_AR",
       type: "website",
       images: [
         {
           url: ogImage,
-          width: 1024,
-          height: 1024,
-          alt: tenant.brandName,
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: brandName,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
       title: defaultTitle,
-      description: SITE_CONFIG.hero.subtitle,
+      description: defaultDescription,
       images: [ogImage],
     },
   };

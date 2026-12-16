@@ -28,22 +28,11 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
-  const title = `${tenant.brandName} | Inmobiliaria en Corrientes Capital (MP 20)`;
-  const description = `${tenant.brandName} en ${SITE_CONFIG.addressDisplay}. ${SITE_CONFIG.hero.subtitle}`;
-  const ogImages = [
-    {
-      url: resolveAbsoluteUrl(origin, SITE_CONFIG.hero.image),
-      width: 1920,
-      height: 1080,
-      alt: tenant.brandName,
-    },
-    {
-      url: resolveAbsoluteUrl(origin, SITE_CONFIG.logoSocialUrl),
-      width: 1024,
-      height: 1024,
-      alt: `${tenant.brandName} MP 20`,
-    },
-  ];
+  const brandName = tenant.brandName || SITE_CONFIG.brandName;
+  const title = `${brandName} | Inmobiliaria en Corrientes Capital`;
+  const description =
+    "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.";
+  const ogImageUrl = resolveAbsoluteUrl(origin, "/images/og/og_home.jpg");
 
   return {
     title: {
@@ -54,18 +43,27 @@ export async function generateMetadata() {
       canonical: "/",
     },
     openGraph: {
+      siteName: brandName,
       title,
       description,
       url: `${origin}/`,
       locale: "es_AR",
       type: "website",
-      images: ogImages,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/jpeg",
+          alt: brandName,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [ogImages[0].url],
+      images: [ogImageUrl],
     },
   };
 }

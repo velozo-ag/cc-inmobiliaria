@@ -17,13 +17,13 @@ export default async function manifest() {
     lang: "es-AR",
     icons: [
       {
-        src: "/icon.png",
-        sizes: "512x512",
+        src: "/icon-192x192.png",
+        sizes: "192x192",
         type: "image/png",
       },
       {
-        src: "/images/logo/logo_fondo.png",
-        sizes: "1024x1024",
+        src: "/icon-512x512.png",
+        sizes: "512x512",
         type: "image/png",
       },
     ],

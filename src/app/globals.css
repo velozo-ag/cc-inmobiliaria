@@ -106,11 +106,9 @@ body:has([data-admin-shell]) .paper-grain {
 @keyframes pageFade {
   0% {
     opacity: 0.72;
-    transform: translateY(4px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
