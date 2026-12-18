@@ -260,6 +260,9 @@ export default async function HomePage() {
 
           <Reveal delay={60} className="mb-8 sm:mb-10">
             <LocationMap3D key="home-map" properties={properties} />
+            <Link href="/mapa" className="inline-flex items-center gap-2 mt-4 text-sm font-semibold text-[var(--brand-accent)] hover:underline">
+              Explorar el mapa a pantalla completa <PiArrowUpRight />
+            </Link>
           </Reveal>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">

@@ -1,75 +1,114 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useLayoutEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import LoadingSignature from "./LoadingSignature";
 
 export default function NavigationProgress() {
-  const pathname = usePathname() || "/";
-  const searchParams = useSearchParams();
-  const currentKey = `${pathname}?${searchParams?.toString() || ""}`;
-  const currentKeyRef = useRef(currentKey);
-  const timerRef = useRef(0);
-  const [pendingState, setPendingState] = useState(null);
+  const pathname = usePathname();
+  const curtain = useRef(null);
+  const progress = useRef(null);
 
-  useEffect(() => {
-    currentKeyRef.current = currentKey;
-  }, [currentKey]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (!root.hasAttribute("data-cc-intro")) return;
+    const panel = curtain.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let disposed = false;
+    let leaving = false;
+    let animation;
+    let frame;
+    let pause;
 
-  useEffect(() => {
-    const handleClick = (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-        return;
-      }
-      const target = e.target;
-      if (!target || typeof target.closest !== "function") return;
-      const anchor = target.closest("a[href]");
-      if (!anchor) return;
-      if (anchor.target && anchor.target !== "_self") return;
-      if (anchor.hasAttribute("download")) return;
+    function hide() {
+      root.removeAttribute("data-cc-intro");
+      animation?.cancel();
+    }
 
-      const rawHref = anchor.getAttribute("href") || "";
-      if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) {
-        return;
-      }
+    function leave() {
+      if (disposed || leaving || !root.hasAttribute("data-cc-intro")) return;
+      leaving = true;
+      if (motion.matches || !panel.animate) return hide();
+      animation = panel.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }],
+        {
+          duration: 510,
+          easing: "cubic-bezier(.72,0,.22,1)",
+          fill: "forwards",
+        }
+      );
+      animation.onfinish = hide;
+    }
 
-      try {
-        const url = new URL(anchor.href, window.location.href);
-        if (url.origin !== window.location.origin) return;
-        const params = new URLSearchParams(url.search);
-        const nextKey = `${url.pathname}?${params.toString()}`;
-        if (nextKey === currentKeyRef.current) return;
+    async function loaded() {
+      await Promise.allSettled([document.fonts?.ready, panel.querySelector("img")?.decode?.()]);
+      if (disposed || leaving) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          pause = window.setTimeout(leave, 450);
+        });
+      });
+    }
 
-        window.clearTimeout(timerRef.current);
-        setPendingState({ targetKey: nextKey, startedFrom: currentKeyRef.current });
-        timerRef.current = window.setTimeout(() => {
-          setPendingState(null);
-        }, 8000);
-      } catch {
-        // URL externa o invalida
-      }
-    };
-
-    window.addEventListener("click", handleClick, true);
+    if (document.readyState === "complete") loaded();
+    else window.addEventListener("load", loaded, { once: true });
+    const limit = window.setTimeout(leave, 4000);
+    window.addEventListener("pagehide", hide);
+    motion.addEventListener("change", hide);
     return () => {
-      window.removeEventListener("click", handleClick, true);
-      window.clearTimeout(timerRef.current);
+      disposed = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(pause);
+      animation?.cancel();
+      clearTimeout(limit);
+      window.removeEventListener("load", loaded);
+      window.removeEventListener("pagehide", hide);
+      motion.removeEventListener("change", hide);
     };
   }, []);
 
-  const isNavigating = Boolean(
-    pendingState &&
-      pendingState.startedFrom === currentKey &&
-      pendingState.targetKey !== currentKey
-  );
+  useLayoutEffect(() => {
+    const bar = progress.current;
+    let delay;
+    let timeout;
 
-  if (!isNavigating) return null;
+    function reset() {
+      clearTimeout(delay);
+      clearTimeout(timeout);
+      bar.hidden = true;
+    }
+
+    function start(event) {
+      if (event.defaultPrevented || event.button || event.altKey || event.metaKey ||
+          event.ctrlKey || event.shiftKey) return;
+      const link = event.target.closest?.("a[href]");
+      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname ||
+          url.pathname.startsWith("/api/") || url.pathname.startsWith("/uploads/")) return;
+
+      reset();
+      delay = setTimeout(() => { bar.hidden = false; }, 150);
+      timeout = setTimeout(reset, 10000);
+    }
+
+    window.addEventListener("click", start, true);
+    window.addEventListener("pagehide", reset);
+    return () => {
+      reset();
+      window.removeEventListener("click", start, true);
+      window.removeEventListener("pagehide", reset);
+    };
+  }, [pathname]);
 
   return (
-    <div
-      aria-hidden="true"
-      className="fixed top-0 inset-x-0 z-[120] h-[2px] bg-[#A80038]/15 pointer-events-none overflow-hidden opacity-0 animate-[pageFade_180ms_120ms_ease-out_forwards]"
-    >
-      <div className="h-full w-2/3 bg-[#A80038] animate-nav-progress" />
-    </div>
+    <>
+      <div ref={curtain} id="cc-intro">
+        <LoadingSignature label="Cargando sitio" themed />
+      </div>
+      <div ref={progress} className="cc-progress" role="status" hidden>
+        <span className="sr-only">Cargando sección</span>
+      </div>
+    </>
   );
 }

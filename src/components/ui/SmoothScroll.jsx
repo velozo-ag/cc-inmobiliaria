@@ -6,10 +6,11 @@ import Lenis from "lenis";
 
 export default function SmoothScroll() {
   const pathname = usePathname() || "/";
-  const isAdminRoute = pathname.startsWith("/admin");
+  const isDisabledRoute =
+    pathname.startsWith("/admin") || pathname === "/mapa" || pathname.startsWith("/mapa/");
 
   useEffect(() => {
-    if (isAdminRoute) return undefined;
+    if (isDisabledRoute) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return undefined;
     }
@@ -39,7 +40,7 @@ export default function SmoothScroll() {
       window.removeEventListener("cc:scroll-lock", handleScrollLock);
       lenis.destroy();
     };
-  }, [isAdminRoute]);
+  }, [isDisabledRoute]);
 
   return null;
 }

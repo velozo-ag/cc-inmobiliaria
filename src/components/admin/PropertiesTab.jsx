@@ -1836,7 +1836,7 @@ export default function PropertiesTab({
           </div>
 
           {loading ? (
-            <div className="border border-[#D5D0C5] bg-white divide-y divide-[#D5D0C5]">
+            <div role="status" aria-label="Cargando propiedades" className="border border-[#D5D0C5] bg-white divide-y divide-[#D5D0C5]">
               {[0, 1, 2].map((idx) => (
                 <div key={idx} className="p-4 flex items-center gap-4 animate-pulse">
                   <div className="w-24 h-16 bg-[#ECE8DF] shrink-0" />
@@ -2159,7 +2159,7 @@ export default function PropertiesTab({
           </div>
 
           {wizardStep === 1 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-6">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <label htmlFor="prop-code" className={labelClass}>
@@ -2389,7 +2389,7 @@ export default function PropertiesTab({
           )}
 
           {wizardStep === 2 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <AdminLocationPicker
                   lat={form.lat}
@@ -2533,7 +2533,7 @@ export default function PropertiesTab({
           )}
 
           {wizardStep === 3 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-6">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-6">
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
                 <div>
                   <label htmlFor="prop-rooms" className={labelClass}>
@@ -2826,7 +2826,7 @@ export default function PropertiesTab({
           )}
 
           {wizardStep === 4 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7">
               <FloorplanBuilder
                 enabled={form.hasFloorplan}
                 onToggleEnabled={(checked) =>
@@ -2840,7 +2840,7 @@ export default function PropertiesTab({
           )}
 
           {wizardStep === 5 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5">
               {!form.id ? (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3097,7 +3097,7 @@ export default function PropertiesTab({
           )}
 
           {wizardStep === 6 && (
-            <div className="border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5">
+            <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-lg font-serif font-medium text-[#121312]">
                   Galería fotográfica ({images.length})

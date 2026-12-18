@@ -273,6 +273,11 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
       url: `${origin}/tasacion`,
     },
     {
+      name: "Sobre CC Inmobiliaria",
+      description: "Corredora Inmobiliaria MP 20, propiedades, criterio de trabajo y oficina en Don Bosco 1180.",
+      url: `${origin}/about`,
+    },
+    {
       name: "Barrios de Corrientes",
       description: "Propiedades seleccionadas en B° Libertad, B° La Cruz, B° San Martín y Av. 3 de Abril.",
       url: `${origin}/#barrios`,
@@ -362,6 +367,58 @@ export function buildCatalogGraph(origin, properties = [], tenant = SITE_CONFIG)
           name: item.title,
           image: resolveAbsoluteUrl(origin, item.image),
         })),
+      },
+    ],
+  };
+}
+
+export function buildAboutGraph(origin, tenant = SITE_CONFIG, properties = []) {
+  const aboutUrl = `${origin}/about`;
+  const breadcrumbId = `${aboutUrl}#breadcrumb`;
+  const orgId = `${origin}/#organization`;
+  const publicProperties = filterPublishedProperties(properties);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        ...buildCompactOrganizationNode(origin, tenant),
+        description:
+          "Corredora Inmobiliaria MP 20 en Corrientes Capital. Compra, venta, alquiler y tasaciones de propiedades con respaldo registral y acompañamiento hasta la firma.",
+        foundingLocation: {
+          "@type": "Place",
+          name: "Corrientes Capital, Provincia de Corrientes, Argentina",
+        },
+        numberOfItems: publicProperties.length,
+      },
+      {
+        "@type": "AboutPage",
+        "@id": `${aboutUrl}#webpage`,
+        url: aboutUrl,
+        name: `Sobre ${tenant.brandName} | Corredora Inmobiliaria MP 20`,
+        description:
+          "Información institucional, matrícula MP 20, propiedades, barrios y oficina comercial de CC Inmobiliaria en Don Bosco 1180, Corrientes Capital.",
+        inLanguage: "es-AR",
+        isPartOf: { "@id": `${origin}/#website` },
+        about: { "@id": orgId },
+        mainEntity: { "@id": orgId },
+        breadcrumb: { "@id": breadcrumbId },
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          url: resolveAbsoluteUrl(origin, SITE_CONFIG.hero.image),
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2"],
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": breadcrumbId,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Nosotros", item: aboutUrl },
+        ],
       },
     ],
   };

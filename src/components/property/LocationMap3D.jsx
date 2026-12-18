@@ -17,73 +17,13 @@ import {
 } from "react-icons/pi";
 import { PROPERTIES, SITE_CONFIG, getOperationBadgeClass, getOperationLabel } from "@/data/properties";
 import { loadMaplibreGl } from "@/lib/loadMaplibre";
-
-const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
-const DEFAULT_CITY_CENTER = [-58.8385, -27.4765];
-
-function formatShortUsd(value) {
-  if (!value) return "USD";
-  return `USD ${Math.round(value / 1000)}k`;
-}
-
-function applyMarkerStyle(wrap, prop, isSelected, isMuted) {
-  const badge = wrap.querySelector('[data-role="badge"]');
-  const accent = wrap.querySelector('[data-role="accent"]');
-  const tip = wrap.querySelector('[data-role="tip"]');
-  if (!badge || !accent || !tip) return;
-
-  wrap.style.zIndex = isSelected ? "30" : "10";
-  wrap.style.opacity = isMuted ? "0.6" : "1";
-
-  badge.className = isSelected
-    ? "inline-flex items-stretch bg-[#121312] text-white text-[11px] font-semibold tracking-tight tabular-nums border border-[#121312] shadow-[0_6px_16px_rgba(18,19,18,0.28)] whitespace-nowrap transition-transform duration-200 -translate-y-0.5"
-    : "inline-flex items-stretch bg-[#F4F1EA] text-[#121312] text-[10px] font-semibold tracking-tight tabular-nums border border-[#121312]/75 shadow-[0_4px_10px_rgba(18,19,18,0.14)] whitespace-nowrap hover:bg-[#121312] hover:text-white hover:-translate-y-0.5 transition-all duration-200";
-
-  accent.className = isSelected ? "w-1.5 bg-[#A80038] shrink-0" : "w-1 bg-[#A80038] shrink-0";
-  tip.style.borderTop = isSelected ? "6px solid #121312" : "5px solid #121312";
-}
-
-function buildMarkerNode(prop, isSelected, isMuted, onSelect, onHoverStart, onHoverEnd) {
-  const wrap = document.createElement("button");
-  wrap.type = "button";
-  wrap.setAttribute("aria-label", `Ver ${prop.title}`);
-  wrap.style.cursor = "pointer";
-  wrap.style.display = "flex";
-  wrap.style.flexDirection = "column";
-  wrap.style.alignItems = "center";
-  wrap.style.background = "transparent";
-  wrap.style.border = "0";
-  wrap.style.padding = "0";
-
-  const badge = document.createElement("span");
-  badge.dataset.role = "badge";
-
-  const accent = document.createElement("span");
-  accent.dataset.role = "accent";
-
-  const label = document.createElement("span");
-  label.className = "px-2 py-1";
-  label.textContent = `${prop.code} · ${formatShortUsd(prop.priceValue)}`;
-
-  badge.appendChild(accent);
-  badge.appendChild(label);
-
-  const tip = document.createElement("span");
-  tip.dataset.role = "tip";
-  tip.style.width = "0";
-  tip.style.height = "0";
-  tip.style.borderLeft = "5px solid transparent";
-  tip.style.borderRight = "5px solid transparent";
-
-  wrap.appendChild(badge);
-  wrap.appendChild(tip);
-  wrap.addEventListener("click", onSelect);
-  wrap.addEventListener("mouseenter", onHoverStart);
-  wrap.addEventListener("mouseleave", onHoverEnd);
-
-  applyMarkerStyle(wrap, prop, isSelected, isMuted);
-  return wrap;
-}
+import {
+  DEFAULT_CITY_CENTER,
+  MAP_STYLE_URL,
+  applyMarkerStyle,
+  buildMarkerNode,
+  createOfficeMarkerElement,
+} from "@/lib/mapMarkers";
 
 export default function LocationMap3D({
   activeSlug = "",
@@ -120,8 +60,9 @@ export default function LocationMap3D({
   const effectiveZoneFilter = neighborhoods.includes(zoneFilter) ? zoneFilter : "Todos";
 
   const visibleProperties = useMemo(() => {
-    if (isSingleMode || effectiveZoneFilter === "Todos") return properties;
-    return properties.filter((p) => p.neighborhood === effectiveZoneFilter);
+    return properties.filter((p) => p.mapCoords &&
+      (isSingleMode || effectiveZoneFilter === "Todos" || p.neighborhood === effectiveZoneFilter)
+    );
   }, [isSingleMode, effectiveZoneFilter, properties]);
 
   useEffect(() => {
@@ -318,12 +259,7 @@ export default function LocationMap3D({
           if (map) map.resize();
         });
 
-        const officeEl = document.createElement("div");
-        officeEl.className =
-          "px-2 py-0.5 bg-[#121312] text-white text-[10px] font-medium tracking-tight border border-white/50 whitespace-nowrap pointer-events-none";
-        officeEl.textContent = "Oficina · Don Bosco 1180";
-
-        new maplibregl.Marker({ element: officeEl, anchor: "bottom" })
+        new maplibregl.Marker({ element: createOfficeMarkerElement(), anchor: "bottom" })
           .setLngLat([SITE_CONFIG.officeCoords.lng, SITE_CONFIG.officeCoords.lat])
           .addTo(map);
 
@@ -444,9 +380,9 @@ export default function LocationMap3D({
   }, [mapReady]);
 
   useEffect(() => {
-    markersRef.current.forEach(({ element, prop }, slug) => {
+    markersRef.current.forEach(({ element }, slug) => {
       const isSelected = slug === selectedProperty?.slug;
-      applyMarkerStyle(element, prop, isSelected, isSingleMode && !isSelected);
+      applyMarkerStyle(element, isSelected, isSingleMode && !isSelected);
     });
   }, [selectedProperty?.slug, isSingleMode, mapReady]);
 
@@ -540,7 +476,7 @@ export default function LocationMap3D({
       <div className="p-3 space-y-1">
         <div className="flex items-center justify-between text-[10px] tabular-nums">
           <span className="text-[var(--brand-accent)] font-semibold">
-            {hoveredCard.prop.code} · {hoveredCard.prop.neighborhood}
+            {hoveredCard.prop.neighborhood}
           </span>
           <span className="text-[#121312] font-semibold tabular-nums">
             {hoveredCard.prop.priceLabel}
@@ -569,6 +505,7 @@ export default function LocationMap3D({
                 key={hood}
                 type="button"
                 onClick={() => handleZoneChange(hood)}
+                aria-pressed={effectiveZoneFilter === hood}
                 className={`px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                   effectiveZoneFilter === hood
                     ? "bg-[#121312] text-white border-[#121312]"
@@ -765,7 +702,7 @@ export default function LocationMap3D({
 
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-[#D5D0C5] pb-2 text-xs tabular-nums">
                   <span className="text-[var(--brand-accent)] font-semibold">
-                    {selectedProperty.code} · {selectedProperty.neighborhood}
+                    {selectedProperty.neighborhood}
                   </span>
                   <span className="text-[#121312] font-semibold tabular-nums">
                     {selectedProperty.priceLabel}
@@ -797,7 +734,7 @@ export default function LocationMap3D({
                           : "bg-white text-[#121312] border-[#D5D0C5] hover:border-[#121312]"
                       }`}
                     >
-                      {prop.code}
+                      {prop.location || prop.title}
                     </button>
                   ))}
                 </div>

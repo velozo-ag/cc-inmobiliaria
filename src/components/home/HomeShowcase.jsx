@@ -249,7 +249,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/85 tabular-nums">
                     <span>
-                      {item.code} · {getOperationLabel(item)} · {item.neighborhood}
+                      {getOperationLabel(item)} · {item.neighborhood}
                     </span>
                     <span className="font-semibold text-white tabular-nums">{item.priceLabel}</span>
                   </div>
@@ -294,7 +294,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                     <span className="inline-flex items-center gap-1.5">
                       <PiMapPinLight className="w-3.5 h-3.5 text-white/80 shrink-0" />
                       <span>
-                        {leadItem.code} · {getOperationLabel(leadItem)} · {leadItem.neighborhood}
+                        {getOperationLabel(leadItem)} · {leadItem.neighborhood}
                       </span>
                     </span>
                     <span className="font-semibold text-sm sm:text-base text-white tabular-nums">
@@ -341,7 +341,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-[#5A5852] tabular-nums">
                         <span>
-                          {item.code} · {getOperationLabel(item)} · {item.neighborhood}
+                          {getOperationLabel(item)} · {item.neighborhood}
                         </span>
                         <span className="font-semibold text-xs text-[#121312] tabular-nums">
                           {item.priceLabel}

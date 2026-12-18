@@ -43,6 +43,7 @@ export async function GET() {
     `- [Propiedades en Alquiler](${origin}/catalogo?operacion=Alquiler): Unidades disponibles para alquiler.`,
     `- [Mapa interactivo de propiedades](${origin}/mapa): Ubicación callejera exacta en Corrientes Capital.`,
     `- [Tasaciones MP 20](${origin}/tasacion): Tasación profesional en 24 horas hábiles basada en valores reales de cierre y auditoría documental.`,
+    `- [Sobre CC Inmobiliaria](${origin}/about): Corredora Inmobiliaria MP 20, propiedades, criterio de trabajo y oficina en Don Bosco 1180.`,
     "",
     "## Barrios y corredores frecuentes",
     ...NEIGHBORHOODS.map(

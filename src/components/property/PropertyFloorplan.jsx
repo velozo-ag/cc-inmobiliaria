@@ -286,6 +286,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
           <button
             type="button"
             onClick={() => setShowFurniture((prev) => !prev)}
+            aria-pressed={showFurniture}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors cursor-pointer ${
               showFurniture
                 ? "bg-[#121312] text-white border-[#121312]"
@@ -299,6 +300,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
           <button
             type="button"
             onClick={() => setShowZones((prev) => !prev)}
+            aria-pressed={showZones}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors cursor-pointer ${
               showZones
                 ? "bg-[#121312] text-white border-[#121312]"
@@ -312,6 +314,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
           <button
             type="button"
             onClick={() => setShowSunlight((prev) => !prev)}
+            aria-pressed={showSunlight}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 border transition-colors cursor-pointer ${
               showSunlight
                 ? "bg-[#121312] text-white border-[#121312]"
@@ -422,6 +425,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
                     key={room.id}
                     type="button"
                     onClick={() => setActiveRoomId(room.id)}
+                    aria-pressed={active}
                     className={`w-full py-2 px-2 flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer ${
                       active
                         ? "bg-[#121312] text-white font-semibold"

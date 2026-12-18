@@ -42,6 +42,12 @@ export default async function sitemap() {
       changeFrequency: "weekly",
       priority: 0.85,
     },
+    {
+      url: `${origin}/about`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
 
   const propertyRoutes = published.map((item) => {

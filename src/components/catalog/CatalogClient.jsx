@@ -14,6 +14,8 @@ import {
   PiWhatsappLogoLight,
 } from "react-icons/pi";
 import LocationMap3D from "@/components/property/LocationMap3D";
+import { SaveProperty } from "@/components/property/SavedProperties";
+import cards from "./CatalogCards.module.css";
 import Reveal from "@/components/ui/Reveal";
 import {
   PROPERTIES,
@@ -23,6 +25,21 @@ import {
   getOperationLabel,
   matchesOperationFilter,
 } from "@/data/properties";
+
+function normalizeQuery(value) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function withinUsdLimit(item, operation) {
+  if (item.saleCurrency == null && item.rentCurrency == null) {
+    return item.priceLabel?.startsWith("USD ") && item.priceValue > 0 && item.priceValue <= 100000;
+  }
+  const sale = item.forSale && item.saleCurrency === "USD" && item.salePrice > 0 && item.salePrice <= 100000;
+  const rent = item.forRent && item.rentCurrency === "USD" && item.rentPrice > 0 && item.rentPrice <= 100000;
+  if (operation === "Alquiler") return rent;
+  if (operation === "Venta") return sale;
+  return sale || rent;
+}
 
 function matchesFilter(value, selected) {
   if (!selected || selected === "Todas") return true;
@@ -47,7 +64,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
   const [viewMode, setViewMode] = useState(initialFilters.vista === "mapa" ? "mapa" : "lista");
 
   const filteredItems = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
+    const query = normalizeQuery(searchQuery);
     const list = properties.filter((item) => {
       const matchOp = matchesOperationFilter(item, selectedOperation);
       const matchCat = matchesFilter(item.category, selectedCategory);
@@ -55,14 +72,10 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
       const matchType = matchesFilter(item.typeFilter, selectedType);
       const matchGarage = !onlyGarage || item.hasGarage;
       const matchOutdoor = !onlyOutdoor || item.hasOutdoor;
-      const matchPriceCap = !under100k || item.priceValue <= 100000;
-      const matchQuery =
-        !query ||
-        item.code.toLowerCase().includes(query) ||
-        item.title.toLowerCase().includes(query) ||
-        item.location.toLowerCase().includes(query) ||
-        item.neighborhood.toLowerCase().includes(query) ||
-        item.summary.toLowerCase().includes(query);
+      const matchPriceCap = !under100k || withinUsdLimit(item, selectedOperation);
+      const matchQuery = !query || normalizeQuery(
+        [item.code, item.title, item.location, item.neighborhood, item.summary].join(" ")
+      ).includes(query);
 
       return (
         matchOp &&
@@ -213,16 +226,16 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
 
           <div className="sm:col-span-2 lg:col-span-2 p-3.5 lg:p-4 bg-[#F4F1EA]">
             <label htmlFor="catalog-search" className="block text-[11px] font-medium text-[#5A5852] mb-1">
-              Código, calle o barrio
+              Calle o barrio
             </label>
             <div className="relative">
               <PiMagnifyingGlassLight className="w-3.5 h-3.5 absolute left-0 top-1/2 -translate-y-1/2 text-[#5A5852]" />
               <input
                 id="catalog-search"
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Ej: CC-03, Belgrano"
+                placeholder="Ej. Belgrano"
                 className="w-full pl-5 pr-1 bg-transparent text-sm font-semibold text-[#121312] placeholder:font-normal placeholder:text-[#5A5852]/70 focus:outline-none"
               />
             </div>
@@ -233,6 +246,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
+              aria-pressed={onlyGarage}
               onClick={() => setOnlyGarage((prev) => !prev)}
               className={`px-3 py-1.5 border transition-colors cursor-pointer ${
                 onlyGarage
@@ -244,6 +258,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
             </button>
             <button
               type="button"
+              aria-pressed={onlyOutdoor}
               onClick={() => setOnlyOutdoor((prev) => !prev)}
               className={`px-3 py-1.5 border transition-colors cursor-pointer ${
                 onlyOutdoor
@@ -255,6 +270,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
             </button>
             <button
               type="button"
+              aria-pressed={under100k}
               onClick={() => setUnder100k((prev) => !prev)}
               className={`px-3 py-1.5 border transition-colors cursor-pointer ${
                 under100k
@@ -284,14 +300,15 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
           </div>
 
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="text-[#5A5852]">
-              <strong className="text-[#121312]">{filteredItems.length}</strong> de{" "}
+            <span role="status" className="text-[#5A5852] tabular-nums">
+              <strong key={filteredItems.length} className="cc-count text-[#121312]">{filteredItems.length}</strong> de{" "}
               {properties.length} {SITE_CONFIG.unitPlural.toLowerCase()}
             </span>
 
             <div className="inline-flex border border-[#D5D0C5]" role="group" aria-label="Vista del catálogo">
               <button
                 type="button"
+                aria-pressed={viewMode === "lista"}
                 onClick={() => setViewMode("lista")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-medium transition-colors cursor-pointer ${
                   viewMode === "lista"
@@ -304,6 +321,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
               </button>
               <button
                 type="button"
+                aria-pressed={viewMode === "mapa"}
                 onClick={() => setViewMode("mapa")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-medium transition-colors cursor-pointer ${
                   viewMode === "mapa"
@@ -335,7 +353,14 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
               </button>
             </div>
           )}
-          <LocationMap3D key="catalog-map" properties={filteredItems} tall interactiveZoom />
+          {filteredItems.some((item) => item.mapCoords) && (
+            <LocationMap3D key="catalog-map" properties={filteredItems} tall interactiveZoom />
+          )}
+          {filteredItems.some((item) => !item.mapCoords) && (
+            <button type="button" onClick={() => setViewMode("lista")} className="text-sm text-[var(--brand-accent)] hover:underline">
+              Hay propiedades sin ubicación en el mapa. Ver la lista completa
+            </button>
+          )}
         </div>
       ) : filteredItems.length === 0 ? (
         <div key="view-empty" className="animate-view-enter py-16 text-center space-y-4 border-b border-[#D5D0C5]">
@@ -343,7 +368,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
             No hay {SITE_CONFIG.unitPlural.toLowerCase()} que coincidan con esa combinación
           </p>
           <p className="text-sm text-[#5A5852] max-w-md mx-auto">
-            Pruebe quitando alguno de los filtros o déjenos abajo qué propiedad busca para avisarle en cuanto ingrese.
+            Probá quitar un filtro o contanos qué buscás para que te avisemos cuando ingrese una opción.
           </p>
           <button
             type="button"
@@ -354,38 +379,34 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
           </button>
         </div>
       ) : (
-        <div key="view-lista" className="animate-view-enter grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-14 items-stretch">
+        <div key="view-lista" className={`animate-view-enter ${cards.results}`}>
           {filteredItems.map((item, idx) => {
             const itemWaUrl = buildWhatsAppUrl(
-              `Hola ${SITE_CONFIG.brandName}, consulto por: ${item.title} (${item.code}).`
+              `Hola ${SITE_CONFIG.brandName}, consulto por ${item.title} (${item.code}) en ${item.location}. Valor publicado: ${item.priceLabel}.`
             );
             const photoCount = item.gallery?.length || 1;
             const cardBody = (
               <article className="group h-full flex flex-col justify-between gap-5">
                 <div className="space-y-4 flex-1 flex flex-col">
-                  <Link
-                    href={`/${item.slug}`}
-                    className="relative aspect-[16/10] overflow-hidden rounded-none block bg-[#ECE8DF] shrink-0"
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      priority={idx < 2}
-                      quality={80}
-                      className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                    <span
-                      className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
-                        item
-                      )}`}
-                    >
-                      {getOperationLabel(item)}
-                    </span>
-                  </Link>
+                  <div className={cards.photo}>
+                    <Link href={`/${item.slug}`}>
+                      <Image
+                        src={item.image}
+                        alt={item.title}
+                        fill
+                        priority={idx < 2}
+                        quality={80}
+                        className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
+                    </Link>
+                    <div className={cards.tools}>
+                      <span className={getOperationBadgeClass(item)}>{getOperationLabel(item)}</span>
+                      <SaveProperty item={item} compact />
+                    </div>
+                  </div>
 
-                  <div className="flex items-center justify-between gap-3 border-b border-[#D5D0C5] pb-2.5 text-xs shrink-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5D0C5] pb-2.5 text-xs shrink-0">
                     <span className="inline-flex items-center gap-1.5 text-[#5A5852] tabular-nums min-w-0">
                       {item.pinned && (
                         <PiStarFill
@@ -394,10 +415,10 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                         />
                       )}
                       <span className="truncate">
-                        {item.code} · {getOperationLabel(item)} · {item.category} ({photoCount} fotos)
+                        {item.category} · {photoCount} {photoCount === 1 ? "foto" : "fotos"}
                       </span>
                     </span>
-                    <span className="font-semibold text-sm text-[#121312] tabular-nums shrink-0 whitespace-nowrap">
+                    <span className="font-semibold text-base text-[#121312] tabular-nums">
                       {item.priceLabel}
                     </span>
                   </div>
@@ -421,12 +442,13 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                 </div>
 
                 <div className="pt-4 border-t border-[#D5D0C5] space-y-4 shrink-0">
-                  <div className="flex items-center gap-3 text-xs font-medium tabular-nums overflow-hidden whitespace-nowrap">
-                    <span className="truncate">{item.primaryMetric}</span>
-                    <span className="text-[#D5D0C5] shrink-0">|</span>
-                    <span className="truncate">{item.secondaryMetric}</span>
-                    <span className="text-[#D5D0C5] shrink-0">|</span>
-                    <span className="truncate">{item.tertiaryMetric}</span>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium tabular-nums">
+                    {[
+                      item.bedrooms > 0 && `${item.bedrooms} ${item.bedrooms === 1 ? "dormitorio" : "dormitorios"}`,
+                      item.bathrooms > 0 && `${item.bathrooms} ${item.bathrooms === 1 ? "baño" : "baños"}`,
+                      item.totalM2 > 0 ? `${item.totalM2} m² totales` : item.coveredM2 > 0 && `${item.coveredM2} m² cubiertos`,
+                      item.hasGarage && "Cochera",
+                    ].filter(Boolean).join(" · ") || item.primaryMetric}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3">

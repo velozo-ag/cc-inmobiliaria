@@ -108,18 +108,17 @@ export function mapApiPropertyToUI(apiProp) {
     }
   }
 
-  const hasCoords = apiProp.lat != null && apiProp.lng != null;
+  const hasCoords =
+    String(apiProp.lat ?? "").trim() !== "" && String(apiProp.lng ?? "").trim() !== "" &&
+    Math.abs(Number(apiProp.lat)) <= 90 && Math.abs(Number(apiProp.lng)) <= 180 &&
+    (Number(apiProp.lat) !== 0 || Number(apiProp.lng) !== 0);
   const mapCoords = hasCoords
     ? {
         lat: Number(apiProp.lat),
         lng: Number(apiProp.lng),
         streetLabel: apiProp.street_label || apiProp.address || apiProp.title || "Corrientes Capital",
       }
-    : {
-        lat: -27.4765,
-        lng: -58.8385,
-        streetLabel: apiProp.address || "Corrientes Capital",
-      };
+    : null;
 
   const rawImages = Array.isArray(apiProp.images) ? [...apiProp.images] : [];
   rawImages.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -176,8 +175,8 @@ export function mapApiPropertyToUI(apiProp) {
     bathrooms,
     coveredM2,
     totalM2,
-    legalStatus: apiProp.legal_status || "Documentacion verificada MP 20",
-    updatedLabel: "Cartera verificada MP 20",
+    legalStatus: apiProp.legal_status || "",
+    updatedLabel: "Corredora Inmobiliaria MP 20",
     primaryMetric,
     secondaryMetric,
     tertiaryMetric,

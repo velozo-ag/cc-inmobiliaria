@@ -5,7 +5,6 @@ import {
   PiCheckLight,
   PiCompassLight,
   PiMapPinLight,
-  PiShieldCheckLight,
 } from "react-icons/pi";
 import PropertyGallery from "@/components/property/PropertyGallery";
 import PropertyInquiryForm from "@/components/property/PropertyInquiryForm";
@@ -93,6 +92,7 @@ export default async function PropertyDetailPage({ params }) {
   }
 
   const detailGraph = buildPropertyDetailGraph(origin, item, tenant);
+  const nearbyHighlights = item.nearbyHighlights?.filter((point) => !/^\s*ticket\b/i.test(point));
   const relatedItems = allProperties.filter((other) => other.slug !== item.slug).slice(0, 2);
 
   return (
@@ -105,7 +105,7 @@ export default async function PropertyDetailPage({ params }) {
       <main id="contenido-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 pt-6 sm:pt-10 pb-16 sm:pb-24">
         <nav
           aria-label="Ruta de navegación"
-          className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-8 border-b border-[#D5D0C5] text-xs text-[#5A5852]"
+          className="pb-5 mb-8 border-b border-[#D5D0C5] text-xs text-[#5A5852]"
         >
           <ol className="flex flex-wrap items-center gap-2">
             <li>
@@ -131,23 +131,12 @@ export default async function PropertyDetailPage({ params }) {
             <li>/</li>
             <li className="text-[#121312]">{item.neighborhood}</li>
           </ol>
-
-          <span>
-            Ref. {item.code} · {item.updatedLabel}
-          </span>
         </nav>
 
         <div className="mb-10 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-[var(--brand-accent)]">
-              <PiMapPinLight className="w-4 h-4 shrink-0" />
-              <span>{item.location}</span>
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#121312]">
-              <PiShieldCheckLight className="w-4 h-4 text-[var(--brand-accent)]" />
-              <span>{item.legalStatus}</span>
-            </span>
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--brand-accent)]">
+            <PiMapPinLight className="w-4 h-4 shrink-0" />
+            <span>{item.location}</span>
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -225,18 +214,13 @@ export default async function PropertyDetailPage({ params }) {
               </div>
             </div>
 
-            {item.nearbyHighlights?.length > 0 && (
+            {nearbyHighlights?.length > 0 && (
               <div className="space-y-5 pt-6 border-t border-[#D5D0C5]">
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-serif font-medium tracking-tight">
-                    Entorno y conectividad en {item.neighborhood}
-                  </h3>
-                  <p className="text-xs text-[#5A5852]">
-                    Referencia urbana directa en {SITE_CONFIG.locationLabel}.
-                  </p>
-                </div>
+                <h3 className="text-2xl font-serif font-medium tracking-tight">
+                  Entorno y conectividad en {item.neighborhood}
+                </h3>
                 <ul className="space-y-3">
-                  {item.nearbyHighlights.map((point) => (
+                  {nearbyHighlights.map((point) => (
                     <li key={point} className="flex items-start gap-2.5 text-sm text-[#121312]">
                       <PiCompassLight className="w-4 h-4 shrink-0 mt-1 text-[var(--brand-accent)]" />
                       <span>{point}</span>
@@ -267,10 +251,17 @@ export default async function PropertyDetailPage({ params }) {
                 Ubicación en {item.neighborhood}
               </h2>
               <p className="text-sm text-[#5A5852]">
-                Referencia exacta sobre calle real en {SITE_CONFIG.locationLabel}.
+                {item.mapCoords ? item.location : "Consultanos por la ubicación de esta propiedad."}
               </p>
             </div>
-            <LocationMap3D key={item.slug} activeSlug={item.slug} properties={allProperties} />
+            {item.mapCoords && (
+              <>
+                <Link href={`/mapa?propiedad=${encodeURIComponent(item.slug)}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-accent)] hover:underline">
+                  <PiMapPinLight /> Explorar propiedades cercanas
+                </Link>
+                <LocationMap3D key={item.slug} activeSlug={item.slug} properties={allProperties} />
+              </>
+            )}
           </section>
         </Reveal>
 

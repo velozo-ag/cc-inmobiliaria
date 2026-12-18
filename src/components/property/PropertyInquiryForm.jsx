@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   PiCalendarBlankLight,
-  PiLockSimpleLight,
   PiMapPinLight,
   PiUserLight,
   PiVideoCameraLight,
@@ -65,6 +64,7 @@ export default function PropertyInquiryForm({ item }) {
           >
             <button
               type="button"
+              aria-pressed={visitMode === "Presencial"}
               onClick={() => setVisitMode("Presencial")}
               className={`py-2.5 px-2.5 sm:px-3 text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 visitMode === "Presencial"
@@ -77,6 +77,7 @@ export default function PropertyInquiryForm({ item }) {
             </button>
             <button
               type="button"
+              aria-pressed={visitMode === "Videollamada en vivo"}
               onClick={() => setVisitMode("Videollamada en vivo")}
               className={`py-2.5 px-2.5 sm:px-3 text-xs font-medium border inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 visitMode === "Videollamada en vivo"
@@ -179,13 +180,6 @@ export default function PropertyInquiryForm({ item }) {
           <PiWhatsappLogoLight className="w-5 h-5" />
           <span>{bookingFormConfig.submitLabel}</span>
         </button>
-
-        <p className="flex items-start gap-2 text-[11px] text-[#5A5852] leading-relaxed">
-          <PiLockSimpleLight className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#121312]" />
-          <span>
-            Abre WhatsApp con la referencia {item.code} para coordinar directamente con un asesor.
-          </span>
-        </p>
       </form>
     </aside>
   );

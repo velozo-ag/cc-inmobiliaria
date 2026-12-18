@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import SavedDrawer from "./SavedDrawer";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   PiArrowUpRight,
@@ -23,14 +24,17 @@ function getNavLinks(pathname, isMapQuery) {
   const isValuation = pathname.startsWith("/tasacion") || pathname.startsWith("/vender");
   const isCatalogPath = pathname.startsWith("/catalogo");
   const isMapPath = pathname.startsWith("/mapa");
+  const isAboutPath = pathname.startsWith("/about");
   const isMapActive = isMapPath || (isCatalogPath && isMapQuery);
   const isPropertiesActive =
-    (isCatalogPath && !isMapQuery) || (!isHome && !isValuation && !isCatalogPath && !isMapPath);
+    (isCatalogPath && !isMapQuery) ||
+    (!isHome && !isValuation && !isCatalogPath && !isMapPath && !isAboutPath);
 
   return [
     { label: "Propiedades", href: "/catalogo", active: isPropertiesActive },
     { label: "Mapa", href: "/mapa", active: isMapActive },
     { label: "Tasación", href: "/tasacion", active: isValuation },
+    { label: "Nosotros", href: "/about", active: isAboutPath },
   ];
 }
 
@@ -63,6 +67,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
           <Link
             key={link.href}
             href={link.href}
+            aria-current={link.active ? "page" : undefined}
             prefetch={true}
             className={`whitespace-nowrap transition-colors ${
               link.active
@@ -85,6 +90,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
     <Link
       key={link.href}
       href={link.href}
+      aria-current={link.active ? "page" : undefined}
       prefetch={true}
       className={`relative inline-flex items-center h-9 whitespace-nowrap transition-colors duration-200 ${
         link.active
@@ -100,7 +106,7 @@ function NavLinksInner({ mobile = false, lightText = false }) {
       {link.active && (
         <span
           aria-hidden="true"
-          className={`absolute bottom-0 inset-x-0 h-[2px] ${
+          className={`cc-nav-line absolute bottom-0 inset-x-0 h-[2px] ${
             lightText ? "bg-white" : "bg-[var(--brand-accent)]"
           }`}
         />
@@ -114,6 +120,7 @@ function NavLinksFallback({ mobile = false, lightText = false }) {
     { label: "Propiedades", href: "/catalogo" },
     { label: "Mapa", href: "/mapa" },
     { label: "Tasación", href: "/tasacion" },
+    { label: "Nosotros", href: "/about" },
   ];
 
   const baseColor = lightText ? "text-white/85" : "text-[#5A5852]";
@@ -144,7 +151,7 @@ function NavLinksFallback({ mobile = false, lightText = false }) {
   ));
 }
 
-export default function Navbar() {
+export default function Navbar({ properties }) {
   const pathname = usePathname() || "/";
   const isDarkHeroPage = pathname === "/" || pathname.startsWith("/catalogo");
   const [scrolled, setScrolled] = useState(false);
@@ -209,7 +216,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`${headerPositionClass} ${headerSurfaceClass} z-50 w-full transition-[background-color,border-color] duration-300 ease-editorial`}
+      className={`${headerPositionClass} ${headerSurfaceClass} shrink-0 z-50 w-full transition-[background-color,border-color] duration-200 ease-editorial`}
     >
       {adminSession?.user && (
         <div className="bg-[#121312] text-white border-b border-white/15">
@@ -298,22 +305,25 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <div className="hidden md:flex md:justify-self-center items-center gap-8 text-sm font-medium shrink-0">
+        <div className="hidden md:flex md:justify-self-center items-center gap-4 lg:gap-8 text-sm font-medium shrink-0">
           <Suspense fallback={<NavLinksFallback lightText={lightText} />}>
             <NavLinksInner lightText={lightText} />
           </Suspense>
         </div>
 
-        <a
+        <div className="md:justify-self-end flex items-center gap-2 lg:gap-4 shrink-0">
+          <SavedDrawer properties={properties} lightText={lightText} />
+          <a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="md:justify-self-end inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3.5 sm:px-5 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] active:scale-[0.98] text-white text-[11px] sm:text-xs font-medium tracking-wide transition-all duration-200 whitespace-nowrap shrink-0"
         >
-          <span className="hidden min-[380px]:inline">{SITE_CONFIG.primaryCtaLabel}</span>
-          <span className="min-[380px]:hidden">Visitar</span>
+          <span className="hidden min-[460px]:inline">{SITE_CONFIG.primaryCtaLabel}</span>
+          <span className="min-[460px]:hidden">Visitar</span>
           <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-        </a>
+          </a>
+        </div>
       </nav>
 
       <div

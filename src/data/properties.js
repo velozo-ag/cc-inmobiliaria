@@ -122,7 +122,7 @@ export const NEIGHBORHOODS = [
   {
     name: "B° San Martín",
     zoneFilter: "B° San Martín / 3 de Abril",
-    character: "Conectividad universitaria y ticket accesible en USD",
+    character: "Conexión con las facultades",
     summary:
       "Departamentos funcionales de 2 y 3 dormitorios sobre Madariaga y viviendas familiares con patio y entrada vehicular.",
     priceRange: "USD 55.000 - 100.000",
@@ -431,7 +431,7 @@ export const PROPERTIES = [
     hasGarage: false,
     hasOutdoor: true,
     updatedLabel: "Propiedad verificada MP 20",
-    legalStatus: "Ticket de entrada en USD · Listo para transferir",
+    legalStatus: "Listo para transferir",
     primaryMetric: "2 Dorm. · 3 Amb.",
     secondaryMetric: "Piso 5 al frente",
     tertiaryMetric: "Estado Muy Bueno",
@@ -471,7 +471,6 @@ export const PROPERTIES = [
     ],
     nearbyHighlights: [
       "Quinto piso despejado con excelente entrada de luz natural",
-      "Ticket competitivo para primera vivienda o renta mensual",
       "Conectividad fluida hacia facultades y centro de Corrientes",
     ],
   },

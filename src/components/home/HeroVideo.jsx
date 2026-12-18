@@ -30,7 +30,7 @@ export default function HeroVideo({ poster, desktopSrc, mobileSrc, alt }) {
     video.muted = true;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {});
+      playPromise.catch(() => setIsPaused(true));
     }
   }, [videoSrc]);
 
@@ -38,11 +38,9 @@ export default function HeroVideo({ poster, desktopSrc, mobileSrc, alt }) {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => {});
-      setIsPaused(false);
+      video.play().catch(() => setIsPaused(true));
     } else {
       video.pause();
-      setIsPaused(true);
     }
   };
 
@@ -69,6 +67,8 @@ export default function HeroVideo({ poster, desktopSrc, mobileSrc, alt }) {
           preload="auto"
           poster={poster}
           aria-hidden="true"
+          onPlaying={() => setIsPaused(false)}
+          onPause={() => setIsPaused(true)}
           onCanPlay={() => setIsReady(true)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-editorial ${
             isReady ? "opacity-100" : "opacity-0"

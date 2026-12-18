@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "lenis/dist/lenis.css";
@@ -79,12 +78,10 @@ export async function generateMetadata() {
     publisher: brandName,
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "any" },
-        { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
-        { url: "/icon-96x96.png", type: "image/png", sizes: "96x96" },
-        { url: "/icon-192x192.png", type: "image/png", sizes: "192x192" },
+        { url: "/cc-192.png", type: "image/png", sizes: "192x192" },
+        { url: "/cc-32.png", type: "image/png", sizes: "32x32" },
+        { url: "/cc-16.png", type: "image/png", sizes: "16x16" },
       ],
-      shortcut: [{ url: "/favicon.ico" }],
       apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
     robots: {
@@ -143,9 +140,34 @@ export default function RootLayout({ children }) {
           Saltar al contenido principal
         </a>
         <div className="paper-grain" aria-hidden="true" />
-        <Suspense fallback={null}>
-          <NavigationProgress />
-        </Suspense>
+        <style>{`
+          #cc-intro { display: none; }
+          html[data-cc-intro] #cc-intro {
+            display: grid;
+            place-items: center;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: #F4F1EA;
+            overflow: hidden;
+            touch-action: none;
+          }
+          @media (prefers-color-scheme: dark) {
+            html[data-cc-intro] #cc-intro { background: #121312; }
+          }
+        `}</style>
+        <script dangerouslySetInnerHTML={{ __html: `
+          (() => {
+            if (location.pathname.startsWith('/admin')) return;
+            try {
+              if (location.pathname !== '/' && sessionStorage.getItem('cc.intro')) return;
+              sessionStorage.setItem('cc.intro', '1');
+            } catch {}
+            document.documentElement.setAttribute('data-cc-intro', '');
+            setTimeout(() => document.documentElement.removeAttribute('data-cc-intro'), 8000);
+          })();
+        ` }} />
+        <NavigationProgress />
         <ChunkErrorRecovery />
         <SmoothScroll />
         {children}

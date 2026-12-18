@@ -70,6 +70,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/about" className="text-white/80 hover:text-white hover:underline transition-colors">
+                Sobre CC Inmobiliaria
+              </Link>
+            </li>
+            <li>
               <Link href="/#barrios" className="text-white/80 hover:text-white hover:underline transition-colors">
                 Barrios de Corrientes
               </Link>
@@ -84,7 +89,10 @@ export default function Footer() {
           <div className="space-y-2.5 text-white/75">
             <p className="flex items-center gap-2">
               <PiMapPinLight className="w-4 h-4 shrink-0 text-white/85" />
-              <span>{SITE_CONFIG.addressDisplay}</span>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${SITE_CONFIG.officeCoords.lat},${SITE_CONFIG.officeCoords.lng}`}
+                target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-white/40 hover:decoration-white">
+                {SITE_CONFIG.addressDisplay}
+              </a>
             </p>
             <div className="flex items-start gap-2 tabular-nums">
               <PiPhoneLight className="w-4 h-4 shrink-0 mt-0.5 text-white/85" />

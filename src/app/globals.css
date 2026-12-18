@@ -95,11 +95,11 @@ body:has([data-admin-shell]) .paper-grain {
 @keyframes viewEnter {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.992);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -112,6 +112,10 @@ body:has([data-admin-shell]) .paper-grain {
   }
 }
 
+.reveal-enter:not(:focus-within) {
+  animation: viewEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) backwards;
+}
+
 .animate-view-enter {
   animation: viewEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -120,20 +124,116 @@ body:has([data-admin-shell]) .paper-grain {
   animation: pageFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes navProgressSlide {
-  0% {
-    transform: translateX(-100%);
+@keyframes ccFeedback {
+  0% { scale: .86; }
+  55% { scale: 1.09; }
+  100% { scale: 1; }
+}
+
+@keyframes ccCount {
+  from { opacity: .35; translate: 0 3px; }
+}
+
+@keyframes ccUnderline {
+  from { scale: 0 1; }
+}
+
+@keyframes ccGallery {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-count {
+    display: inline-block;
+    animation: ccCount 200ms ease-out;
   }
-  50% {
-    transform: translateX(15%);
+
+  .cc-nav-line { animation: ccUnderline 260ms cubic-bezier(.2,.8,.25,1); }
+  .cc-gallery-enter { animation: ccGallery 180ms ease-out; }
+  .cc-panel-enter { animation: pageFade 200ms ease-out; }
+
+  .cc-confirm,
+  button[aria-pressed="true"] > svg,
+  button[aria-selected="true"] > svg,
+  button[aria-current="step"] svg,
+  .maplibregl-marker[aria-pressed="true"] [data-role="badge"] {
+    animation: ccFeedback 320ms ease-out;
   }
-  100% {
-    transform: translateX(150%);
+
+  :where(main, [role="dialog"], [role="tablist"]) button:is(
+    [aria-pressed], [aria-selected], [aria-current], [aria-expanded], [type="submit"]
+  ):not(.maplibregl-marker, :disabled) {
+    transition-property: background-color, border-color, color, box-shadow, scale;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(.2,.8,.25,1);
+  }
+
+  :where(main, [role="dialog"], [role="tablist"]) button:is(
+    [aria-pressed], [aria-selected], [aria-current], [aria-expanded], [type="submit"]
+  ):not(.maplibregl-marker, :disabled):active {
+    scale: .97;
+    transition-duration: 75ms;
   }
 }
 
-.animate-nav-progress {
-  animation: navProgressSlide 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+.cc-progress:not([hidden]) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 2px;
+  background: var(--brand-accent);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@keyframes ccProgress {
+  from { transform: scaleX(0.06); }
+  40% { transform: scaleX(0.68); }
+  to { transform: scaleX(0.94); }
+}
+
+.loading-signature img {
+  width: clamp(6rem, 9vw, 8rem);
+  height: auto;
+  transform: translate(-0.6%, -2.3%);
+}
+
+@keyframes signatureBreath {
+  to { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-progress:not([hidden]) {
+    animation: ccProgress 4s ease-out both;
+  }
+
+  [data-cc-intro] #cc-intro .loading-signature,
+  [data-admin-shell] .loading-signature {
+    animation: signatureBreath 950ms ease-in-out 650ms infinite alternate;
+  }
+}
+
+.maplibregl-map.cc-map {
+  position: absolute;
+  font-family: var(--font-jakarta), sans-serif;
+}
+
+.cc-map [data-highlight] [data-role="badge"] {
+  background: var(--brand-accent);
+  border-color: var(--brand-accent);
+  color: white;
+  translate: 0 -3px;
+}
+
+.cc-map .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+}
+
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]), textarea, select {
+    font-size: max(16px, 1rem);
+  }
 }
 
 .maplibregl-ctrl-group {
@@ -164,6 +264,13 @@ body:has([data-admin-shell]) .paper-grain {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
   .animate-hero-pan {
     animation: none !important;

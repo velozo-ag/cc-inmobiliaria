@@ -68,7 +68,11 @@ export default function ValuationFunnelForm() {
             {step === 1 ? "Ubicación de tu propiedad" : "Cómo preferís recibir tu informe"}
           </h2>
         </div>
-        <span className="text-xs font-medium text-[#5A5852] shrink-0 tabular-nums">Paso {step} de 2</span>
+        <span role="status" className="text-xs font-medium text-[#5A5852] shrink-0 tabular-nums">Paso {step} de 2</span>
+      </div>
+
+      <div aria-hidden="true" className="h-0.5 bg-[#D5D0C5]">
+        <div className={`h-full bg-[var(--brand-accent)] origin-left transition-transform duration-300 ${step === 1 ? "scale-x-50" : "scale-x-100"}`} />
       </div>
 
       {step === 1 ? (
@@ -97,6 +101,7 @@ export default function ValuationFunnelForm() {
                 <button
                   key={type}
                   type="button"
+                  aria-pressed={propertyType === type}
                   onClick={() => setPropertyType(type)}
                   className={`py-2.5 px-3 text-xs font-medium border transition-colors cursor-pointer ${
                     propertyType === type
@@ -124,7 +129,7 @@ export default function ValuationFunnelForm() {
             />
           </div>
 
-          {errorMsg && <p className="text-xs font-medium text-[var(--brand-accent)]">{errorMsg}</p>}
+          {errorMsg && <p role="alert" className="text-xs font-medium text-[var(--brand-accent)]">{errorMsg}</p>}
 
           <button
             type="submit"
@@ -171,6 +176,7 @@ export default function ValuationFunnelForm() {
                 <button
                   key={channel}
                   type="button"
+                  aria-pressed={preferredChannel === channel}
                   onClick={() => setPreferredChannel(channel)}
                   className={`py-2.5 px-3 text-xs font-medium border transition-colors cursor-pointer ${
                     preferredChannel === channel
@@ -198,7 +204,7 @@ export default function ValuationFunnelForm() {
             />
           </div>
 
-          {errorMsg && <p className="text-xs font-medium text-[var(--brand-accent)]">{errorMsg}</p>}
+          {errorMsg && <p role="alert" className="text-xs font-medium text-[var(--brand-accent)]">{errorMsg}</p>}
 
           <button
             type="submit"

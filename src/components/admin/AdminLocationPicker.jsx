@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   PiCrosshairLight,
@@ -22,6 +22,8 @@ function parseCoordPair(lat, lng) {
     lng === "" ||
     lat === null ||
     lng === null ||
+    Math.abs(nLat) > 90 ||
+    Math.abs(nLng) > 180 ||
     !Number.isFinite(nLat) ||
     !Number.isFinite(nLng) ||
     nLat === 0 ||
@@ -63,7 +65,8 @@ export default function AdminLocationPicker({
     onCoordsChangeRef.current = onCoordsChange;
   }, [onCoordsChange]);
 
-  const parsedCoords = parseCoordPair(lat, lng);
+  const parsedCoords = useMemo(() => parseCoordPair(lat, lng), [lat, lng]);
+  const initialCoords = useRef(parsedCoords);
 
   const placeMarker = (nextLat, nextLng, shouldFly = true) => {
     const map = mapRef.current;
@@ -106,7 +109,7 @@ export default function AdminLocationPicker({
 
     let cancelled = false;
     let map = null;
-    const initial = parseCoordPair(lat, lng);
+    const initial = initialCoords.current;
 
     loadMaplibreGl()
       .then((maplibregl) => {
@@ -123,7 +126,7 @@ export default function AdminLocationPicker({
           center: initial ? [initial.lng, initial.lat] : DEFAULT_CENTER,
           zoom: initial ? 15.6 : 13.3,
           scrollZoom: false,
-          attributionControl: false,
+          attributionControl: { compact: true },
         });
 
         map.addControl(
@@ -183,7 +186,7 @@ export default function AdminLocationPicker({
       return;
     }
     placeMarker(parsedCoords.lat, parsedCoords.lng, true);
-  }, [mapReady, parsedCoords?.lat, parsedCoords?.lng]);
+  }, [mapReady, parsedCoords]);
 
   const handleLookup = async () => {
     const text = query.trim();

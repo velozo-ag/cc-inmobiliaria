@@ -475,7 +475,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
             onClick={(e) => {
               if (e.target === e.currentTarget) closeLightbox();
             }}
-            className="fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#121312]/96 text-white flex flex-col p-3 sm:p-6 md:p-8 overscroll-none"
+            className="cc-gallery-enter fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#121312]/96 text-white flex flex-col p-3 sm:p-6 md:p-8 overscroll-none"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">

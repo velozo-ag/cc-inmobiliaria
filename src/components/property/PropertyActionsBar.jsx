@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SaveProperty } from "./SavedProperties";
 import {
   PiCheckLight,
   PiCopySimpleLight,
@@ -78,6 +79,7 @@ export default function PropertyActionsBar({ item }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-xs text-[#5A5852]">
+        <SaveProperty item={item} />
         <button
           type="button"
           onClick={handleWhatsAppDirect}
@@ -90,11 +92,12 @@ export default function PropertyActionsBar({ item }) {
         <button
           type="button"
           onClick={handleCopy}
+          aria-live="polite"
           className="inline-flex items-center gap-1.5 hover:text-[#121312] transition-colors cursor-pointer"
         >
           {copied ? (
             <>
-              <PiCheckLight className="w-4 h-4 text-[var(--brand-accent)]" />
+              <PiCheckLight className="cc-confirm w-4 h-4 text-[var(--brand-accent)]" />
               <span className="text-[#121312] font-medium">Copiado</span>
             </>
           ) : (

@@ -1,40 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export default function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || !("IntersectionObserver" in window) ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        node.getBoundingClientRect().top < window.innerHeight) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        setVisible(entry.isIntersecting);
-      },
-      { threshold: 0.02, rootMargin: "120px 0px -10px 0px" }
-    );
-
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      node.classList.add("reveal-enter");
+    }, { rootMargin: "0px 0px 48px" });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <div
-      ref={ref}
-      style={delay ? { transitionDelay: `${visible ? delay : 0}ms` } : undefined}
-      className={`reveal-item transition-[opacity,transform] duration-300 ease-editorial ${
-        visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-      } ${className}`}
-    >
+    <div ref={ref} style={{ "--reveal-delay": `${Math.min(delay, 140)}ms` }} className={`reveal-item ${className}`}>
       {children}
     </div>
   );
