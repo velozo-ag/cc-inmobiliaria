@@ -11,6 +11,12 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 
 ---
 
+## Administracion por secciones - 18/12/2026
+- [x] Capturar Ctrl+S y Cmd+S mientras el asistente de inmuebles este activo, aunque cambie el foco, y evitar guardados por repeticion de tecla (`PropertiesTab.jsx`).
+- [x] Acceso independiente y rutas con sesion verificada en servidor (`login/page.js`, `admin/page.js`, `admin/[section]/page.js`, `adminRoutes.js`, `adminPageSession.js`, `layout.js`, `SmoothScroll.jsx`, `Navbar.jsx`, `robots.js`, `next.config.mjs`).
+- [x] Navegacion adaptable, acceso, busqueda, edicion guiada y resultados de incrementos (`AdminLogin.jsx`, `AdminDashboard.jsx`, `Admin.module.css`, `adminSearch.js`, `PropertiesTab.jsx`, `ClientsTab.jsx`, `RentIncrementTab.jsx`, `GEMINI.md`).
+- [ ] Validar visualmente las tres secciones con sesion iniciada en escritorio y movil, edicion, retorno y cierre de sesion.
+
 ## Navegacion publica - 18/12/2026
 - [x] Retirar referencias internas visibles y frases de ticket de las fichas y del portal. Verificadas las 12 rutas del sitemap local (`[slug]/page.js`, `PropertyInquiryForm.jsx`, `HomeShowcase.jsx`, `CatalogClient.jsx`, `SavedDrawer.jsx`, `FullScreenMapExplorer.jsx`, `LocationMap3D.jsx`, `mapMarkers.js`, `properties.js`, `GEMINI.md`).
 - [x] Comparacion en el panel de guardadas sin navegacion, con columnas desplazables y regreso a la lista. Retirada la tabla del catalogo (`SavedDrawer.jsx`, `SavedDrawer.module.css`, `SavedProperties.jsx`, `CatalogClient.jsx`, `(public)/layout.js`, `GEMINI.md`).

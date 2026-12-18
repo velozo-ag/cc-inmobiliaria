@@ -10,7 +10,7 @@ export default async function robots() {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: ["/admin", "/login", "/api/"],
       },
       {
         userAgent: [
@@ -25,7 +25,7 @@ export default async function robots() {
           "Applebot-Extended",
         ],
         allow: "/",
-        disallow: ["/admin", "/api/"],
+        disallow: ["/admin", "/login", "/api/"],
       },
     ],
     sitemap: `${origin}/sitemap.xml`,

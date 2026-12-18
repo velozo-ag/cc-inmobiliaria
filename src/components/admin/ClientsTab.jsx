@@ -1,5 +1,7 @@
 "use client";
 
+import { createAdminSearch } from "@/lib/adminSearch";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   PiArrowsClockwiseLight,
@@ -234,15 +236,10 @@ export default function ClientsTab({
   const hasActiveFilters = search.trim() !== "" || clientTypeFilter !== "todos";
 
   const filteredClients = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const matches = createAdminSearch(search);
     return clients.filter((c) => {
       const matchType = clientTypeFilter === "todos" || c.client_type === clientTypeFilter;
-      const matchSearch =
-        !q ||
-        (c.full_name || "").toLowerCase().includes(q) ||
-        (c.dni_cuit || "").toLowerCase().includes(q) ||
-        (c.phone || "").toLowerCase().includes(q) ||
-        (c.email || "").toLowerCase().includes(q);
+      const matchSearch = matches(c.full_name, c.dni_cuit, c.phone, c.email, c.whatsapp);
       return matchType && matchSearch;
     });
   }, [clients, search, clientTypeFilter]);
@@ -633,6 +630,7 @@ export default function ClientsTab({
                       setSearch("");
                     }
                   }}
+                  aria-label="Buscar por nombre, DNI/CUIT, teléfono o email"
                   placeholder="Buscar por nombre, DNI/CUIT, teléfono o email"
                   className="w-full h-10 pl-9 pr-9 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                 />
@@ -701,6 +699,9 @@ export default function ClientsTab({
             </div>
           </div>
 
+          <p role="status" className="text-sm text-[#5A5852] tabular-nums">
+            {loading ? "Cargando propietarios..." : `${filteredClients.length} de ${clients.length} propietarios`}
+          </p>
           {loading ? (
             <div className="border border-[#D5D0C5] bg-white divide-y divide-[#D5D0C5]">
               {[0, 1, 2].map((idx) => (
@@ -780,7 +781,7 @@ export default function ClientsTab({
                         </span>
                         {c.dni_cuit && <span>DNI/CUIT: {c.dni_cuit}</span>}
                       </div>
-                      <h3 className="text-base font-serif font-medium text-[#121312] truncate">
+                      <h3 className="text-xl font-serif font-medium text-[#121312] line-clamp-2 break-words">
                         {c.full_name}
                       </h3>
                       <p className="text-xs text-[#5A5852] tabular-nums">

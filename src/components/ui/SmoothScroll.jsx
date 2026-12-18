@@ -7,7 +7,7 @@ import Lenis from "lenis";
 export default function SmoothScroll() {
   const pathname = usePathname() || "/";
   const isDisabledRoute =
-    pathname.startsWith("/admin") || pathname === "/mapa" || pathname.startsWith("/mapa/");
+    pathname.startsWith("/admin") || pathname === "/login" || pathname === "/mapa" || pathname.startsWith("/mapa/");
 
   useEffect(() => {
     if (isDisabledRoute) return undefined;

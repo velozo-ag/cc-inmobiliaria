@@ -248,7 +248,8 @@ export default function Navbar({ properties }) {
                 <span>Cerrar sesión</span>
               </button>
               <Link
-                href="/admin"
+                href="/admin/inmuebles"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#A80038] hover:bg-[#7F002A] text-white text-[11px] font-semibold uppercase tracking-wider transition-colors whitespace-nowrap"
               >
                 <PiSquaresFourLight className="w-3.5 h-3.5 shrink-0" />

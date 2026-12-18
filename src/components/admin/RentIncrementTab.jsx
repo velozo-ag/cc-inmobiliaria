@@ -325,10 +325,10 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
         <div className="space-y-1 pb-4 border-b border-[#D5D0C5]">
           <h2 className="text-xl font-serif font-medium text-[#121312] flex items-center gap-2">
             <PiCalculatorLight className="w-5 h-5 text-[#A80038]" />
-            <span>Actualización real de alquiler</span>
+            <span>Datos del contrato</span>
           </h2>
           <p className="text-xs text-[#5A5852]">
-            Obtiene automáticamente las series oficiales vigentes del BCRA (ICL) e INDEC (IPC) y toma los valores de tus inmuebles en alquiler.
+            Elegí un inmueble o ingresá el alquiler. Podés usar el ICL del BCRA, el IPC del INDEC o un porcentaje propio.
           </p>
         </div>
 
@@ -337,6 +337,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              aria-pressed={mode === "index"}
               onClick={() => setMode("index")}
               className={`h-10 text-xs font-medium border cursor-pointer transition-colors ${
                 mode === "index"
@@ -348,6 +349,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
             </button>
             <button
               type="button"
+              aria-pressed={mode === "percentage"}
               onClick={() => setMode("percentage")}
               className={`h-10 text-xs font-medium border cursor-pointer transition-colors ${
                 mode === "percentage"
@@ -604,10 +606,10 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
         </button>
       </form>
 
-      <div className="lg:col-span-7 space-y-6">
+      <div className="min-w-0 lg:col-span-7 space-y-6" role="region" aria-label="Resultado del ajuste" aria-busy={calculating || fetchingOfficial}>
         {!result ? (
           calcError ? (
-            <div className="border border-[#A80038]/30 bg-[#FCE7EE] p-6 space-y-2">
+            <div role="alert" className="border border-[#A80038]/30 bg-[#FCE7EE] p-6 space-y-2">
               <div className="flex items-start gap-2.5">
                 <PiWarningCircleLight className="w-5 h-5 text-[#A80038] shrink-0 mt-0.5" />
                 <div>
@@ -662,12 +664,12 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
-              <div className="bg-white p-4 space-y-1">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-[#5A5852]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#D5D0C5] border border-[#D5D0C5] [overflow-wrap:anywhere]">
+              <div className="sm:col-span-2 bg-[#121312] text-[#F4F1EA] p-6 space-y-2" role="status">
+                <span className="text-xs font-medium uppercase tracking-wider">
                   Nuevo alquiler
                 </span>
-                <p className="text-xl font-semibold text-[#121312] tabular-nums">
+                <p className="text-3xl xl:text-4xl font-semibold tabular-nums">
                   {formatAmount(newRent, currency)}
                 </p>
               </div>
@@ -676,7 +678,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                   Diferencia ({appliedPct != null ? formatPct(appliedPct) : "ajuste"})
                 </span>
                 <p className="text-xl font-semibold text-[#A80038] tabular-nums">
-                  + {formatAmount(difference, currency)}
+                  {difference > 0 ? "+ " : ""}{formatAmount(difference, currency)}
                 </p>
               </div>
               <div className="bg-white p-4 space-y-1">
@@ -696,7 +698,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
                     Proyección acumulada a variación constante
                   </span>
                   <span className="text-[11px] text-[#5A5852]">
-                    Período 1 = nuevo alquiler vigente; siguientes = estimación compuesta
+                    El primer período muestra el nuevo alquiler. Los siguientes son estimaciones con ajuste compuesto.
                   </span>
                 </div>
                 <table className="w-full text-left border-collapse text-xs tabular-nums">

@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createAdminSearch } from "@/lib/adminSearch";
+
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   PiArrowLeftLight,
   PiArrowRightLight,
@@ -502,7 +505,7 @@ export default function PropertiesTab({
   };
 
   const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const matches = createAdminSearch(search);
     const list = items.filter((item) => {
       const matchStatus = statusFilter === "todas" || item.status === statusFilter;
       const matchType = typeFilter === "todas" || item.property_type === typeFilter;
@@ -516,13 +519,7 @@ export default function PropertiesTab({
         quickScope === "all" ||
         (quickScope === "featured" && item.featured) ||
         (quickScope === "attention" && (w.missingPhotos || w.missingOwner || w.missingCoords));
-      const matchSearch =
-        !q ||
-        (item.code || "").toLowerCase().includes(q) ||
-        (item.title || "").toLowerCase().includes(q) ||
-        (item.neighborhood || "").toLowerCase().includes(q) ||
-        (item.address || "").toLowerCase().includes(q) ||
-        (item.primary_owner?.full_name || "").toLowerCase().includes(q);
+      const matchSearch = matches(item.code, item.title, item.neighborhood, item.address, item.primary_owner?.full_name);
       return matchStatus && matchType && matchOp && matchScope && matchSearch;
     });
 
@@ -836,15 +833,24 @@ export default function PropertiesTab({
     scrollWizardTop();
   };
 
-  const handleWizardKeyDown = (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      if (!saving) {
-        persistProperty();
-      }
-      return;
-    }
+  const saveFromShortcut = useEffectEvent(() => {
+    if (saving || document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+    void persistProperty();
+  });
 
+  useEffect(() => {
+    if (!isActive || mode !== "form") return;
+    function handleSaveShortcut(event) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      if (!event.repeat && !event.isComposing) saveFromShortcut();
+    }
+    const options = { capture: true };
+    window.addEventListener("keydown", handleSaveShortcut, options);
+    return () => window.removeEventListener("keydown", handleSaveShortcut, options);
+  }, [isActive, mode]);
+
+  const handleWizardKeyDown = (e) => {
     if (
       e.key !== "Enter" ||
       e.shiftKey ||
@@ -1718,7 +1724,7 @@ export default function PropertiesTab({
             </div>
           )}
 
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-5 border-b border-[#D5D0C5]">
+          <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 pb-5 border-b border-[#D5D0C5]">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 flex-1">
               <div className="relative lg:col-span-4">
                 <PiMagnifyingGlassLight className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5A5852]" />
@@ -1732,6 +1738,7 @@ export default function PropertiesTab({
                       setSearch("");
                     }
                   }}
+                  aria-label="Buscar código, título, calle o propietario"
                   placeholder="Buscar código, título, calle o propietario"
                   className="w-full h-10 pl-9 pr-9 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"
                 />
@@ -1835,12 +1842,15 @@ export default function PropertiesTab({
             </div>
           </div>
 
+          <p role="status" className="text-sm text-[#5A5852] tabular-nums">
+            {loading ? "Cargando inmuebles..." : `${filteredItems.length} de ${items.length} inmuebles`}
+          </p>
           {loading ? (
             <div role="status" aria-label="Cargando propiedades" className="border border-[#D5D0C5] bg-white divide-y divide-[#D5D0C5]">
               {[0, 1, 2].map((idx) => (
                 <div key={idx} className="p-4 flex items-center gap-4 animate-pulse">
                   <div className="w-24 h-16 bg-[#ECE8DF] shrink-0" />
-                  <div className="flex-1 space-y-2">
+                  <div className="flex-1 min-w-0 space-y-2 [&>div]:max-w-full">
                     <div className="h-3 w-40 bg-[#ECE8DF]" />
                     <div className="h-4 w-72 bg-[#ECE8DF]" />
                     <div className="h-3 w-52 bg-[#ECE8DF]" />
@@ -1924,7 +1934,10 @@ export default function PropertiesTab({
                     <div className="flex items-start gap-4 min-w-0">
                       <div className="w-24 h-16 bg-[#ECE8DF] border border-[#D5D0C5] shrink-0 overflow-hidden flex items-center justify-center">
                         {coverUrl ? (
-                          <img
+                          <Image
+                            unoptimized
+                            width={96}
+                            height={64}
                             src={coverUrl}
                             alt={prop.title}
                             loading="lazy"
@@ -1959,7 +1972,7 @@ export default function PropertiesTab({
                           )}
                         </div>
 
-                        <h3 className="text-base font-serif font-medium text-[#121312] truncate">
+                        <h3 className="text-xl font-serif font-medium text-[#121312] line-clamp-2 break-words">
                           {prop.title}
                         </h3>
 
@@ -2114,6 +2127,10 @@ export default function PropertiesTab({
               )}
             </div>
 
+            <div aria-hidden="true" className="h-1 bg-[#D5D0C5]">
+              <div className="h-full origin-left bg-[#A80038] motion-safe:transition-transform motion-safe:duration-300"
+                style={{ transform: `scaleX(${wizardStep / WIZARD_STEPS.length})` }} />
+            </div>
             <ol
               aria-label="Pasos del asistente de inmueble"
               className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-[#D5D0C5] border border-[#D5D0C5]"
@@ -2128,6 +2145,7 @@ export default function PropertiesTab({
                       type="button"
                       disabled={saving}
                       onClick={() => handleGoToStep(step.id)}
+                      aria-current={isActive ? "step" : undefined}
                       className={`w-full h-full px-3 py-3 text-left flex flex-col justify-between gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
                         isActive
                           ? "bg-[#121312] text-white border-b-2 border-[#A80038]"
@@ -3182,7 +3200,10 @@ export default function PropertiesTab({
                           className="px-3 py-2 flex items-center justify-between gap-3"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <img
+                            <Image
+                              unoptimized
+                              width={48}
+                              height={36}
                               src={entry.previewUrl}
                               alt={entry.file.name}
                               className="w-12 h-9 object-cover border border-[#D5D0C5] bg-[#ECE8DF] shrink-0"
@@ -3266,7 +3287,10 @@ export default function PropertiesTab({
                       className="border border-[#D5D0C5] bg-[#F4F1EA]"
                     >
                       <div className="aspect-[16/10] relative overflow-hidden bg-[#ECE8DF]">
-                        <img
+                        <Image
+                          unoptimized
+                          width={400}
+                          height={250}
                           src={img.url}
                           alt={img.alt_text || form.title}
                           loading="lazy"
@@ -3373,7 +3397,7 @@ export default function PropertiesTab({
                 {wizardStep <= 5
                   ? form.id
                     ? " · Enter guarda · Ctrl+S"
-                    : " · Enter continúa"
+                    : " · Enter continúa · Ctrl+S guarda"
                   : ""}
               </span>
             </div>

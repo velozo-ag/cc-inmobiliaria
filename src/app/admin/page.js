@@ -1,4 +1,5 @@
-import AdminDashboard from "@/components/admin/AdminDashboard";
+import { redirect } from "next/navigation";
+import { adminPageSession } from "@/lib/adminPageSession";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,6 @@ export const metadata = {
   },
 };
 
-export default function AdminPage() {
-  return <AdminDashboard />;
+export default async function AdminPage() {
+  redirect((await adminPageSession()) ? "/admin/inmuebles" : "/login");
 }

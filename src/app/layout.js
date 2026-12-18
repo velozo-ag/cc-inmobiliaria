@@ -158,7 +158,7 @@ export default function RootLayout({ children }) {
         `}</style>
         <script dangerouslySetInnerHTML={{ __html: `
           (() => {
-            if (location.pathname.startsWith('/admin')) return;
+            if (location.pathname.startsWith('/admin') || location.pathname === '/login') return;
             try {
               if (location.pathname !== '/' && sessionStorage.getItem('cc.intro')) return;
               sessionStorage.setItem('cc.intro', '1');
