@@ -6,6 +6,7 @@ const CATEGORY_MAP = {
   lote: "Lotes",
   quinta: "Quintas",
   terreno: "Terrenos",
+  local_comercial: "Locales comerciales",
 };
 
 function formatDots(value) {

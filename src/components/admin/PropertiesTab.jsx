@@ -46,6 +46,7 @@ const PROPERTY_TYPES = [
   { value: "lote", label: "Lote" },
   { value: "quinta", label: "Quinta" },
   { value: "terreno", label: "Terreno" },
+  { value: "local_comercial", label: "Local comercial" },
 ];
 
 const PROPERTY_STATUSES = [
@@ -1957,7 +1958,7 @@ export default function PropertiesTab({
                           >
                             {statusInfo.label}
                           </span>
-                          <span className="capitalize">{prop.property_type}</span>
+                          <span>{PROPERTY_TYPES.find((type) => type.value === prop.property_type)?.label || prop.property_type}</span>
                           {prop.featured && (
                             <span className="inline-flex items-center gap-1 text-[#A37C32] font-medium">
                               <PiStarFill className="w-3 h-3" />

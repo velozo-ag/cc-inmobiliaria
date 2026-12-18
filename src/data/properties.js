@@ -41,7 +41,7 @@ export const SITE_CONFIG = {
       operationLabel: "Operación",
       operationOptions: ["Todas", "Venta", "Alquiler", "Venta y Alquiler"],
       field1Label: "Tipología",
-      field1Options: ["Todas", "Departamentos", "Casas", "Lotes", "Quintas", "Terrenos"],
+      field1Options: ["Todas", "Departamentos", "Casas", "Lotes", "Quintas", "Terrenos", "Locales comerciales"],
       field2Label: "Zona",
       field2Options: ["Todas", "B° Libertad / La Cruz", "B° San Martín / 3 de Abril"],
       field3Label: "Rango USD",

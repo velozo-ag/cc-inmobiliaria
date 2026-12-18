@@ -17,7 +17,7 @@ import {
 } from "react-icons/pi";
 import { sanitizeFloorplan } from "@/components/admin/FloorplanBuilder";
 
-const VALID_TYPES = new Set(["casa", "departamento", "lote", "quinta", "terreno"]);
+const VALID_TYPES = new Set(["casa", "departamento", "lote", "quinta", "terreno", "local_comercial"]);
 const VALID_STATUSES = new Set([
   "borrador",
   "publicada",
@@ -196,6 +196,7 @@ function normalizePropertyType(raw) {
   if (val === "lotes") return "lote";
   if (val === "quintas") return "quinta";
   if (val === "terrenos") return "terreno";
+  if (val === "local comercial" || val === "locales comerciales") return "local_comercial";
   return val;
 }
 
@@ -344,7 +345,7 @@ function buildNormalizedEntry(raw, idx, autoCode, usedCodes) {
 
   const propertyType = normalizePropertyType(raw.property_type);
   if (!VALID_TYPES.has(propertyType)) {
-    errors.push("property_type debe ser casa, departamento, lote, quinta o terreno");
+    errors.push("property_type debe ser casa, departamento, lote, quinta, terreno o local_comercial");
   }
 
   const status = String(raw.status || "borrador")

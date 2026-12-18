@@ -55,7 +55,7 @@ function getPropertySchemaType(category, propertyType) {
   if (raw.includes("casa")) return "SingleFamilyResidence";
   if (raw.includes("departamento") || raw.includes("depto")) return "Apartment";
   if (raw.includes("quinta")) return "Residence";
-  if (raw.includes("lote") || raw.includes("terreno")) return "Place";
+  if (raw.includes("lote") || raw.includes("terreno") || raw.includes("local comercial") || raw === "local_comercial") return "Place";
   return "Residence";
 }
 

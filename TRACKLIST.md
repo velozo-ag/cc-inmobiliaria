@@ -57,6 +57,7 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 
 ## Fase 3 - Operaciones multiples y nuevas tipologias
 - [x] **3.1** Soportar operaciones `Venta`, `Alquiler` y **Venta y Alquiler al mismo tiempo** en buscador del hero, `CatalogClient.jsx`, `HomeShowcase.jsx`, `PropertyGallery.jsx` y `LocationMap3D.jsx` (`getOperationLabel`, `matchesOperationFilter` en `properties.js`)
+- [x] Admitir `local_comercial` en admin, importador JSON y catalogo.
 - [x] **3.2** Ampliar tipologias / categorias en filtros y tasaciones a: `Casas`, `Departamentos`, `Lotes`, `Quintas` y `Terrenos`
 
 ## Fase 4 - Integracion con Backend Go y modulos futuros
