@@ -37,6 +37,7 @@ function decode(raw) {
 export function useSavedItems(properties) {
   const saved = useSaved();
   return useMemo(() => {
+    if (!saved.size || !Array.isArray(properties)) return [];
     const available = new Map(properties.map((item) => [item.slug, item]));
     return [...saved].reverse().map((slug) => available.get(slug)).filter(Boolean);
   }, [properties, saved]);

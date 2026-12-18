@@ -313,7 +313,7 @@ export default function Navbar({ properties }) {
         </div>
 
         <div className="md:justify-self-end flex items-center gap-2 lg:gap-4 shrink-0">
-          <SavedDrawer properties={properties} lightText={lightText} />
+          {Array.isArray(properties) && <SavedDrawer properties={properties} lightText={lightText} />}
           <a
           href={whatsappUrl}
           target="_blank"
