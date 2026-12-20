@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import {
   PiArrowsOutSimpleLight,
   PiCaretLeftLight,
@@ -292,7 +292,8 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
     <>
       <div className="mb-10 sm:mb-14 space-y-2.5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:items-stretch">
-          <div className="lg:col-span-8 relative aspect-[16/10] overflow-hidden bg-[#ECE8DF] group">
+          <div className="lg:col-span-8 relative w-full min-w-0 overflow-hidden bg-[#ECE8DF] group">
+            <div aria-hidden="true" className="w-full pt-[62.5%]" />
             <span
               className={`pointer-events-none absolute top-3 left-3 z-20 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] ${getOperationBadgeClass(
                 item
@@ -306,7 +307,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
               onScroll={handleMainScroll}
               onTouchStart={handleInlineTouchStart}
               onTouchEnd={handleInlineTouchEnd}
-              className="w-full h-full flex gallery-inline-track"
+              className="absolute inset-0 flex gallery-inline-track"
             >
               {images.map((imgUrl, idx) => (
                 <button
@@ -322,7 +323,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                     alt={`${title} vista ${idx + 1}`}
                     fill
                     priority={idx === 0}
-                    loading={idx === 0 ? "eager" : "lazy"}
+                    loading={idx === 0 || idx === safeActiveIndex ? "eager" : "lazy"}
                     quality={90}
                     className="object-cover"
                     sizes="(max-width: 1024px) 100vw, 66vw"
