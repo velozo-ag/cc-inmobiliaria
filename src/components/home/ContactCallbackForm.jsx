@@ -22,12 +22,7 @@ export default function ContactCallbackForm({ dark = false }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
-      <label
-        htmlFor="contact-callback-phone"
-        className={`block text-xs font-medium ${dark ? "text-white/85" : "text-[#5A5852]"}`}
-      >
-        O dejá tu número y te llamamos
-      </label>
+      <label htmlFor="contact-callback-phone" className="sr-only">tu número</label>
       <div
         className={`flex flex-col sm:flex-row border transition-colors ${
           dark
@@ -44,6 +39,8 @@ export default function ContactCallbackForm({ dark = false }) {
           <input
             id="contact-callback-phone"
             type="tel"
+            autoComplete="tel"
+            required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Ej: 3794 60-2943"

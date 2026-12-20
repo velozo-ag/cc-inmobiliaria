@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  PiClockLight,
+  PiEnvelopeSimpleLight,
   PiMapPinLight,
   PiPhoneLight,
   PiStarFill,
@@ -89,11 +89,15 @@ export default function Footer() {
           <div className="space-y-2.5 text-white/75">
             <p className="flex items-center gap-2">
               <PiMapPinLight className="w-4 h-4 shrink-0 text-white/85" />
-              <a href={`https://www.google.com/maps/search/?api=1&query=${SITE_CONFIG.officeCoords.lat},${SITE_CONFIG.officeCoords.lng}`}
+              <a href="https://maps.app.goo.gl/zXp5H6isDF6VxoJ87"
                 target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 decoration-white/40 hover:decoration-white">
                 {SITE_CONFIG.addressDisplay}
               </a>
             </p>
+            <a href="mailto:ccinmobiliaria.arg@gmail.com" className="flex items-center gap-2 break-all hover:underline">
+              <PiEnvelopeSimpleLight className="w-4 h-4 shrink-0" />
+              ccinmobiliaria.arg@gmail.com
+            </a>
             <div className="flex items-start gap-2 tabular-nums">
               <PiPhoneLight className="w-4 h-4 shrink-0 mt-0.5 text-white/85" />
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -106,10 +110,6 @@ export default function Footer() {
                 </a>
               </div>
             </div>
-            <p className="flex items-center gap-2 text-xs text-white/65">
-              <PiClockLight className="w-4 h-4 shrink-0 text-white/75" />
-              <span>{SITE_CONFIG.officeHours}</span>
-            </p>
           </div>
           <div className="pt-2">
             <a

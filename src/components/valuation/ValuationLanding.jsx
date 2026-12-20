@@ -38,11 +38,14 @@ export default async function ValuationLanding() {
               </div>
 
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
-                Tasaciones serias en Corrientes Capital con criterio real de mercado.
+                {SITE_CONFIG.valuation.title}
               </h1>
 
               <p className="text-base text-[#5A5852] leading-relaxed max-w-[52ch]">
-                Tasar bien desde el primer día evita meses sin consultas. Combinamos auditoría documental previa, fotografía editorial limpia y presentación directa para casas, departamentos, lotes, quintas y terrenos.
+                {SITE_CONFIG.valuation.intro}
+              </p>
+              <p className="text-base text-[#5A5852] leading-relaxed max-w-[52ch]">
+                {SITE_CONFIG.valuation.description}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#D5D0C5] text-xs">
@@ -58,7 +61,7 @@ export default async function ValuationLanding() {
                     <PiClockLight className="w-4 h-4 text-[var(--brand-accent)]" />
                     Respuesta ágil
                   </span>
-                  <p className="text-[#5A5852]">Informe comparativo inicial en 24 horas hábiles.</p>
+                  <p className="text-[#5A5852]">Coordinamos la visita a tu propiedad</p>
                 </div>
                 <div className="space-y-1">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">

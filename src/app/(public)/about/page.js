@@ -1,3 +1,6 @@
+import ContactCallbackForm from "@/components/home/ContactCallbackForm";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -37,9 +40,8 @@ const HIGHLIGHT_ICONS = {
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
-  const addressDisplay = tenant.addressDisplay || SITE_CONFIG.addressDisplay;
   const title = "Nosotros · Corredora Inmobiliaria MP 20";
-  const description = `Conocé ${brandName} (MP 20) en Corrientes Capital. Compra, venta, alquiler y tasaciones de propiedades con atención directa en ${addressDisplay}.`;
+  const description = brandName === SITE_CONFIG.brandName ? SITE_CONFIG.about.introduction : SITE_CONFIG.hero.subtitle;
   const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
   return {
@@ -123,7 +125,7 @@ export default async function AboutPage() {
     {
       title: "Mapa de propiedades",
       description:
-        "Mapa callejero de propiedades en Corrientes Capital para comparar ubicaciones, valores en USD y cercanía a nuestra oficina en Don Bosco 1180.",
+        "Mapa para comparar propiedades disponibles, ubicaciones y valores.",
       href: "/mapa",
       cta: "Abrir mapa de propiedades",
     },
@@ -148,19 +150,28 @@ export default async function AboutPage() {
                 <span className="text-[#121312]">Nosotros</span>
               </div>
 
-              <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-                <span aria-hidden="true" className="w-5 h-0.5 bg-[var(--brand-accent)] shrink-0" />
-                <span>{isDefaultBrand ? SITE_CONFIG.brandTagline : brandName}</span>
-              </p>
-
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
-                Compra, venta, alquiler y tasaciones en Corrientes Capital.
+                {isDefaultBrand ? SITE_CONFIG.about.experience : brandName}
               </h1>
 
-              <p className="text-base text-[#5A5852] leading-relaxed max-w-[54ch]">
-                En {brandName} acompañamos operaciones de compra, venta, alquiler y tasaciones en{" "}
-                {SITE_CONFIG.locationLabel}. {SITE_CONFIG.hero.subtitle}
-              </p>
+              {isDefaultBrand ? (
+                <>
+                  <p className="text-base text-[#5A5852] leading-relaxed max-w-[54ch]">
+                    Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital. Confianza, compromiso y atención personalizada. Asociados a la{" "}
+                    <a className="underline underline-offset-4" href={SITE_CONFIG.about.chamber} target="_blank" rel="noopener noreferrer">Cámara Inmobiliaria de la Provincia de Corrientes</a>{" y al "}
+                    <a className="underline underline-offset-4" href={SITE_CONFIG.about.college} target="_blank" rel="noopener noreferrer">Colegio Público de Martilleros y Corredores de la Provincia de Corrientes</a>.
+                  </p>
+                  <div className="flex items-center gap-5">
+                    {existsSync(path.join(process.cwd(), "public/images/nosotros/duenos.jpg")) && (
+                      <Image src="/images/nosotros/duenos.jpg" alt="Los dueños de CC Inmobiliaria"
+                        width={144} height={144} className="size-28 sm:size-36 rounded-full object-cover" />
+                    )}
+                    <a href={SITE_CONFIG.about.profile} target="_blank" rel="noopener noreferrer">
+                      <Image src={SITE_CONFIG.logoUrl} alt={brandName} width={104} height={80} className="w-24 h-auto" />
+                    </a>
+                  </div>
+                </>
+              ) : <p>{SITE_CONFIG.hero.subtitle}</p>}
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
@@ -196,8 +207,8 @@ export default async function AboutPage() {
             <div className="lg:col-span-6 space-y-5">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#ECE8DF] border border-[#D5D0C5]">
                 <Image
-                  src={SITE_CONFIG.hero.image}
-                  alt={`${brandName} - ${SITE_CONFIG.hero.featuredCaption}`}
+                  src="/images/hero/heroc.png"
+                  alt="Costanera de Corrientes y río Paraná al atardecer"
                   fill
                   priority
                   quality={85}
@@ -230,7 +241,7 @@ export default async function AboutPage() {
                     <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
                     <span>Horario de atención</span>
                   </dt>
-                  <dd className="text-[#5A5852]">{SITE_CONFIG.officeHours}</dd>
+                  <dd className="text-[#5A5852]">Agendá con nosotros</dd>
                 </div>
 
                 <div className="bg-[#F4F1EA] p-4 space-y-1">
@@ -302,14 +313,15 @@ export default async function AboutPage() {
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <Reveal className="lg:col-span-5 space-y-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-                {SITE_CONFIG.highlightsSection.eyebrow}
+                COMERCIALIZACIÓN INMOBILIARIA
               </p>
               <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
-                {SITE_CONFIG.highlightsSection.title}
+                ¿Buscás vender ó alquilar tu propiedad?
               </h2>
               <p className="text-sm sm:text-base text-[#5A5852] leading-relaxed max-w-[44ch]">
-                {SITE_CONFIG.highlightsSection.subtitle}
+                Llamanos, escribinos por WhatsApp ó deja tu número y te contactamos.
               </p>
+              <ContactCallbackForm />
               <div className="pt-2">
                 <Link
                   href="/tasacion"
@@ -348,7 +360,7 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
-                Operaciones y tipologías
+                OPERACIONES
               </p>
               <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 {SITE_CONFIG.catalogTitle}
@@ -472,11 +484,11 @@ export default async function AboutPage() {
               </p>
 
               <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
-                {SITE_CONFIG.ctaBanner.title}
+                Contactanos
               </h2>
 
               <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-[48ch]">
-                {SITE_CONFIG.ctaBanner.description}
+                Para coordinar visitas ó solicitar tasaciones.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -534,13 +546,6 @@ export default async function AboutPage() {
                 <PiPhoneLight className="w-5 h-5 text-[var(--brand-accent)] shrink-0 mt-1" />
               </div>
 
-              <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <span className="text-xs uppercase tracking-wider text-white/55">Horario</span>
-                  <p className="text-white/85">{SITE_CONFIG.officeHours}</p>
-                </div>
-                <PiClockLight className="w-5 h-5 text-[var(--brand-accent)] shrink-0 mt-1" />
-              </div>
             </div>
           </div>
         </section>

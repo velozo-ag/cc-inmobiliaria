@@ -12,7 +12,18 @@ export const SITE_CONFIG = {
   ],
   addressDisplay: "Don Bosco 1180, Corrientes Capital",
   officeCoords: { lat: -27.4697304, lng: -58.8495903 },
-  officeHours: "Lunes a viernes de 9:00 a 13:00 y 17:00 a 20:00 hs",
+  about: {
+    experience: "+30 Años de experiencia en el rubro inmobiliario",
+    introduction: "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital. Confianza, compromiso y atención personalizada. Asociados a la Cámara Inmobiliaria de la Provincia de Corrientes y al Colegio Público de Martilleros y Corredores de la Provincia de Corrientes.",
+    chamber: "https://camarainmobiliariacorrientes.com.ar",
+    college: "https://www.colegiomyc.com/",
+    profile: "https://portal.camarainmobiliariacorrientes.com.ar/inmobiliaria/cc-inmobiliaria-sl60hxefa3",
+  },
+  valuation: {
+    title: "Tasaciones serias y acordes al mercado",
+    intro: "Una tasación precisa desde el primer día ayuda a posicionar tu propiedad en el mercado y evita meses sin consultas.",
+    description: "Estamos comprometidos con brindarte una valuación profesional y fundamentada, que refleje las características de tu propiedad y las condiciones del mercado.",
+  },
   googleRating: "4.0",
   googleReviewsCount: "1",
   logoUrl: "/images/logo/logo_negro.png",
@@ -29,9 +40,10 @@ export const SITE_CONFIG = {
   detailCtaLabel: "Abrir ficha técnica",
   hero: {
     eyebrow: "Corrientes Capital · Don Bosco 1180",
-    titleMain: "Compra, venta y alquiler de propiedades en Corrientes Capital.",
+    titleMain: "Tu Confianza, nuestro mayor Capital",
     subtitle:
-      "Casas, departamentos, lotes, quintas y terrenos. Tasaciones reales y acompañamiento directo hasta la firma.",
+      "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital.",
+    description: "Asesoramiento profesional en cada etapa, tasaciones serias y acordes al mercado, acompañamiento personalizado hasta la firma.",
     image: "/images/hero/hero_poster_1080p.jpg",
     videoDesktopUrl: "/images/hero/hero_loop_1080p.mp4",
     videoMobileUrl: "/images/hero/hero_loop_720p.mp4",
@@ -51,7 +63,7 @@ export const SITE_CONFIG = {
   },
   highlightsSection: {
     eyebrow: "Criterio MP 20",
-    title: "Comercialización directa con respaldo registral y lectura real de mercado",
+    title: "Comercialización segura con respaldo registral y lectura real de mercado",
     subtitle:
       "Acompañamos operaciones de compra, venta, alquiler y tasaciones en Corrientes Capital con documentación verificada.",
     valuationCtaLabel: "Solicitar tasación MP 20",
@@ -82,7 +94,7 @@ export const SITE_CONFIG = {
     badge: "Corrientes Capital · Don Bosco 1180",
     title: "¿Buscás vender, comprar o alquilar?",
     description:
-      "Atención directa en oficina, por teléfono o WhatsApp para coordinar visitas y tasaciones.",
+      "Llamanos, escribinos por WhatsApp o dejá tu número y te contactamos.",
     buttonLabel: "Escribir por WhatsApp",
     image: "/images/unidades/depto_madariaga_900_3_dorm_cochera/principal_16x10.jpg",
   },
@@ -156,7 +168,7 @@ export const FAQS = [
   {
     question: "Qué documentación se necesita para vender una propiedad",
     answer:
-      "Escritura original, planos aprobados si corresponden, DNI de titulares y últimas boletas de impuestos y expensas. Te acompañamos en todo el relevamiento previo sin costo.",
+      "Escritura o Título de Propiedad, DNI de todos los titulares, Últimas boletas de impuestos y servicios, Planos de mensura y/o edificación (si dispone).",
   },
 ];
 
@@ -165,19 +177,19 @@ export const VALUATION_PHASES = [
     phase: "Fase 1",
     title: "Relevamiento documental y valor real de cierre",
     description:
-      "Evaluamos títulos, planos, expensas y operaciones recientes en tu corredor urbano para definir un valor de salida acorde al mercado en menos de 24 horas.",
+      "Evaluamos títulos, planos, expensas y operaciones recientes en tu corredor urbano para definir un valor de salida acorde al mercado.",
   },
   {
     phase: "Fase 2",
     title: "Presentación cuidada y difusión directa",
     description:
-      "Fotografía luminosa, ficha técnica completa y presentación directa a interesados que buscan en esa zona.",
+      "Realización de book inmobiliario, ficha técnica completa y presentación directa a interesados que buscan en esa zona.",
   },
   {
     phase: "Fase 3",
     title: "Visitas filtradas, negociación y escritura",
     description:
-      "Coordinamos visitas presenciales o por videollamada solo con interesados reales y acompañamos toda la negociación junto a escribanía hasta la entrega de llaves.",
+      "Coordinamos visitas presenciales o por videollamada solo con interesados reales y acompañamos el proceso hasta la entrega de posesión.",
   },
 ];
 

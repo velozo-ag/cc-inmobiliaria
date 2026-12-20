@@ -35,8 +35,7 @@ export async function generateMetadata() {
 
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const defaultTitle = `Inmobiliaria en Corrientes Capital | ${brandName}`;
-  const defaultDescription =
-    "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.";
+  const defaultDescription = SITE_CONFIG.hero.subtitle;
   const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
   let metadataBase;

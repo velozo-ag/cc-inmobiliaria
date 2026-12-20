@@ -62,7 +62,7 @@ export default function ValuationFunnelForm() {
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#D5D0C5] pb-4">
         <div className="space-y-1 min-w-0">
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
-            Tasación MP 20 en 24 horas
+            Comenzá tu tasación
           </span>
           <h2 className="text-xl sm:text-2xl font-sans font-medium text-[#121312]">
             {step === 1 ? "Ubicación de tu propiedad" : "Cómo preferís recibir tu informe"}

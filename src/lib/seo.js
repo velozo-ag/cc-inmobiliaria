@@ -177,20 +177,7 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
       longitude: SITE_CONFIG.officeCoords.lng,
     },
     areaServed,
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "09:00",
-        closes: "13:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "17:00",
-        closes: "20:00",
-      },
-    ],
+    ...(isDefaultBrand ? { sameAs: [SITE_CONFIG.about.profile] } : {}),
     priceRange: "USD 55.000 - USD 200.000",
     knowsAbout: [
       "Compra y venta de propiedades en Corrientes Capital",
@@ -242,7 +229,7 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     url: `${origin}/`,
     name: `Inmobiliaria en Corrientes Capital | ${tenant.brandName}`,
     description:
-      "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.",
+      SITE_CONFIG.hero.subtitle,
     inLanguage: "es-AR",
     isPartOf: { "@id": websiteId },
     about: { "@id": orgId },
@@ -269,12 +256,12 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     },
     {
       name: "Tasaciones MP 20",
-      description: "Tasación profesional en 24 horas basada en cierres reales de mercado.",
+      description: SITE_CONFIG.valuation.description,
       url: `${origin}/tasacion`,
     },
     {
       name: "Sobre CC Inmobiliaria",
-      description: "Corredora Inmobiliaria MP 20, propiedades, criterio de trabajo y oficina en Don Bosco 1180.",
+      description: tenant.brandName === SITE_CONFIG.brandName ? SITE_CONFIG.about.introduction : SITE_CONFIG.hero.subtitle,
       url: `${origin}/about`,
     },
     {
@@ -384,7 +371,7 @@ export function buildAboutGraph(origin, tenant = SITE_CONFIG, properties = []) {
       {
         ...buildCompactOrganizationNode(origin, tenant),
         description:
-          "Corredora Inmobiliaria MP 20 en Corrientes Capital. Compra, venta, alquiler y tasaciones de propiedades con respaldo registral y acompañamiento hasta la firma.",
+          tenant.brandName === SITE_CONFIG.brandName ? SITE_CONFIG.about.introduction : SITE_CONFIG.hero.subtitle,
         foundingLocation: {
           "@type": "Place",
           name: "Corrientes Capital, Provincia de Corrientes, Argentina",
@@ -397,7 +384,7 @@ export function buildAboutGraph(origin, tenant = SITE_CONFIG, properties = []) {
         url: aboutUrl,
         name: `Sobre ${tenant.brandName} | Corredora Inmobiliaria MP 20`,
         description:
-          "Información institucional, matrícula MP 20, propiedades, barrios y oficina comercial de CC Inmobiliaria en Don Bosco 1180, Corrientes Capital.",
+          tenant.brandName === SITE_CONFIG.brandName ? SITE_CONFIG.about.introduction : SITE_CONFIG.hero.subtitle,
         inLanguage: "es-AR",
         isPartOf: { "@id": `${origin}/#website` },
         about: { "@id": orgId },
@@ -453,7 +440,7 @@ export function buildValuationGraph(origin, tenant = SITE_CONFIG) {
         name: "Tasaciones Inmobiliarias MP 20 en Corrientes Capital",
         serviceType: "Tasación inmobiliaria profesional",
         description:
-          "Tasación inmobiliaria en 24 horas hábiles en Corrientes Capital con comparables reales de cierre, auditoría documental y estrategia de comercialización.",
+          SITE_CONFIG.valuation.description,
         url: valuationUrl,
         provider: { "@id": `${origin}/#organization` },
         areaServed: {

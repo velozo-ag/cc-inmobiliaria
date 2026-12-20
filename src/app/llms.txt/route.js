@@ -28,7 +28,6 @@ export async function GET() {
     `- Dirección: ${tenant.addressDisplay || SITE_CONFIG.addressDisplay}`,
     `- Teléfonos: ${phonesText}`,
     `- WhatsApp: +${tenant.whatsappNumber || SITE_CONFIG.whatsappNumber}`,
-    `- Horario de atención: ${SITE_CONFIG.officeHours}`,
     "- Cobertura: Corrientes Capital (Provincia de Corrientes, Argentina)",
     ...(isDefaultBrand
       ? [
@@ -41,9 +40,9 @@ export async function GET() {
     `- [Propiedades en Corrientes Capital](${origin}/catalogo): Catálogo completo filtrable por operación, tipología, barrio y rango en USD.`,
     `- [Propiedades en Venta](${origin}/catalogo?operacion=Venta): Casas, departamentos, lotes, quintas y terrenos en venta.`,
     `- [Propiedades en Alquiler](${origin}/catalogo?operacion=Alquiler): Unidades disponibles para alquiler.`,
-    `- [Mapa interactivo de propiedades](${origin}/mapa): Ubicación callejera exacta en Corrientes Capital.`,
-    `- [Tasaciones MP 20](${origin}/tasacion): Tasación profesional en 24 horas hábiles basada en valores reales de cierre y auditoría documental.`,
-    `- [Sobre CC Inmobiliaria](${origin}/about): Corredora Inmobiliaria MP 20, propiedades, criterio de trabajo y oficina en Don Bosco 1180.`,
+    `- [Mapa interactivo de propiedades](${origin}/mapa): Mapa para comparar propiedades disponibles, ubicaciones y valores.`,
+    `- [Tasaciones MP 20](${origin}/tasacion): ${SITE_CONFIG.valuation.description}`,
+    `- [Sobre CC Inmobiliaria](${origin}/about): ${isDefaultBrand ? SITE_CONFIG.about.introduction : SITE_CONFIG.hero.subtitle}`,
     "",
     "## Barrios y corredores frecuentes",
     ...NEIGHBORHOODS.map(

@@ -8,9 +8,8 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
-  const title = "Tasaciones y Venta de Propiedades MP 20 en Corrientes Capital";
-  const description =
-    "Tasación profesional en 24 horas en Corrientes Capital basada en cierres reales en USD, auditoría documental y estrategia de lanzamiento.";
+  const title = SITE_CONFIG.valuation.title;
+  const description = SITE_CONFIG.valuation.description;
   const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
   return {

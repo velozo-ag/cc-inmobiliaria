@@ -1,9 +1,9 @@
+import ContactCallbackForm from "@/components/home/ContactCallbackForm";
 import Image from "next/image";
 import Link from "next/link";
 import {
   PiArrowUpRight,
   PiBuildingsLight,
-  PiClockLight,
   PiHandshakeLight,
   PiMapPinLight,
   PiPhoneLight,
@@ -30,8 +30,7 @@ export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const title = `Inmobiliaria en Corrientes Capital | ${brandName}`;
-  const description =
-    "Compra, venta, alquiler y tasaciones MP 20 en Corrientes Capital. Casas, departamentos, lotes y quintas con atención directa en Don Bosco 1180.";
+  const description = SITE_CONFIG.hero.subtitle;
   const ogImageUrl = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
   return {
@@ -110,19 +109,20 @@ export default async function HomePage() {
           />
 
           <div className="relative z-10 max-w-7xl w-full mx-auto px-4 space-y-6 sm:space-y-8">
-            <div className="max-w-3xl space-y-3.5">
+            <div className="max-w-4xl space-y-3.5">
               <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/80">
                 <span aria-hidden="true" className="w-5 h-0.5 bg-[var(--brand-accent)] shrink-0" />
                 <span>{hero.eyebrow}</span>
               </p>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-sans font-medium tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-sans font-bold tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
                 {hero.titleMain}
               </h1>
 
-              <p className="text-sm sm:text-base md:text-lg text-white/85 max-w-[54ch] leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]">
-                {hero.subtitle}
-              </p>
+              <div className="space-y-1 text-sm sm:text-base md:text-lg text-white/85 max-w-[64ch] leading-snug [text-shadow:0_1px_12px_rgba(0,0,0,0.45)]">
+                <p>{hero.subtitle}</p>
+                <p>{hero.description}</p>
+              </div>
             </div>
 
             <form
@@ -220,7 +220,7 @@ export default async function HomePage() {
                 href="/tasacion"
                 className="inline-flex items-center gap-2 px-4 py-2.5 border border-white/35 bg-[#121312]/50 hover:bg-white hover:text-[#121312] text-white text-xs font-medium transition-colors"
               >
-                <span>Solicitar tasación</span>
+                <span>¿Querés vender o alquilar? Pedí una tasación</span>
                 <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
               <Link
@@ -239,6 +239,13 @@ export default async function HomePage() {
                 <PiWhatsappLogoLight className="w-4 h-4 shrink-0" />
                 <span className="tabular-nums">WhatsApp {SITE_CONFIG.phoneDisplay}</span>
               </a>
+              <a
+                href={SITE_CONFIG.phones[1].href}
+                className="inline-flex items-center gap-2 px-2 py-2.5 text-xs font-medium text-white/85 hover:text-white tabular-nums"
+              >
+                <PiPhoneLight className="w-4 h-4 shrink-0" />
+                {SITE_CONFIG.secondaryPhoneDisplay}
+              </a>
             </div>
           </div>
         </section>
@@ -254,7 +261,7 @@ export default async function HomePage() {
               Ubicación de propiedades en Corrientes Capital
             </h2>
             <p className="text-sm md:text-base text-[#5A5852] leading-relaxed">
-              Filtrá por barrio sobre el mapa callejero para comparar ubicaciones, valores y cercanía a nuestra oficina en Don Bosco 1180.
+              Filtrá por barrio sobre el mapa para comparar ubicaciones y valores.
             </p>
           </Reveal>
 
@@ -423,10 +430,7 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <p className="flex items-center gap-2 text-xs text-white/75">
-                <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                <span>{SITE_CONFIG.officeHours}</span>
-              </p>
+              <ContactCallbackForm dark />
             </Reveal>
           </div>
         </section>
