@@ -409,7 +409,7 @@ export default function PropertyFloorplan({ item, onOpenPhoto }) {
                   <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
                     {KIND_STYLES[activeRoom.kind]?.label || "Ambiente"}
                   </span>
-                  <h4 className="text-lg font-serif font-medium text-[#121312]">
+                  <h4 className="text-lg font-sans font-medium text-[#121312]">
                     {activeRoom.label}
                   </h4>
                   <p className="text-xs text-[#5A5852] leading-relaxed">{activeRoom.detail}</p>

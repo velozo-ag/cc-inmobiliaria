@@ -323,7 +323,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
         className="lg:col-span-5 border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5"
       >
         <div className="space-y-1 pb-4 border-b border-[#D5D0C5]">
-          <h2 className="text-xl font-serif font-medium text-[#121312] flex items-center gap-2">
+          <h2 className="text-xl font-sans font-medium text-[#121312] flex items-center gap-2">
             <PiCalculatorLight className="w-5 h-5 text-[#A80038]" />
             <span>Datos del contrato</span>
           </h2>
@@ -621,7 +621,7 @@ export default function RentIncrementTab({ onAuthExpired, onNotify }) {
           ) : (
             <div className="border border-[#D5D0C5] bg-white p-8 text-center space-y-2">
               <PiCalculatorLight className="w-7 h-7 mx-auto text-[#5A5852]" />
-              <p className="text-base font-serif font-medium text-[#121312]">
+              <p className="text-base font-sans font-medium text-[#121312]">
                 {fetchingOfficial
                   ? "Obteniendo índices oficiales reales..."
                   : !baseAmount

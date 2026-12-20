@@ -364,7 +364,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
         </div>
       ) : filteredItems.length === 0 ? (
         <div key="view-empty" className="animate-view-enter py-16 text-center space-y-4 border-b border-[#D5D0C5]">
-          <p className="text-2xl font-serif font-medium">
+          <p className="text-2xl font-sans font-medium">
             No hay {SITE_CONFIG.unitPlural.toLowerCase()} que coincidan con esa combinación
           </p>
           <p className="text-sm text-[#5A5852] max-w-md mx-auto">
@@ -430,7 +430,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                     </p>
 
                     <Link href={`/${item.slug}`} className="block">
-                      <h2 className="text-2xl font-serif font-medium tracking-tight leading-snug line-clamp-2 md:min-h-[2.6em] group-hover:underline">
+                      <h2 className="text-2xl font-sans font-medium tracking-tight leading-snug line-clamp-2 md:min-h-[2.6em] group-hover:underline">
                         {item.title}
                       </h2>
                     </Link>
@@ -493,7 +493,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
               Búsqueda personalizada
             </span>
-            <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight">
+            <h2 className="text-2xl md:text-3xl font-sans font-medium tracking-tight">
               ¿Buscás otra propiedad?
             </h2>
             <p className="text-sm text-[#5A5852] leading-relaxed">

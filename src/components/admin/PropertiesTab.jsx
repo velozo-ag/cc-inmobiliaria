@@ -1653,7 +1653,7 @@ export default function PropertiesTab({
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5A5852]">
                   Total en cartera
                 </span>
-                <span className="mt-1 block text-2xl font-serif font-medium text-[#121312] tabular-nums">
+                <span className="mt-1 block text-2xl font-sans font-medium text-[#121312] tabular-nums">
                   {stats.total}
                 </span>
               </button>
@@ -1673,7 +1673,7 @@ export default function PropertiesTab({
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5A5852]">
                   Publicadas
                 </span>
-                <span className="mt-1 block text-2xl font-serif font-medium text-[#A80038] tabular-nums">
+                <span className="mt-1 block text-2xl font-sans font-medium text-[#A80038] tabular-nums">
                   {stats.published}
                 </span>
               </button>
@@ -1693,7 +1693,7 @@ export default function PropertiesTab({
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5A5852]">
                   Destacadas
                 </span>
-                <span className="mt-1 block text-2xl font-serif font-medium text-[#825F1E] tabular-nums">
+                <span className="mt-1 block text-2xl font-sans font-medium text-[#825F1E] tabular-nums">
                   {stats.featured}
                 </span>
               </button>
@@ -1713,7 +1713,7 @@ export default function PropertiesTab({
                 <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#5A5852]">
                   Fichas incompletas
                 </span>
-                <span className="mt-1 flex items-center gap-2 text-2xl font-serif font-medium text-[#121312] tabular-nums">
+                <span className="mt-1 flex items-center gap-2 text-2xl font-sans font-medium text-[#121312] tabular-nums">
                   <span>{stats.attention}</span>
                   {stats.attention > 0 && (
                     <span className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#A80038]">
@@ -1874,7 +1874,7 @@ export default function PropertiesTab({
             <div className="p-10 border border-[#D5D0C5] bg-white text-center space-y-3">
               <PiBuildingsLight className="w-8 h-8 mx-auto text-[#5A5852]" />
               <div className="space-y-1">
-                <p className="text-base font-serif font-medium text-[#121312]">
+                <p className="text-base font-sans font-medium text-[#121312]">
                   {items.length === 0
                     ? "Todavía no cargaste inmuebles"
                     : "No hay inmuebles que coincidan con el filtro"}
@@ -1973,7 +1973,7 @@ export default function PropertiesTab({
                           )}
                         </div>
 
-                        <h3 className="text-xl font-serif font-medium text-[#121312] line-clamp-2 break-words">
+                        <h3 className="text-xl font-sans font-medium text-[#121312] line-clamp-2 break-words">
                           {prop.title}
                         </h3>
 
@@ -2107,7 +2107,7 @@ export default function PropertiesTab({
                   {form.id ? `Editando ${form.code || "inmueble"}` : "Alta paso a paso"} · Paso{" "}
                   {wizardStep} de {WIZARD_STEPS.length}
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-[#121312]">
+                <h2 className="text-2xl sm:text-3xl font-sans font-medium tracking-tight text-[#121312]">
                   {WIZARD_STEPS[wizardStep - 1]?.title}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5A5852]">
@@ -2864,7 +2864,7 @@ export default function PropertiesTab({
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-base font-serif font-medium text-[#121312]">
+                      <h3 className="text-base font-sans font-medium text-[#121312]">
                         Propietarios asociados (opcional)
                       </h3>
                       <p className="text-xs text-[#5A5852]">
@@ -2984,7 +2984,7 @@ export default function PropertiesTab({
               ) : (
                 <div className="space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-lg font-serif font-medium text-[#121312]">
+                    <h3 className="text-lg font-sans font-medium text-[#121312]">
                       Propietarios y partes vinculadas ({linkedClients.length})
                     </h3>
                     <button
@@ -3118,7 +3118,7 @@ export default function PropertiesTab({
           {wizardStep === 6 && (
             <div className="cc-panel-enter border border-[#D5D0C5] bg-white p-5 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-serif font-medium text-[#121312]">
+                <h3 className="text-lg font-sans font-medium text-[#121312]">
                   Galería fotográfica ({images.length})
                 </h3>
                 {form.code && (

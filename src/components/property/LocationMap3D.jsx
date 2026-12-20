@@ -482,7 +482,7 @@ export default function LocationMap3D({
             {hoveredCard.prop.priceLabel}
           </span>
         </div>
-        <p className="font-serif text-sm font-medium text-[#121312] leading-snug line-clamp-1">
+        <p className="font-sans text-sm font-medium text-[#121312] leading-snug line-clamp-1">
           {hoveredCard.prop.title}
         </p>
         <p className="text-[11px] text-[#5A5852] truncate">{hoveredCard.prop.primaryMetric}</p>
@@ -710,7 +710,7 @@ export default function LocationMap3D({
                 </div>
 
                 <div className="space-y-1">
-                  <h4 className="text-lg font-serif font-medium text-[#121312] leading-snug line-clamp-2">
+                  <h4 className="text-lg font-sans font-medium text-[#121312] leading-snug line-clamp-2">
                     {selectedProperty.title}
                   </h4>
                   <p className="text-xs text-[#5A5852] truncate">{selectedProperty.location}</p>

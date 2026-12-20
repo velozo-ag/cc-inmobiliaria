@@ -536,7 +536,7 @@ export default function FullScreenMapExplorer({
             {hoveredCard.prop.priceLabel}
           </span>
         </div>
-        <p className="font-serif text-sm font-medium text-[#121312] leading-snug line-clamp-1">
+        <p className="font-sans text-sm font-medium text-[#121312] leading-snug line-clamp-1">
           {hoveredCard.prop.title}
         </p>
         <p className="text-[11px] text-[#5A5852] truncate">{hoveredCard.prop.primaryMetric}</p>

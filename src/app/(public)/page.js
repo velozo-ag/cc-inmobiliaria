@@ -116,7 +116,7 @@ export default async function HomePage() {
                 <span>{hero.eyebrow}</span>
               </p>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-serif font-medium tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-sans font-medium tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">
                 {hero.titleMain}
               </h1>
 
@@ -250,7 +250,7 @@ export default async function HomePage() {
           className="max-w-7xl mx-auto px-4 py-16 sm:py-24 lg:py-28 border-t border-[#D5D0C5]"
         >
           <Reveal className="space-y-3 max-w-2xl pb-8 sm:pb-10">
-            <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+            <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
               Ubicación de propiedades en Corrientes Capital
             </h2>
             <p className="text-sm md:text-base text-[#5A5852] leading-relaxed">
@@ -281,7 +281,7 @@ export default async function HomePage() {
                           {unitCount} {unitCount === 1 ? "unidad" : "unidades"}
                         </span>
                       </div>
-                      <h3 className="text-xl font-serif font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
+                      <h3 className="text-xl font-sans font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
                         {hood.name}
                       </h3>
                       <p className="text-xs text-[#5A5852] leading-relaxed">{hood.character}</p>
@@ -307,7 +307,7 @@ export default async function HomePage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 {highlightsSection.eyebrow}
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 {highlightsSection.title}
               </h2>
               <p className="text-sm sm:text-base text-[#5A5852] leading-relaxed max-w-[44ch]">
@@ -371,7 +371,7 @@ export default async function HomePage() {
                 <span>{ctaBanner.badge}</span>
               </p>
 
-              <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
+              <h2 className="text-3xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
                 {ctaBanner.title}
               </h2>
 

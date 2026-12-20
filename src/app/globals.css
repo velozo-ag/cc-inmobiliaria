@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
   --font-mono: var(--font-jakarta), system-ui, -apple-system, sans-serif;
 }
 
@@ -49,6 +48,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   overflow-x: clip;
+}
+
+@font-face {
+  font-family: "CC Newsreader";
+  src: url("./fonts/Newsreader-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.navbar-brand-name {
+  font-family: "CC Newsreader", Georgia, "Times New Roman", serif;
 }
 
 :focus-visible {

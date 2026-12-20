@@ -49,7 +49,7 @@ export default function PropertyInquiryForm({ item }) {
           <span className="text-xs font-medium uppercase tracking-wider text-[var(--brand-accent)]">
             {SITE_CONFIG.brandTagline}
           </span>
-          <h2 className="text-xl sm:text-2xl font-serif font-medium tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-sans font-medium tracking-tight">
             {bookingFormConfig.panelTitle}
           </h2>
           <p className="text-xs text-[#5A5852]">{bookingFormConfig.panelSubtitle}</p>

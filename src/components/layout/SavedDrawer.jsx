@@ -62,7 +62,7 @@ function SavedComparison({ items, close }) {
                 <Link href={`/${item.slug}`} onClick={close}>
                   <Image src={item.image} width={256} height={160} alt="" />
                   <span className={styles.eyebrow}>{getOperationLabel(item)}</span>
-                  <span className="line-clamp-2 font-serif text-lg leading-tight">{item.title}</span>
+                  <span className="line-clamp-2 font-sans text-lg leading-tight">{item.title}</span>
                 </Link>
                 <button type="button" onClick={() => toggleSaved(item.slug)} aria-label={`Quitar ${item.title} de guardadas`}>
                   <PiBookmarkSimpleFill size={19} />
@@ -127,7 +127,7 @@ export default function SavedDrawer({ properties, lightText }) {
         <div className={styles.heading}>
           <div>
             <p className={styles.eyebrow}>CC Inmobiliaria</p>
-            <h2 id="saved-title" aria-live="polite" className="font-serif text-3xl tracking-tight mt-2">
+            <h2 id="saved-title" aria-live="polite" className="font-sans text-3xl tracking-tight mt-2">
               {comparing ? `Comparando ${count} propiedades` : "Mis guardadas"}
             </h2>
           </div>
@@ -143,7 +143,7 @@ export default function SavedDrawer({ properties, lightText }) {
                     <Image src={item.image} alt="" width={128} height={80} />
                     <div>
                       <p className={styles.eyebrow}>{getOperationLabel(item)}</p>
-                      <h3 className="font-serif text-xl leading-tight line-clamp-2">{item.title}</h3>
+                      <h3 className="font-sans text-xl leading-tight line-clamp-2">{item.title}</h3>
                       <p className="text-xs text-[#5A5852] line-clamp-2">{item.location}</p>
                       <p className="text-sm font-semibold tabular-nums">{item.priceLabel}</p>
                     </div>
@@ -169,7 +169,7 @@ export default function SavedDrawer({ properties, lightText }) {
         ) : (
           <div className={styles.empty}>
             <PiBookmarkSimple size={38} color="var(--brand-accent)" />
-            <h3 className="font-serif text-2xl">Todavía no guardaste propiedades</h3>
+            <h3 className="font-sans text-2xl">Todavía no guardaste propiedades</h3>
             <p className="text-sm leading-relaxed">Tocá la banderita de una propiedad para volver a verla o compararla con otras en este navegador.</p>
             <Link href="/catalogo" onClick={close}>Explorar propiedades <PiArrowUpRight /></Link>
           </div>

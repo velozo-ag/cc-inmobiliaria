@@ -112,7 +112,7 @@ export default async function CatalogPage({ searchParams }) {
               <span>/</span>
               <span className="text-white">{SITE_CONFIG.unitPlural}</span>
             </div>
-            <h1 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
+            <h1 className="text-3xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
               {SITE_CONFIG.catalogTitle}
             </h1>
             <p className="text-sm md:text-base text-white/85 max-w-2xl leading-relaxed">

@@ -37,7 +37,7 @@ export default async function ValuationLanding() {
                 <span className="text-[#121312]">Tasación</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
                 Tasaciones serias en Corrientes Capital con criterio real de mercado.
               </h1>
 
@@ -91,7 +91,7 @@ export default async function ValuationLanding() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 Estrategia en 3 fases
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 Cómo comercializamos cada inmueble para defender su valor
               </h2>
             </div>
@@ -102,7 +102,7 @@ export default async function ValuationLanding() {
                   <span className="text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)]">
                     {step.phase}
                   </span>
-                  <h3 className="text-2xl font-serif font-medium text-[#121312] leading-snug">
+                  <h3 className="text-2xl font-sans font-medium text-[#121312] leading-snug">
                     {step.title}
                   </h3>
                   <p className="text-sm text-[#5A5852] leading-relaxed">{step.description}</p>
@@ -114,7 +114,7 @@ export default async function ValuationLanding() {
 
         <section className="max-w-7xl mx-auto px-4 py-14 sm:py-20 lg:py-24 space-y-10">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="text-2xl md:text-4xl font-serif font-medium tracking-tight">
+            <h2 className="text-2xl md:text-4xl font-sans font-medium tracking-tight">
               Preguntas frecuentes de propietarios
             </h2>
             <p className="text-sm md:text-base text-[#5A5852] leading-relaxed">
@@ -125,7 +125,7 @@ export default async function ValuationLanding() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 border-t border-[#D5D0C5] pt-10">
             {FAQS.map((faq, idx) => (
               <Reveal key={faq.question} delay={(idx % 2) * 70} className="space-y-2">
-                <h3 className="text-lg font-serif font-medium text-[#121312]">{faq.question}</h3>
+                <h3 className="text-lg font-sans font-medium text-[#121312]">{faq.question}</h3>
                 <p className="text-sm text-[#5A5852] leading-relaxed">{faq.answer}</p>
               </Reveal>
             ))}

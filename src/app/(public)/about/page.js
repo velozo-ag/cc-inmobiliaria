@@ -153,7 +153,7 @@ export default async function AboutPage() {
                 <span>{isDefaultBrand ? SITE_CONFIG.brandTagline : brandName}</span>
               </p>
 
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
                 Compra, venta, alquiler y tasaciones en Corrientes Capital.
               </h1>
 
@@ -253,7 +253,7 @@ export default async function AboutPage() {
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Matrícula profesional
               </span>
-              <p className="text-3xl font-serif font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
                 {isDefaultBrand ? "MP 20" : brandName}
               </p>
               <p className="text-xs text-[#5A5852]">Corredora habilitada en {SITE_CONFIG.locationLabel}</p>
@@ -263,7 +263,7 @@ export default async function AboutPage() {
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Propiedades publicadas
               </span>
-              <p className="text-3xl font-serif font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
                 {properties.length}
               </p>
               <p className="text-xs text-[#5A5852] tabular-nums">
@@ -275,7 +275,7 @@ export default async function AboutPage() {
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Barrios destacados
               </span>
-              <p className="text-3xl font-serif font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
                 {NEIGHBORHOODS.length}
               </p>
               <p className="text-xs text-[#5A5852]">
@@ -287,7 +287,7 @@ export default async function AboutPage() {
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Google Maps
               </span>
-              <p className="text-3xl font-serif font-medium text-[#121312] tabular-nums flex items-center gap-2">
+              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums flex items-center gap-2">
                 <span>{SITE_CONFIG.googleRating}</span>
                 <PiStarFill className="w-5 h-5 text-[var(--brand-gold-accent)] shrink-0" />
               </p>
@@ -304,7 +304,7 @@ export default async function AboutPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 {SITE_CONFIG.highlightsSection.eyebrow}
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 {SITE_CONFIG.highlightsSection.title}
               </h2>
               <p className="text-sm sm:text-base text-[#5A5852] leading-relaxed max-w-[44ch]">
@@ -350,7 +350,7 @@ export default async function AboutPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 Operaciones y tipologías
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 {SITE_CONFIG.catalogTitle}
               </h2>
             </div>
@@ -367,7 +367,7 @@ export default async function AboutPage() {
                 className="bg-[#F4F1EA] p-6 sm:p-8 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-2.5">
-                  <h3 className="text-2xl font-serif font-medium text-[#121312]">{service.title}</h3>
+                  <h3 className="text-2xl font-sans font-medium text-[#121312]">{service.title}</h3>
                   <p className="text-sm text-[#5A5852] leading-relaxed">{service.description}</p>
                 </div>
                 <div>
@@ -414,7 +414,7 @@ export default async function AboutPage() {
                 <PiCompassLight className="w-4 h-4 shrink-0" />
                 <span>Ubicación de propiedades</span>
               </p>
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight">
                 Barrios publicados en {SITE_CONFIG.locationLabel}
               </h2>
             </div>
@@ -444,7 +444,7 @@ export default async function AboutPage() {
                         {unitCount} {unitCount === 1 ? "unidad" : "unidades"}
                       </span>
                     </div>
-                    <h3 className="text-xl font-serif font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
+                    <h3 className="text-xl font-sans font-medium text-[#121312] group-hover:text-[var(--brand-accent)] transition-colors">
                       {hood.name}
                     </h3>
                     <p className="text-xs text-[#121312] font-medium leading-relaxed">
@@ -471,7 +471,7 @@ export default async function AboutPage() {
                 <span>Oficina comercial · {addressDisplay}</span>
               </p>
 
-              <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
                 {SITE_CONFIG.ctaBanner.title}
               </h2>
 

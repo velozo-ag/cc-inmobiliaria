@@ -727,7 +727,7 @@ export default function ClientsTab({
             <div className="p-10 border border-[#D5D0C5] bg-white text-center space-y-3">
               <PiUsersLight className="w-8 h-8 mx-auto text-[#5A5852]" />
               <div className="space-y-1">
-                <p className="text-base font-serif font-medium text-[#121312]">
+                <p className="text-base font-sans font-medium text-[#121312]">
                   {clients.length === 0
                     ? "Todavía no registraste propietarios o clientes"
                     : "No se encontraron propietarios o clientes"}
@@ -781,7 +781,7 @@ export default function ClientsTab({
                         </span>
                         {c.dni_cuit && <span>DNI/CUIT: {c.dni_cuit}</span>}
                       </div>
-                      <h3 className="text-xl font-serif font-medium text-[#121312] line-clamp-2 break-words">
+                      <h3 className="text-xl font-sans font-medium text-[#121312] line-clamp-2 break-words">
                         {c.full_name}
                       </h3>
                       <p className="text-xs text-[#5A5852] tabular-nums">
@@ -848,7 +848,7 @@ export default function ClientsTab({
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A80038]">
                 {form.id ? "Ficha de contacto" : "Alta de contacto"}
               </p>
-              <h2 className="text-2xl font-serif font-medium text-[#121312]">
+              <h2 className="text-2xl font-sans font-medium text-[#121312]">
                 {form.id ? form.full_name || "Editar propietario / cliente" : "Nuevo propietario / cliente"}
               </h2>
             </div>
@@ -1008,7 +1008,7 @@ export default function ClientsTab({
 
             <div className="lg:col-span-5 border border-[#D5D0C5] bg-white p-5 space-y-5">
               <div className="space-y-1">
-                <h3 className="text-lg font-serif font-medium text-[#121312] flex items-center gap-2">
+                <h3 className="text-lg font-sans font-medium text-[#121312] flex items-center gap-2">
                   <PiBuildingsLight className="w-5 h-5 text-[#A80038]" />
                   <span>Inmuebles asignados ({activePropertiesList.length})</span>
                 </h3>

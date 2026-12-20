@@ -140,7 +140,7 @@ export default async function PropertyDetailPage({ params }) {
           </div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <h1 className="text-3xl md:text-5xl font-serif font-medium tracking-tight max-w-3xl leading-[1.1] text-balance">
+            <h1 className="text-3xl md:text-5xl font-sans font-medium tracking-tight max-w-3xl leading-[1.1] text-balance">
               {item.title}
             </h1>
 
@@ -174,7 +174,7 @@ export default async function PropertyDetailPage({ params }) {
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl font-serif font-medium tracking-tight">
+              <h2 className="text-2xl font-sans font-medium tracking-tight">
                 Memoria descriptiva
               </h2>
               <p className="text-base text-[#5A5852] leading-relaxed max-w-[60ch]">
@@ -183,7 +183,7 @@ export default async function PropertyDetailPage({ params }) {
             </div>
 
             <div className="space-y-5">
-              <h3 className="text-2xl font-serif font-medium tracking-tight">
+              <h3 className="text-2xl font-sans font-medium tracking-tight">
                 Especificaciones técnicas
               </h3>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
@@ -201,7 +201,7 @@ export default async function PropertyDetailPage({ params }) {
             </div>
 
             <div className="space-y-5">
-              <h3 className="text-2xl font-serif font-medium tracking-tight">
+              <h3 className="text-2xl font-sans font-medium tracking-tight">
                 Equipamiento y terminaciones
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 gap-x-8">
@@ -216,7 +216,7 @@ export default async function PropertyDetailPage({ params }) {
 
             {nearbyHighlights?.length > 0 && (
               <div className="space-y-5 pt-6 border-t border-[#D5D0C5]">
-                <h3 className="text-2xl font-serif font-medium tracking-tight">
+                <h3 className="text-2xl font-sans font-medium tracking-tight">
                   Entorno y conectividad en {item.neighborhood}
                 </h3>
                 <ul className="space-y-3">
@@ -247,7 +247,7 @@ export default async function PropertyDetailPage({ params }) {
             className="mt-20 pt-14 border-t border-[#D5D0C5] scroll-mt-24 space-y-5"
           >
             <div className="space-y-1">
-              <h2 className="text-2xl md:text-3xl font-serif font-medium tracking-tight text-[#121312]">
+              <h2 className="text-2xl md:text-3xl font-sans font-medium tracking-tight text-[#121312]">
                 Ubicación en {item.neighborhood}
               </h2>
               <p className="text-sm text-[#5A5852]">
@@ -269,7 +269,7 @@ export default async function PropertyDetailPage({ params }) {
           <Reveal>
             <section className="mt-16 sm:mt-24 pt-12 sm:pt-14 border-t border-[#D5D0C5]">
               <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-8 sm:mb-10">
-                <h2 className="text-2xl md:text-3xl font-serif font-normal tracking-tight">
+                <h2 className="text-2xl md:text-3xl font-sans font-normal tracking-tight">
                   Más opciones en {SITE_CONFIG.brandName}
                 </h2>
                 <Link
@@ -301,7 +301,7 @@ export default async function PropertyDetailPage({ params }) {
                       <span className="text-xs font-semibold text-[var(--brand-accent)] tabular-nums">
                         {rel.priceLabel}
                       </span>
-                      <h3 className="text-lg font-serif font-normal tracking-tight group-hover:underline">
+                      <h3 className="text-lg font-sans font-normal tracking-tight group-hover:underline">
                         {rel.title}
                       </h3>
                       <p className="text-xs text-[#5A5852]">{rel.location}</p>

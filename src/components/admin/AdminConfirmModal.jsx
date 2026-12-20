@@ -127,7 +127,7 @@ export default function AdminConfirmModal({
               <div className="space-y-1 min-w-0">
                 <h3
                   id={titleId}
-                  className="text-lg font-serif font-medium text-[#121312] leading-snug"
+                  className="text-lg font-sans font-medium text-[#121312] leading-snug"
                 >
                   {title}
                 </h3>

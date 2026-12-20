@@ -11,7 +11,7 @@ export default function NotFound() {
         <p className="text-xs font-medium uppercase tracking-widest text-[var(--brand-accent)]">
           Error 404
         </p>
-        <h1 className="text-3xl md:text-5xl font-serif font-medium tracking-tight">
+        <h1 className="text-3xl md:text-5xl font-sans font-medium tracking-tight">
           Propiedad o sección no encontrada
         </h1>
         <p className="text-sm md:text-base text-[#5A5852] max-w-md mx-auto">

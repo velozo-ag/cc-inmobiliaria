@@ -900,7 +900,7 @@ export default function PropertyJsonImporterModal({
               <PiCodeLight className="w-4 h-4 shrink-0" />
               <span>Carga masiva o individual</span>
             </p>
-            <h2 id="json-importer-title" className="text-xl font-serif font-medium truncate">
+            <h2 id="json-importer-title" className="text-xl font-sans font-medium truncate">
               Importar propiedades mediante JSON
             </h2>
           </div>

@@ -17,14 +17,6 @@ const jakarta = localFont({
   display: "swap",
 });
 
-const newsreader = localFont({
-  src: "./fonts/Newsreader-Variable.woff2",
-  variable: "--font-newsreader",
-  weight: "200 800",
-  style: "normal",
-  display: "swap",
-});
-
 export async function generateMetadata() {
   let origin = "https://ccinmobiliaria.com.ar";
   let tenant = SITE_CONFIG;
@@ -126,7 +118,7 @@ export default function RootLayout({ children }) {
     <html
       lang="es"
       data-scroll-behavior="smooth"
-      className={`${jakarta.variable} ${newsreader.variable}`}
+      className={jakarta.variable}
       suppressHydrationWarning
     >
       <body

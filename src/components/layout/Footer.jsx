@@ -30,7 +30,7 @@ export default function Footer() {
                 sizes="56px"
               />
             </div>
-            <span className="font-serif font-medium tracking-tight text-lg text-white">
+            <span className="font-sans font-medium tracking-tight text-lg text-white">
               {SITE_CONFIG.brandName}
             </span>
           </div>

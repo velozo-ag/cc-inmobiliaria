@@ -111,7 +111,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
             Propiedades · Corrientes Capital
           </p>
-          <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-tight leading-[1.08] text-balance">
+          <h2 className="text-3xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
             {SITE_CONFIG.catalogTitle}
           </h2>
           <p className="text-sm md:text-base text-[#5A5852] leading-relaxed max-w-[54ch]">
@@ -164,7 +164,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
 
                 <div className="flex items-end justify-between gap-4">
                   <div className="space-y-1 min-w-0">
-                    <h3 className="text-2xl sm:text-3xl font-serif font-medium leading-tight">
+                    <h3 className="text-2xl sm:text-3xl font-sans font-medium leading-tight">
                       {cat.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-white/85 line-clamp-2 max-w-[42ch]">
@@ -253,7 +253,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                     </span>
                     <span className="font-semibold text-white tabular-nums">{item.priceLabel}</span>
                   </div>
-                  <h3 className="text-xl font-serif font-medium leading-snug group-hover:underline">
+                  <h3 className="text-xl font-sans font-medium leading-snug group-hover:underline">
                     {item.title}
                   </h3>
                   <p className="text-xs text-white/80 tabular-nums">
@@ -301,7 +301,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                       {leadItem.priceLabel}
                     </span>
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-serif font-medium leading-tight group-hover:underline">
+                  <h3 className="text-2xl sm:text-3xl font-sans font-medium leading-tight group-hover:underline">
                     {leadItem.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-white/85 tabular-nums">
@@ -347,7 +347,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                           {item.priceLabel}
                         </span>
                       </div>
-                      <h3 className="text-sm sm:text-base font-serif font-medium text-[#121312] leading-snug line-clamp-2 group-hover:underline">
+                      <h3 className="text-sm sm:text-base font-sans font-medium text-[#121312] leading-snug line-clamp-2 group-hover:underline">
                         {item.title}
                       </h3>
                     </div>

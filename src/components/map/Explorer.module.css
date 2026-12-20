@@ -106,7 +106,7 @@
 }
 .heading { margin-bottom: 10px; }
 .heading h2, .cardTitle, .description h2, .empty h3 {
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-jakarta), sans-serif;
   font-weight: 500;
   letter-spacing: -.025em;
   line-height: 1.12;

@@ -289,7 +289,7 @@ export default function Navbar({ properties }) {
           </div>
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`font-serif text-lg sm:text-xl md:text-[1.4rem] leading-none font-medium tracking-tight truncate transition-colors duration-300 ${
+              className={`navbar-brand-name text-lg sm:text-xl md:text-[1.4rem] leading-none font-medium tracking-tight truncate transition-colors duration-300 ${
                 lightText ? "text-white" : "text-[#121312]"
               }`}
             >
