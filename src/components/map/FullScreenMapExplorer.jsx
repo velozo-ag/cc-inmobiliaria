@@ -866,7 +866,7 @@ export default function FullScreenMapExplorer({
               <div className="relative z-10 flex flex-col items-center gap-2.5 px-6 py-5 bg-[#F4F1EA]/95 border border-[#D5D0C5] text-center">
                 <PiSpinnerGapLight className="w-6 h-6 text-[var(--brand-accent)] animate-spin" />
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#121312]">
-                  Cargando mapa callejero
+                  Cargando mapa
                 </p>
                 <p className="text-[11px] text-[#5A5852]">{SITE_CONFIG.locationLabel}</p>
               </div>

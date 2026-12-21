@@ -1,5 +1,7 @@
 # Frontend Tracklist - CC Inmobiliaria (`ccinmobiliaria-front`)
 
+- [x] Unificar la referencia a «mapa» en FullScreenMapExplorer.jsx, LocationMap3D.jsx, mapa/page.js, llms.txt/route.js y seo.js.
+
 Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cada tarea, marcar `[x]` e indicar los archivos modificados. Al iniciar una nueva sesion, leer `GEMINI.md` y este `TRACKLIST.md` para retomar sin depender de chats anteriores.
 
 ---

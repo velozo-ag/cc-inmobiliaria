@@ -16,7 +16,7 @@ export async function generateMetadata() {
   const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.catalogBannerImage);
   const title = "Mapa de Propiedades en Corrientes Capital";
   const description =
-    "Explorá propiedades en venta y alquiler en Corrientes Capital sobre el mapa callejero a pantalla completa, con listado lateral y ficha resumida al instante.";
+    "Explorá propiedades en venta y alquiler en Corrientes Capital sobre el mapa a pantalla completa, con listado lateral y ficha resumida al instante.";
 
   return {
     title,

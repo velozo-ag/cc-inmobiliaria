@@ -36,7 +36,7 @@ export async function GET() {
       : []),
     "",
     "## Secciones principales",
-    `- [Portada institucional](${origin}/): Presentación de cartera, búsqueda de propiedades, mapa callejero y contacto directo.`,
+    `- [Portada institucional](${origin}/): Presentación de cartera, búsqueda de propiedades, mapa y contacto directo.`,
     `- [Propiedades en Corrientes Capital](${origin}/catalogo): Catálogo completo filtrable por operación, tipología, barrio y rango en USD.`,
     `- [Propiedades en Venta](${origin}/catalogo?operacion=Venta): Casas, departamentos, lotes, quintas y terrenos en venta.`,
     `- [Propiedades en Alquiler](${origin}/catalogo?operacion=Alquiler): Unidades disponibles para alquiler.`,
