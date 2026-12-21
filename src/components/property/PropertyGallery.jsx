@@ -32,6 +32,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
 
   const safeActiveIndex =
     images.length > 0 ? Math.max(0, Math.min(activeIndex, images.length - 1)) : 0;
+  const photoAlt = lightboxMode === "photo" ? item?.imageAlts?.[images[safeActiveIndex]]?.trim() : "";
 
   useEffect(() => {
     activeIndexRef.current = safeActiveIndex;
@@ -478,7 +479,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
             }}
             className="cc-gallery-enter fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#121312]/96 text-white flex flex-col p-3 sm:p-6 md:p-8 overscroll-none"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
+            <div className="grid grid-cols-[1fr_auto] lg:grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-4 border-b border-white/15 pb-3 sm:pb-4 shrink-0">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs min-w-0">
                 <button
                   type="button"
@@ -504,7 +505,14 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                     Croquis
                   </button>
                 )}
-                <span className="hidden lg:inline text-white/75 truncate max-w-md">{title}</span>
+              </div>
+              <div className={`col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 min-w-0 ${photoAlt ? "" : "hidden lg:block"}`}>
+                <p className="truncate text-xs text-white/75">{title}</p>
+                {photoAlt && (
+                  <p className="mt-1 max-h-[18dvh] overflow-y-auto wrap-anywhere text-sm leading-snug">
+                    {photoAlt}
+                  </p>
+                )}
               </div>
 
               <button
