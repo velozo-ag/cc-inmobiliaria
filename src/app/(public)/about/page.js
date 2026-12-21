@@ -1,6 +1,5 @@
+import styles from "./Logos.module.css";
 import ContactCallbackForm from "@/components/home/ContactCallbackForm";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -95,7 +94,7 @@ export default async function AboutPage() {
   const rentCount = properties.filter((p) => p.forRent).length;
   const categories = SITE_CONFIG.hero.searchLabels.field1Options.filter((opt) => opt !== "Todas");
 
-  const officeGoogleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${SITE_CONFIG.officeCoords.lat},${SITE_CONFIG.officeCoords.lng}`;
+  const officeGoogleMapsUrl = isDefaultBrand ? "https://maps.app.goo.gl/zXp5H6isDF6VxoJ87" : `https://www.google.com/maps/search/?api=1&query=${SITE_CONFIG.officeCoords.lat},${SITE_CONFIG.officeCoords.lng}`;
   const whatsappUrl = buildWhatsAppUrl(
     `Hola ${brandName}, me contacto desde su web para realizar una consulta.`
   );
@@ -139,44 +138,58 @@ export default async function AboutPage() {
       />
 
       <main id="contenido-principal" className="flex-1">
-        <section className="max-w-7xl mx-auto px-4 pt-10 pb-14 sm:pt-14 sm:pb-20 border-b border-[#D5D0C5]">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="flex items-center gap-2 text-xs text-[#5A5852]">
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-6 sm:pt-9">
+          <div className="flex items-center gap-2 text-xs text-[#5A5852]">
                 <Link href="/" className="hover:text-[#121312] hover:underline">
                   Inicio
                 </Link>
                 <span>/</span>
                 <span className="text-[#121312]">Nosotros</span>
               </div>
-
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] text-balance">
+          <div className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-16 pt-6 sm:pt-9 pb-10 sm:pb-14">
+            <div className="space-y-6 lg:space-y-8">
+              <h1 className="text-[clamp(2.1rem,4.1vw,3.65rem)] font-semibold tracking-[-0.045em] leading-[1.08] text-balance">
                 {isDefaultBrand ? SITE_CONFIG.about.experience : brandName}
               </h1>
-
-              {isDefaultBrand ? (
-                <>
-                  <p className="text-base text-[#5A5852] leading-relaxed max-w-[54ch]">
-                    Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital. Confianza, compromiso y atención personalizada. Asociados a la{" "}
-                    <a className="underline underline-offset-4" href={SITE_CONFIG.about.chamber} target="_blank" rel="noopener noreferrer">Cámara Inmobiliaria de la Provincia de Corrientes</a>{" y al "}
-                    <a className="underline underline-offset-4" href={SITE_CONFIG.about.college} target="_blank" rel="noopener noreferrer">Colegio Público de Martilleros y Corredores de la Provincia de Corrientes</a>.
-                  </p>
-                  <div className="flex items-center gap-5">
-                    {existsSync(path.join(process.cwd(), "public/images/nosotros/duenos.jpg")) && (
-                      <Image src="/images/nosotros/duenos.jpg" alt="Los dueños de CC Inmobiliaria"
-                        width={144} height={144} className="size-28 sm:size-36 rounded-full object-cover" />
-                    )}
-                    <a href={SITE_CONFIG.about.profile} target="_blank" rel="noopener noreferrer">
-                      <Image src={SITE_CONFIG.logoUrl} alt={brandName} width={104} height={80} className="w-24 h-auto" />
-                    </a>
+              <p className="text-base sm:text-lg text-[#5A5852] leading-relaxed max-w-[48ch]">
+                {isDefaultBrand ? "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital. Confianza, compromiso y atención personalizada." : SITE_CONFIG.hero.subtitle}
+              </p>
+              <div className="flex items-center gap-4 sm:gap-5">
+                {isDefaultBrand && (
+                  <div className="relative size-24 sm:size-32 shrink-0 rounded-full overflow-hidden border border-[#D5D0C5]">
+                    <Image src="/images/nosotros/duenos.jpg" alt="" fill sizes="(min-width: 640px) 128px, 96px" className="object-cover object-top blur-sm scale-110" />
+                    <Image src="/images/nosotros/duenos.jpg" alt="Los dueños de CC Inmobiliaria" fill sizes="(min-width: 640px) 128px, 96px" className="object-cover object-top origin-top scale-[0.92]" />
                   </div>
-                </>
-              ) : <p>{SITE_CONFIG.hero.subtitle}</p>}
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+                )}
+                <div className="space-y-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">Matrícula habilitante</p>
+                  <p className="text-sm sm:text-base font-semibold">{isDefaultBrand ? "Corredora Inmobiliaria MP 20" : brandName}</p>
+                  <div className="flex flex-wrap gap-x-5 text-xs font-semibold tabular-nums">
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 py-2 hover:text-[var(--brand-accent)] transition-colors"
+                    >
+                      <PiWhatsappLogoLight aria-hidden="true" className="size-4 text-[var(--brand-accent)] shrink-0" />
+                      WhatsApp {isDefaultBrand ? SITE_CONFIG.phoneDisplay : tenant.phoneDisplay}
+                    </a>
+                    {isDefaultBrand && (
+                      <a
+                        href={SITE_CONFIG.phones[1].href}
+                        className="inline-flex items-center gap-2 py-2 hover:text-[var(--brand-accent)] transition-colors"
+                      >
+                        <PiPhoneLight aria-hidden="true" className="size-4 text-[var(--brand-accent)] shrink-0" />
+                        Teléfono {SITE_CONFIG.phones[1].display}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="grid gap-3 min-[460px]:flex min-[460px]:flex-wrap">
                 <Link
                   href="/catalogo"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-none bg-[var(--brand-accent)] hover:bg-[var(--brand-accent-hover)] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
                 >
                   <span>{SITE_CONFIG.secondaryCtaLabel}</span>
                   <PiArrowUpRight className="w-4 h-4 shrink-0" />
@@ -184,97 +197,71 @@ export default async function AboutPage() {
 
                 <Link
                   href="/tasacion"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-none border border-[#121312] bg-white hover:bg-[#121312] hover:text-white text-[#121312] text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-none border border-[#121312] bg-transparent hover:bg-[#121312] hover:text-white text-[#121312] text-xs font-semibold uppercase tracking-wider transition-colors"
                 >
                   <span>Solicitar tasación</span>
                   <PiArrowUpRight className="w-4 h-4 shrink-0" />
                 </Link>
-
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-3 text-xs font-semibold text-[#121312] hover:text-[var(--brand-accent)] transition-colors"
-                >
-                  <PiWhatsappLogoLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                  <span className="tabular-nums">
-                    WhatsApp {isDefaultBrand ? SITE_CONFIG.phoneDisplay : tenant.phoneDisplay}
-                  </span>
-                </a>
               </div>
             </div>
-
-            <div className="lg:col-span-6 space-y-5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#ECE8DF] border border-[#D5D0C5]">
-                <Image
-                  src="/images/hero/heroc.png"
-                  alt="Costanera de Corrientes y río Paraná al atardecer"
-                  fill
-                  priority
-                  quality={85}
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
-              </div>
-
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-[#D5D0C5] border border-[#D5D0C5] text-xs">
-                <div className="bg-[#F4F1EA] p-4 space-y-1">
-                  <dt className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiShieldCheckLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                    <span>Matrícula habilitante</span>
-                  </dt>
-                  <dd className="text-[#5A5852]">
-                    {isDefaultBrand ? "Corredora Inmobiliaria MP 20" : brandName}
-                  </dd>
-                </div>
-
-                <div className="bg-[#F4F1EA] p-4 space-y-1">
-                  <dt className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiMapPinLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                    <span>Oficina comercial</span>
-                  </dt>
-                  <dd className="text-[#5A5852]">{addressDisplay}</dd>
-                </div>
-
-                <div className="bg-[#F4F1EA] p-4 space-y-1">
-                  <dt className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiClockLight className="w-4 h-4 text-[var(--brand-accent)] shrink-0" />
-                    <span>Horario de atención</span>
-                  </dt>
-                  <dd className="text-[#5A5852]">Agendá con nosotros</dd>
-                </div>
-
-                <div className="bg-[#F4F1EA] p-4 space-y-1">
-                  <dt className="inline-flex items-center gap-1.5 font-semibold text-[#121312]">
-                    <PiStarFill className="w-3.5 h-3.5 text-[var(--brand-gold-accent)] shrink-0" />
-                    <span>Google Maps</span>
-                  </dt>
-                  <dd className="text-[#5A5852] tabular-nums">
-                    {SITE_CONFIG.googleRating} en Google Maps ({reviewsLabel})
-                  </dd>
-                </div>
-              </dl>
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:self-stretch lg:min-h-[27rem] overflow-hidden bg-[#ECE8DF]">
+              <Image src="/images/hero/heroc.png" alt="Costanera de Corrientes y río Paraná al atardecer"
+                fill priority unoptimized className="object-cover" />
             </div>
           </div>
+
+          {isDefaultBrand && (
+            <div className="grid items-center gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-16 border-t border-[#D5D0C5] py-8 lg:py-10">
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-[#5A5852] max-w-[60ch]">
+                  Asociados a la{" "}
+                    <a className="font-medium text-[#121312] hover:text-[var(--brand-accent)] hover:underline underline-offset-4" href={SITE_CONFIG.about.chamber} target="_blank" rel="noopener noreferrer">Cámara Inmobiliaria de la Provincia de Corrientes</a>{" y al "}
+                    <a className="font-medium text-[#121312] hover:text-[var(--brand-accent)] hover:underline underline-offset-4" href={SITE_CONFIG.about.college} target="_blank" rel="noopener noreferrer">Colegio Público de Martilleros y Corredores de la Provincia de Corrientes</a>.
+                </p>
+                <a href={SITE_CONFIG.about.profile} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-accent)] hover:underline underline-offset-4">
+                  CC Inmobiliaria en la CIC
+                  <PiArrowUpRight aria-hidden="true" className="size-4" />
+                </a>
+              </div>
+              <div className={styles.rail}>
+                <div className={styles.window}>
+                  <div className={styles.track}>
+                    {[0, 1].map((copy) => (
+                      <div key={copy} className={styles.group} aria-hidden={copy === 1}>
+                        <a className={styles.chamber} href={SITE_CONFIG.about.chamber} tabIndex={-1} target="_blank" rel="noopener noreferrer">
+                          <Image src="/images/logo/logo-cic-color.svg" alt="Cámara Inmobiliaria de Corrientes" width={190} height={55} />
+                        </a>
+                        <a className={styles.college} href={SITE_CONFIG.about.college} tabIndex={-1} target="_blank" rel="noopener noreferrer">
+                          <Image src="/images/logo/colegio-martilleros.png" alt="Colegio Público de Martilleros y Corredores" width={80} height={80} />
+                        </a>
+                        <span><Image src={SITE_CONFIG.logoUrl} alt={brandName} width={88} height={88} /></span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
-        <section aria-label="Indicadores de propiedades y atención" className="border-b border-[#D5D0C5] bg-[#F4F1EA]">
-          <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#D5D0C5]">
-            <div className="p-6 sm:p-8 space-y-1.5">
+        <section aria-label="Indicadores de propiedades y atención" className="border-y border-[#D5D0C5] bg-[#F4F1EA]">
+          <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-y-7 px-5 sm:px-8 py-8 lg:py-10">
+            <div className="pr-3 lg:pr-6 space-y-2 even:border-l even:pl-4 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-7 border-[#D5D0C5]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Matrícula profesional
               </span>
-              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#121312] tabular-nums">
                 {isDefaultBrand ? "MP 20" : brandName}
               </p>
               <p className="text-xs text-[#5A5852]">Corredora habilitada en {SITE_CONFIG.locationLabel}</p>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-1.5">
+            <div className="pr-3 lg:pr-6 space-y-2 even:border-l even:pl-4 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-7 border-[#D5D0C5]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Propiedades publicadas
               </span>
-              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#121312] tabular-nums">
                 {properties.length}
               </p>
               <p className="text-xs text-[#5A5852] tabular-nums">
@@ -282,11 +269,11 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-1.5">
+            <div className="pr-3 lg:pr-6 space-y-2 even:border-l even:pl-4 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-7 border-[#D5D0C5]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Barrios destacados
               </span>
-              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums">
+              <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#121312] tabular-nums">
                 {NEIGHBORHOODS.length}
               </p>
               <p className="text-xs text-[#5A5852]">
@@ -294,11 +281,11 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-1.5">
+            <div className="pr-3 lg:pr-6 space-y-2 even:border-l even:pl-4 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-7 border-[#D5D0C5]">
               <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5A5852]">
                 Google Maps
               </span>
-              <p className="text-3xl font-sans font-medium text-[#121312] tabular-nums flex items-center gap-2">
+              <p className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#121312] tabular-nums flex items-center gap-2">
                 <span>{SITE_CONFIG.googleRating}</span>
                 <PiStarFill className="w-5 h-5 text-[var(--brand-gold-accent)] shrink-0" />
               </p>
@@ -309,19 +296,19 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-[#ECE8DF] border-b border-[#D5D0C5] py-14 sm:py-20 lg:py-24 px-4">
+        <section className="bg-[#ECE8DF] border-b border-[#D5D0C5] py-14 sm:py-20 lg:py-24 px-5 sm:px-8">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <Reveal className="lg:col-span-5 space-y-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 COMERCIALIZACIÓN INMOBILIARIA
               </p>
-              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
-                ¿Buscás vender ó alquilar tu propiedad?
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] leading-tight text-balance">
+                ¿Buscás vender o alquilar tu propiedad?
               </h2>
               <p className="text-sm sm:text-base text-[#5A5852] leading-relaxed max-w-[44ch]">
-                Llamanos, escribinos por WhatsApp ó deja tu número y te contactamos.
+                Llamanos, escribinos por WhatsApp o dejá tu número y te contactamos.
               </p>
-              <ContactCallbackForm />
+              <ContactCallbackForm source="nosotros" />
               <div className="pt-2">
                 <Link
                   href="/tasacion"
@@ -356,13 +343,13 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 py-14 sm:py-20 lg:py-24 border-b border-[#D5D0C5] space-y-12">
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20 lg:py-24 border-b border-[#D5D0C5] space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 OPERACIONES
               </p>
-              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] leading-tight text-balance">
                 {SITE_CONFIG.catalogTitle}
               </h2>
             </div>
@@ -371,21 +358,21 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border border-[#D5D0C5] divide-y md:divide-y-0 md:grid-rows-2 bg-[#D5D0C5] gap-px">
+          <div className="grid md:grid-cols-2 gap-x-14">
             {serviceCards.map((service, idx) => (
               <Reveal
                 key={service.title}
                 delay={idx * 45}
-                className="bg-[#F4F1EA] p-6 sm:p-8 flex flex-col justify-between gap-5"
+                className="border-t border-[#D5D0C5] py-7 sm:py-9 flex flex-col justify-between gap-5 relative group"
               >
                 <div className="space-y-2.5">
-                  <h3 className="text-2xl font-sans font-medium text-[#121312]">{service.title}</h3>
+                  <h3 className="text-2xl font-semibold tracking-tight text-[#121312] group-hover:text-[var(--brand-accent)]">{service.title}</h3>
                   <p className="text-sm text-[#5A5852] leading-relaxed">{service.description}</p>
                 </div>
                 <div>
                   <Link
                     href={service.href}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] after:absolute after:inset-0 group-hover:underline"
                   >
                     <span>{service.cta}</span>
                     <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -419,14 +406,14 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 py-14 sm:py-20 space-y-10">
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-accent)]">
                 <PiCompassLight className="w-4 h-4 shrink-0" />
                 <span>Ubicación de propiedades</span>
               </p>
-              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight">
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em]">
                 Barrios publicados en {SITE_CONFIG.locationLabel}
               </h2>
             </div>
@@ -440,14 +427,14 @@ export default async function AboutPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[#D5D0C5] border border-[#D5D0C5]">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-7">
             {NEIGHBORHOODS.map((hood) => {
               const unitCount = properties.filter((p) => p.neighborhood === hood.name).length;
               return (
                 <Link
                   key={hood.name}
                   href={`/catalogo?zona=${encodeURIComponent(hood.zoneFilter)}`}
-                  className="bg-[#F4F1EA] h-full p-5 sm:p-6 flex flex-col justify-between gap-4 group hover:bg-[#ECE8DF] transition-colors duration-200"
+                  className="border-t border-[#D5D0C5] hover:border-[var(--brand-accent)] h-full py-6 flex flex-col justify-between gap-5 group transition-colors duration-200"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A5852] tabular-nums">
@@ -475,7 +462,7 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-[#121312] text-white border-t border-white/15 py-16 sm:py-20 px-4">
+        <section className="bg-[#121312] text-white border-t border-white/15 py-16 sm:py-20 px-5 sm:px-8">
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
               <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/80">
@@ -483,12 +470,12 @@ export default async function AboutPage() {
                 <span>Oficina comercial · {addressDisplay}</span>
               </p>
 
-              <h2 className="text-3xl md:text-4xl font-sans font-medium tracking-tight leading-tight text-balance">
+              <h2 className="text-3xl md:text-4xl font-semibold tracking-[-0.035em] leading-tight text-balance">
                 Contactanos
               </h2>
 
               <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-[48ch]">
-                Para coordinar visitas ó solicitar tasaciones.
+                Para coordinar visitas o solicitar tasaciones.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -515,16 +502,16 @@ export default async function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 border border-white/15 bg-white/[0.03] divide-y divide-white/15 text-sm">
-              <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+            <div className="lg:col-span-6 border-y border-white/20 divide-y divide-white/20 text-sm">
+              <div className="py-5 flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs uppercase tracking-wider text-white/55">Dirección</span>
                   <p className="text-white font-medium">{addressDisplay}</p>
                 </div>
-                <PiMapPinLight className="w-5 h-5 text-[var(--brand-accent)] shrink-0 mt-1" />
+                <PiMapPinLight className="size-5 text-white/75 shrink-0 mt-1" />
               </div>
 
-              <div className="p-5 sm:p-6 flex items-start justify-between gap-4">
+              <div className="py-5 flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <span className="text-xs uppercase tracking-wider text-white/55">Teléfonos directos</span>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums text-white font-medium">
@@ -543,9 +530,22 @@ export default async function AboutPage() {
                     )}
                   </p>
                 </div>
-                <PiPhoneLight className="w-5 h-5 text-[var(--brand-accent)] shrink-0 mt-1" />
+                <PiPhoneLight className="size-5 text-white/75 shrink-0 mt-1" />
               </div>
-
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 py-5 hover:underline">
+                <span className="space-y-1">
+                  <span className="block text-xs uppercase tracking-wider text-white/55">Horario de atención</span>
+                  <span className="block">Agendá con nosotros</span>
+                </span>
+                <PiClockLight className="size-5" />
+              </a>
+              <a href={officeGoogleMapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 py-5 hover:underline">
+                <span className="space-y-1">
+                  <span className="block text-xs uppercase tracking-wider text-white/55">Google Maps</span>
+                  <span className="block">{SITE_CONFIG.googleRating} en Google Maps ({reviewsLabel})</span>
+                </span>
+                <PiStarFill className="size-5 text-[var(--brand-gold-accent)]" />
+              </a>
             </div>
           </div>
         </section>

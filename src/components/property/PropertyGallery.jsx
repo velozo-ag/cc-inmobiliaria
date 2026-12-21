@@ -320,7 +320,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                 >
                   <Image
                     src={imgUrl}
-                    alt={`${title} vista ${idx + 1}`}
+                    alt={item?.imageAlts?.[imgUrl] || `${title} vista ${idx + 1}`}
                     fill
                     priority={idx === 0}
                     loading={idx === 0 || idx === safeActiveIndex ? "eager" : "lazy"}
@@ -403,7 +403,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                     >
                       <Image
                         src={imgUrl}
-                        alt={`${title} miniatura ${idx + 1}`}
+                        alt={item?.imageAlts?.[imgUrl] || `${title} miniatura ${idx + 1}`}
                         fill
                         quality={75}
                         className="object-cover"
@@ -549,7 +549,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                         <div className="relative w-full max-w-5xl h-full pointer-events-none">
                           <Image
                             src={images[slot.idx]}
-                            alt={`${title} vista ampliada ${slot.idx + 1}`}
+                            alt={item?.imageAlts?.[images[slot.idx]] || `${title} vista ampliada ${slot.idx + 1}`}
                             fill
                             loading="eager"
                             decoding="sync"
@@ -622,7 +622,7 @@ export default function PropertyGallery({ item, title, gallery = [], primaryImag
                         >
                           <Image
                             src={imgUrl}
-                            alt={`${title} miniatura ampliada ${idx + 1}`}
+                            alt={item?.imageAlts?.[imgUrl] || `${title} miniatura ampliada ${idx + 1}`}
                             fill
                             quality={60}
                             className="object-cover"

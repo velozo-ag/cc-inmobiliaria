@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 
 const ALLOWED_PROXY_PATH_RE =
-  /^(?:admin\/(?:properties(?:\/\d+(?:\/(?:status|images(?:\/(?:reorder|\d+))?|clients(?:\/\d+)?))?)?|clients(?:\/\d+)?|uploads\/image)|tools\/rent-increment)$/;
+  /^(?:admin\/(?:properties(?:\/\d+(?:\/(?:status|images(?:\/(?:reorder|\d+))?|clients(?:\/\d+)?))?)?|(?:clients|callbacks)(?:\/\d+)?|uploads\/image)|tools\/rent-increment)$/;
 
 function resolveSafeProxyPath(rawSegments) {
   if (!Array.isArray(rawSegments) || rawSegments.length === 0) return null;

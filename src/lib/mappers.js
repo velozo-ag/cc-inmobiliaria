@@ -184,6 +184,9 @@ export function mapApiPropertyToUI(apiProp) {
     mapCoords,
     image,
     gallery,
+    imageAlt: (coverObj || rawImages.find(img => img?.url))?.alt_text?.trim() || "",
+    imageAlts: Object.fromEntries(rawImages.filter(img => img?.url && img.alt_text?.trim())
+      .map(img => [resolveMediaUrl(img.url), img.alt_text.trim()])),
     summary: apiProp.summary || "",
     specs,
     amenities,

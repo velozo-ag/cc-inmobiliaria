@@ -65,7 +65,7 @@ export async function GET() {
     }),
     "",
     "## Preguntas frecuentes",
-    ...FAQS.map((f) => `- **${f.question}:** ${f.answer}`),
+    ...FAQS.map((f) => `- **${f.question}** ${f.answer}`),
   ];
 
   return new Response(lines.join("\n"), {

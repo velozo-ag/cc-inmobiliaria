@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import "maplibre-gl/dist/maplibre-gl.css";
 import styles from "./Explorer.module.css";
@@ -512,7 +512,7 @@ export default function FullScreenMapExplorer({
           <Image
             key={hoveredCard.prop.slug}
             src={hoveredCard.prop.image}
-            alt={hoveredCard.prop.title}
+            alt={hoveredCard.prop.imageAlt || hoveredCard.prop.title}
             fill
             quality={75}
             className="object-cover"
@@ -661,7 +661,7 @@ export default function FullScreenMapExplorer({
       <div key={selectedProperty.slug} className={styles.summary}>
         <div className={styles.photo}>
           <Link href={`/${selectedProperty.slug}`} aria-label={`Ver ficha de ${selectedProperty.title}`}>
-            {activeDetailPhoto && <Image key={activeDetailPhoto} src={activeDetailPhoto} alt={selectedProperty.title}
+            {activeDetailPhoto && <Image key={activeDetailPhoto} src={activeDetailPhoto} alt={selectedProperty.imageAlts?.[activeDetailPhoto] || selectedProperty.title}
               fill loading="eager" quality={80} sizes="(max-width: 767px) 100vw, 380px" />}
           </Link>
           {selectedGallery.length > 1 && (

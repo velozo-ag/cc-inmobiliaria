@@ -184,7 +184,7 @@
   .account strong, .account span { display: none; }
   .account a { margin: 0; }
   .rail nav, .rail .back { grid-column: 1 / -1; grid-row: 2; }
-  .rail nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rail nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .rail nav a { justify-content: center; border: 0; border-bottom: 3px solid transparent; }
   .rail nav a span { margin-left: 0; }
 }

@@ -1,0 +1,59 @@
+.rail {
+  align-self: center;
+  min-width: 0;
+}
+
+.window {
+  overflow: hidden;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.track {
+  display: flex;
+  animation: scrollLogos 32s linear infinite;
+}
+
+.group {
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  min-width: 0;
+}
+
+.group > * {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.group > .chamber {
+  flex: 1.65;
+}
+
+.group img {
+  width: 78%;
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
+  filter: grayscale(1) contrast(6) invert(1) brightness(.74) invert(1);
+}
+
+.group .college img {
+  filter: grayscale(1) brightness(.68) contrast(6) invert(1) brightness(.74) invert(1);
+  width: 62%;
+  height: auto;
+  max-width: 62px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+
+@keyframes scrollLogos {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track { animation-duration: 120s; }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import {
   PiArrowCounterClockwiseLight,
@@ -392,7 +392,7 @@ export default function CatalogClient({ properties = PROPERTIES, initialFilters 
                     <Link href={`/${item.slug}`}>
                       <Image
                         src={item.image}
-                        alt={item.title}
+                        alt={item.imageAlt || item.title}
                         fill
                         priority={idx < 2}
                         quality={80}

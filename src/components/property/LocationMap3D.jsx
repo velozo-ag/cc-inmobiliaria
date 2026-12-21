@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
@@ -459,7 +459,7 @@ export default function LocationMap3D({
         <Image
           key={hoveredCard.prop.slug}
           src={hoveredCard.prop.image}
-          alt={hoveredCard.prop.title}
+          alt={hoveredCard.prop.imageAlt || hoveredCard.prop.title}
           fill
           quality={75}
           className="object-cover"
@@ -685,7 +685,7 @@ export default function LocationMap3D({
                   <Image
                     key={selectedProperty.slug}
                     src={selectedProperty.image}
-                    alt={selectedProperty.title}
+                    alt={selectedProperty.imageAlt || selectedProperty.title}
                     fill
                     quality={75}
                     className="object-cover"

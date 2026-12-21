@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }) {
       url: resolveAbsoluteUrl(origin, img),
       width: 1600,
       height: 1000,
-      alt: item.title,
+      alt: item.imageAlts?.[img] || item.title,
     }));
 
   return {
@@ -290,7 +290,7 @@ export default async function PropertyDetailPage({ params }) {
                     <div className="sm:col-span-5 relative aspect-[16/10] overflow-hidden rounded-none bg-black/5">
                       <Image
                         src={rel.image}
-                        alt={rel.title}
+                        alt={rel.imageAlt || rel.title}
                         fill
                         quality={75}
                         className="object-cover transition-transform duration-500 group-hover:scale-105"

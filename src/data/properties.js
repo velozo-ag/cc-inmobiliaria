@@ -13,7 +13,7 @@ export const SITE_CONFIG = {
   addressDisplay: "Don Bosco 1180, Corrientes Capital",
   officeCoords: { lat: -27.4697304, lng: -58.8495903 },
   about: {
-    experience: "+30 Años de experiencia en el rubro inmobiliario",
+    experience: "+30 años de experiencia en el rubro inmobiliario",
     introduction: "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital. Confianza, compromiso y atención personalizada. Asociados a la Cámara Inmobiliaria de la Provincia de Corrientes y al Colegio Público de Martilleros y Corredores de la Provincia de Corrientes.",
     chamber: "https://camarainmobiliariacorrientes.com.ar",
     college: "https://www.colegiomyc.com/",
@@ -151,24 +151,24 @@ export const NEIGHBORHOODS = [
 
 export const FAQS = [
   {
-    question: "Qué documentación se verifica antes de reservar una propiedad",
+    question: "¿Qué documentación se verifica antes de reservar una propiedad?",
     answer:
       "Revisamos escritura traslativa de dominio, estado parcelario, libre deuda de expensas e impuestos municipales y situación registral antes de firmar cualquier reserva.",
   },
   {
-    question: "Cómo se calcula el valor de tasación para vender en Corrientes",
+    question: "¿Cómo se calcula el valor de tasación para vender en Corrientes?",
     answer:
       "Trabajamos con comparables reales de cierre en el mismo barrio, estado constructivo, orientación, cochera y demanda activa en USD, evitando precios inflados que estancan la venta.",
   },
   {
-    question: "Se pueden coordinar recorridos si vivo fuera de Corrientes Capital",
+    question: "¿Se pueden coordinar recorridos si vivo fuera de Corrientes Capital?",
     answer:
       "Sí. Además de visitas presenciales coordinamos recorridos guiados por videollamada en vivo y enviamos ficha técnica, medidas y documentación previa por WhatsApp.",
   },
   {
-    question: "Qué documentación se necesita para vender una propiedad",
+    question: "¿Qué documentación se necesita para vender una propiedad?",
     answer:
-      "Escritura o Título de Propiedad, DNI de todos los titulares, Últimas boletas de impuestos y servicios, Planos de mensura y/o edificación (si dispone).",
+      "Escritura o título de propiedad, DNI de todos los titulares, últimas boletas de impuestos y servicios, planos de mensura y/o edificación (si dispone).",
   },
 ];
 

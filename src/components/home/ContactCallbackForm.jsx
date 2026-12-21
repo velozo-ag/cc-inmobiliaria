@@ -1,23 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { PiArrowUpRight, PiPhoneCallLight } from "react-icons/pi";
-import { SITE_CONFIG, buildWhatsAppUrl } from "@/data/properties";
+import { AdminToastContainer } from "@/components/admin/AdminToast";
 
-export default function ContactCallbackForm({ dark = false }) {
+export default function ContactCallbackForm({ source, dark = false }) {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  useEffect(() => {
+    if (!sent) return;
+    const timeout = setTimeout(() => setSent(false), 5000);
+    return () => clearTimeout(timeout);
+  }, [sent]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleaned = phone.trim();
-    if (!cleaned) {
-      setError("Ingresá tu número para que podamos contactarte.");
+    if (sending) return;
+    setSent(false);
+    const cleaned = phone.trim().replace(/[ ()-]/g, "");
+    if (!/^\+?\d{8,15}$/.test(cleaned)) {
+      setError("Ingresá entre 8 y 15 dígitos, incluido el código de área.");
       return;
     }
     setError("");
-    const msg = `Hola ${SITE_CONFIG.brandName}, dejo mi número para que me contacten por una operación inmobiliaria: ${cleaned}`;
-    window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+    setSending(true);
+    try {
+      const res = await fetch("/api/contactos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleaned, source }),
+      });
+      if (res.status === 429) {
+        setError("Esperá un minuto antes de volver a intentar.");
+        return;
+      }
+      if (!res.ok || !(await res.json()).received) throw new Error();
+      setPhone("");
+      setSent(true);
+    } catch {
+      setError("No pudimos guardar tu número. Intentá de nuevo o escribinos por WhatsApp.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -39,6 +68,8 @@ export default function ContactCallbackForm({ dark = false }) {
           <input
             id="contact-callback-phone"
             type="tel"
+            maxLength={32}
+            disabled={sending}
             autoComplete="tel"
             required
             value={phone}
@@ -53,18 +84,25 @@ export default function ContactCallbackForm({ dark = false }) {
         </div>
         <button
           type="submit"
+          disabled={sending}
           className={`h-11 px-4 border-t sm:border-t-0 sm:border-l text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
             dark
               ? "border-white/25 bg-white text-[#121312] hover:bg-[var(--brand-accent)] hover:text-white hover:border-[var(--brand-accent)]"
               : "border-[#D5D0C5] bg-[#ECE8DF] hover:bg-[#121312] hover:text-white text-[#121312]"
           }`}
         >
-          <span>Enviar número</span>
+          <span>{sending ? "Enviando..." : "Enviar número"}</span>
           <PiArrowUpRight className="w-3.5 h-3.5 shrink-0" />
         </button>
       </div>
+      {sent && createPortal(
+        <AdminToastContainer
+          toasts={[{ id: "contacto", type: "success", title: "Recibimos tu número", message: "Te vamos a contactar." }]}
+          onDismiss={() => setSent(false)}
+        />, document.body
+      )}
       {error && (
-        <p className={`text-xs font-medium ${dark ? "text-[#FCE7EE]" : "text-[var(--brand-accent)]"}`}>
+        <p role="alert" className={`text-xs font-medium ${dark ? "text-[#FCE7EE]" : "text-[var(--brand-accent)]"}`}>
           {error}
         </p>
       )}

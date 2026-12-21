@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import { PiBookmarkSimple, PiBookmarkSimpleFill, PiXLight, PiWhatsappLogoLight, PiArrowUpRight, PiColumns, PiList, PiCaretLeft, PiCaretRight } from "react-icons/pi";
 import { savedInquiryUrl, toggleSaved, useSavedItems } from "@/components/property/SavedProperties";

@@ -6,7 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   PiArrowLeftLight, PiArrowUpRight, PiBuildingsLight, PiCalculatorLight,
-  PiCodeLight, PiSignOutLight, PiUsersLight,
+  PiCodeLight, PiSignOutLight, PiUsersLight, PiPhoneCallLight,
 } from "react-icons/pi";
 import AdminConfirmModal from "./AdminConfirmModal";
 import { AdminToastContainer } from "./AdminToast";
@@ -20,12 +20,13 @@ function ModuleLoading() {
 }
 
 const modules = {
+  contactos: dynamic(() => import("./CallbacksTab"), { loading: ModuleLoading }),
   inmuebles: dynamic(() => import("./PropertiesTab"), { loading: ModuleLoading }),
   propietarios: dynamic(() => import("./ClientsTab"), { loading: ModuleLoading }),
   incrementos: dynamic(() => import("./RentIncrementTab"), { loading: ModuleLoading }),
 };
 const PropertyJsonImporterModal = dynamic(() => import("./PropertyJsonImporterModal"), { loading: ModuleLoading });
-const icons = { inmuebles: PiBuildingsLight, propietarios: PiUsersLight, incrementos: PiCalculatorLight };
+const icons = { inmuebles: PiBuildingsLight, propietarios: PiUsersLight, contactos: PiPhoneCallLight, incrementos: PiCalculatorLight };
 
 export default function AdminDashboard({ session, activeTab }) {
   const Module = modules[activeTab];

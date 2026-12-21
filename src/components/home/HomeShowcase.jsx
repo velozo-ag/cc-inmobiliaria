@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/property/PropertyImage";
 import Link from "next/link";
 import { PiArrowUpRight, PiMapPinLight } from "react-icons/pi";
 import Reveal from "@/components/ui/Reveal";
@@ -229,7 +229,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
               >
                 <Image
                   src={item.image}
-                  alt={item.title}
+                  alt={item.imageAlt || item.title}
                   fill
                   quality={90}
                   className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
@@ -272,7 +272,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
               >
                 <Image
                   src={leadItem.image}
-                  alt={leadItem.title}
+                  alt={leadItem.imageAlt || leadItem.title}
                   fill
                   quality={95}
                   className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
@@ -323,7 +323,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
                   <div className="col-span-5 relative min-h-[120px] sm:min-h-[132px] bg-[#ECE8DF] overflow-hidden">
                     <Image
                       src={item.image}
-                      alt={item.title}
+                      alt={item.imageAlt || item.title}
                       fill
                       quality={80}
                       className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"

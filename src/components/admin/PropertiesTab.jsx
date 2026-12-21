@@ -339,7 +339,6 @@ export default function PropertiesTab({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadProgress, setUploadProgress] = useState("");
   const [imageFiles, setImageFiles] = useState([]);
-  const [imageAlt, setImageAlt] = useState("");
   const [imageIsCover, setImageIsCover] = useState(false);
   const [dragOverUpload, setDragOverUpload] = useState(false);
   const fileInputRef = useRef(null);
@@ -556,7 +555,6 @@ export default function PropertiesTab({
     previewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
     previewUrlsRef.current.clear();
     setImageFiles([]);
-    setImageAlt("");
     setImageIsCover(false);
     setUploadProgress("");
     if (fileInputRef.current) {
@@ -983,6 +981,7 @@ export default function PropertiesTab({
   };
 
   const handleFilesPicked = (fileList) => {
+    if (uploadingImage) return;
     const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
     const selected = Array.from(fileList || [])
       .filter((f) => {
@@ -1007,7 +1006,7 @@ export default function PropertiesTab({
       .map((file) => {
         const previewUrl = URL.createObjectURL(file);
         previewUrlsRef.current.add(previewUrl);
-        return { file, previewUrl };
+        return { file, previewUrl, alt: "" };
       });
     if (selected.length > 0) {
       setImageFiles((prev) => [...prev, ...selected]);
@@ -1041,11 +1040,7 @@ export default function PropertiesTab({
         fd.append("file", file);
         fd.append(
           "alt_text",
-          imageFiles.length === 1 && imageAlt.trim()
-            ? imageAlt.trim()
-            : imageAlt.trim()
-            ? `${imageAlt.trim()} (${i + 1})`
-            : form.title
+          imageFiles[i].alt.trim()
         );
         fd.append("is_cover", markCover ? "true" : "false");
         fd.append("sort_order", String(currentSortOrder));
@@ -1085,11 +1080,42 @@ export default function PropertiesTab({
         message: err.message || "Verificá formato y peso máximo (5 MB).",
       });
       if (uploadedCount > 0) {
-        resetUploadQueue();
+        for (const { previewUrl } of imageFiles.slice(0, uploadedCount)) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrlsRef.current.delete(previewUrl);
+        }
+        setImageFiles(files => files.slice(uploadedCount));
+        setImageIsCover(false);
       }
     } finally {
       setUploadingImage(false);
       setUploadProgress("");
+    }
+  };
+
+  const saveImageAlt = async (event, imageId) => {
+    event.preventDefault();
+    const editor = event.currentTarget;
+    const alt = editor.elements.alt_text.value.trim();
+    const button = editor.querySelector("button");
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/admin/proxy/admin/properties/${form.id}/images/${imageId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ alt_text: alt }),
+      });
+      if (response.status === 401) return onAuthExpired?.();
+      if (!response.ok) throw new Error("Revisá la descripción e intentá nuevamente.");
+      const update = photo => photo.id === imageId ? { ...photo, alt_text: alt } : photo;
+      setImages(current => current.map(update));
+      setItems(current => current.map(item => item.id === form.id
+        ? { ...item, images: item.images?.map(update) } : item));
+      onNotify?.({ type: "success", title: "Texto alternativo guardado" });
+    } catch (error) {
+      onNotify?.({ type: "error", title: "Error al guardar el texto", message: error.message });
+    } finally {
+      button.disabled = false;
     }
   };
 
@@ -3170,6 +3196,7 @@ export default function PropertiesTab({
                   </label>
                   <input
                     ref={fileInputRef}
+                    disabled={uploadingImage}
                     id="prop-img-file"
                     type="file"
                     multiple
@@ -3188,6 +3215,7 @@ export default function PropertiesTab({
                       </span>
                       <button
                         type="button"
+                        disabled={uploadingImage}
                         onClick={resetUploadQueue}
                         className="text-[11px] text-[#5A5852] hover:text-[#A80038] cursor-pointer"
                       >
@@ -3198,9 +3226,9 @@ export default function PropertiesTab({
                       {imageFiles.map((entry, idx) => (
                         <li
                           key={`${entry.file.name}-${entry.file.size}-${idx}`}
-                          className="px-3 py-2 flex items-center justify-between gap-3"
+                          className="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex flex-1 items-center gap-2.5 min-w-0">
                             <Image
                               unoptimized
                               width={48}
@@ -3209,7 +3237,16 @@ export default function PropertiesTab({
                               alt={entry.file.name}
                               className="w-12 h-9 object-cover border border-[#D5D0C5] bg-[#ECE8DF] shrink-0"
                             />
-                            <span className="truncate text-[#121312]">{entry.file.name}</span>
+                            <label className="min-w-0 flex-1">
+                              <span className="block truncate">Texto alternativo de {entry.file.name}</span>
+                              <input className={inputClass} value={entry.alt} maxLength={200}
+                                disabled={uploadingImage} aria-label={`Texto alternativo de ${entry.file.name}`}
+                                placeholder="Describí la foto"
+                                onChange={(event) => {
+                                  const alt = event.target.value;
+                                  setImageFiles(files => files.map(photo => photo === entry ? { ...photo, alt } : photo));
+                                }} />
+                            </label>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span className="text-[11px] text-[#5A5852] tabular-nums">
@@ -3217,6 +3254,7 @@ export default function PropertiesTab({
                             </span>
                             <button
                               type="button"
+                              disabled={uploadingImage}
                               onClick={() => {
                                 URL.revokeObjectURL(entry.previewUrl);
                                 previewUrlsRef.current.delete(entry.previewUrl);
@@ -3235,16 +3273,10 @@ export default function PropertiesTab({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                  <input
-                    type="text"
-                    value={imageAlt}
-                    onChange={(e) => setImageAlt(e.target.value)}
-                    placeholder="Descripción breve (opcional, alt)"
-                    className={inputClass}
-                  />
                   <label className="inline-flex items-center gap-2 text-xs text-[#121312] cursor-pointer">
                     <input
                       type="checkbox"
+                      disabled={uploadingImage}
                       checked={imageIsCover}
                       onChange={(e) => setImageIsCover(e.target.checked)}
                       className="w-4 h-4 accent-[#A80038]"
@@ -3313,9 +3345,16 @@ export default function PropertiesTab({
                           </button>
                         )}
                       </div>
+                      <form onSubmit={event => saveImageAlt(event, img.id)} className="px-2.5 pt-2.5">
+                        <label className="block text-xs">Texto alternativo
+                          <textarea name="alt_text" maxLength={200} rows={2} className={inputClass}
+                            defaultValue={img.alt_text || ""} placeholder="Describí la foto" />
+                        </label>
+                        <button type="submit" className="text-xs font-semibold underline cursor-pointer disabled:opacity-50">Guardar texto</button>
+                      </form>
                       <div className="p-2.5 flex items-center justify-between gap-2 text-[11px]">
                         <span className="truncate text-[#5A5852] flex-1 min-w-0">
-                          {img.alt_text || `Foto #${img.id}`}
+                          {`Foto ${idx + 1}`}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button

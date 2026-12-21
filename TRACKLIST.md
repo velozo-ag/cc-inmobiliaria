@@ -87,6 +87,10 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 - [x] **4.24** Ajuste de veracidad y lenguaje en `/about` (`src/app/(public)/about/page.js`, `src/lib/seo.js`, `src/app/llms.txt/route.js`, `GEMINI.md`): eliminacion de la palabra "cartera" reemplazada por "propiedades" y reemplazo de afirmaciones no verificadas (como plazos de 24 hs, videollamadas o checklists no respaldados) por informacion real de la organizacion alineada con la portada (MP 20, `SITE_CONFIG`, `NEIGHBORHOODS`, cifras vivas de propiedades publicadas y datos de contacto en Don Bosco 1180)
 
 ## Textos de extern (20/12/2026)
+- [x] Segundo teléfono con llamada directa junto a WhatsApp en la presentación de CC en Nosotros (about/page.js).
+- [x] Correcciones ortográficas en Nosotros, preguntas frecuentes de Tasaciones y llms.txt, sin reformular el contenido.
+- [x] Rediseño de Nosotros (about/page.js y Logos.module.css), identificación junto a la matrícula y carrusel monocromático continuo. Revisado en WebKit a 320, 390 y 1440 px.
+- [x] Nosotros: logos locales de la CIC y del Colegio, enlace separado al perfil de CC y círculo para la foto de los dueños. Comprobados enlaces y anchos de 320, 390 y 1280 px en WebKit.
 - [x] Portada en app/(public)/page.js con título en negrita, interlineado compacto y 4 px entre párrafos.
 - [x] Portada, Nosotros, Tasaciones y Vender con textos literales de PORTADA.rtf, NOSOTROS.docx y Tasaciones.rtf. Verificados 30 textos y enlaces en render aislado.
 - [x] Actualizados data/properties.js, app/layout.js, paginas publicas, Footer, ContactCallbackForm, ValuationLanding, ValuationFunnelForm, lib/seo.js y llms.txt. Contacto por WhatsApp y sin horarios fijos ni promesas de 24 horas.
@@ -96,7 +100,8 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 - [x] Tipografia en globals.css, Navbar.jsx y vistas publicas y de administracion. Solo el nombre en el navbar usa Newsreader. Verificacion aislada con WebKit.
 - [x] PropertiesTab, mappers, PropertyGallery y vistas de propiedades con alt individual y PropertyImage con reintento.
 - [x] Navbar, globals.css, Admin.module.css, Explorer.module.css, Footer y about/page.js con cambios de fuentes, paneles adaptables, contacto y foto de Corrientes.
-- [ ] Incorporar foto original de los dueños en public/images/nosotros/duenos.jpg.
+- [x] Incorporar foto original de los dueños en public/images/nosotros/duenos.jpg y ajustar el encuadre.
+- [x] Guardar solicitudes desde portada y Nosotros, confirmar el envío y gestionar pendientes y contactados en el panel.
 - [ ] Validar en Safari real la carga de imagenes y comprobar visualmente el mapa con distintos niveles de zoom.
 
 - [x] PropertyGallery reserva espacio 16:10 con padding independiente del carrusel para prevenir el colapso de altura. Pendiente verificar en Safari.

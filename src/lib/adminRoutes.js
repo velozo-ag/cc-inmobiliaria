@@ -1,6 +1,7 @@
 export const ADMIN_SECTIONS = {
   inmuebles: "Inmuebles",
   propietarios: "Propietarios",
+  contactos: "Contactos",
   incrementos: "Incrementos",
 };
 
