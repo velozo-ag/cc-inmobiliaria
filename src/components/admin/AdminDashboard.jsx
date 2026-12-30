@@ -6,7 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   PiArrowLeftLight, PiArrowUpRight, PiBuildingsLight, PiCalculatorLight,
-  PiCodeLight, PiSignOutLight, PiUsersLight, PiPhoneCallLight,
+  PiCodeLight, PiPlugLight, PiSignOutLight, PiUsersLight, PiPhoneCallLight,
 } from "react-icons/pi";
 import AdminConfirmModal from "./AdminConfirmModal";
 import { AdminToastContainer } from "./AdminToast";
@@ -24,9 +24,10 @@ const modules = {
   inmuebles: dynamic(() => import("./PropertiesTab"), { loading: ModuleLoading }),
   propietarios: dynamic(() => import("./ClientsTab"), { loading: ModuleLoading }),
   incrementos: dynamic(() => import("./RentIncrementTab"), { loading: ModuleLoading }),
+  integraciones: dynamic(() => import("./IntegrationsTab"), { loading: ModuleLoading }),
 };
 const PropertyJsonImporterModal = dynamic(() => import("./PropertyJsonImporterModal"), { loading: ModuleLoading });
-const icons = { inmuebles: PiBuildingsLight, propietarios: PiUsersLight, contactos: PiPhoneCallLight, incrementos: PiCalculatorLight };
+const icons = { inmuebles: PiBuildingsLight, propietarios: PiUsersLight, contactos: PiPhoneCallLight, incrementos: PiCalculatorLight, integraciones: PiPlugLight };
 
 export default function AdminDashboard({ session, activeTab }) {
   const Module = modules[activeTab];
@@ -244,6 +245,7 @@ export default function AdminDashboard({ session, activeTab }) {
             onRequestExit={handleRequestExit}
             onCountsChange={handleCountsChange}
             refreshKey={refreshKey}
+            userRole={session.user?.role || ""}
           />
         </div>
       </main>

@@ -12,7 +12,7 @@ import {
 } from "@/lib/api";
 
 const ALLOWED_PROXY_PATH_RE =
-  /^(?:admin\/(?:properties(?:\/\d+(?:\/(?:status|images(?:\/(?:reorder|\d+))?|clients(?:\/\d+)?))?)?|(?:clients|callbacks)(?:\/\d+)?|uploads\/image)|tools\/rent-increment)$/;
+  /^(?:admin\/(?:properties(?:\/\d+(?:\/(?:status|images(?:\/(?:reorder|\d+))?|clients(?:\/\d+)?|cic\/(?:sync|status)))?)?|(?:clients|callbacks)(?:\/\d+)?|uploads\/image|integrations\/cic(?:\/(?:test|catalogs|stats))?)|tools\/rent-increment)$/;
 
 function resolveSafeProxyPath(rawSegments) {
   if (!Array.isArray(rawSegments) || rawSegments.length === 0) return null;
@@ -109,7 +109,13 @@ async function proxyRequest(req, context) {
     headers: resHeaders,
   });
 
-  if (req.method !== "GET" && req.method !== "HEAD" && backendRes.ok) {
+  if (
+    req.method !== "GET" &&
+    req.method !== "HEAD" &&
+    backendRes.ok &&
+    !safePath.includes("/cic/") &&
+    !safePath.startsWith("admin/integrations/cic")
+  ) {
     invalidatePublicTenantCache(tenantDomain);
   }
 
