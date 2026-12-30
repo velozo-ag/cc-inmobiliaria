@@ -5,6 +5,7 @@ import { SITE_CONFIG } from "@/data/properties";
 import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
 import {
   buildCatalogGraph,
+  getCatalogCopy,
   getCanonicalOrigin,
   resolveAbsoluteUrl,
   safeJsonLd,
@@ -16,18 +17,18 @@ export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const ogImage = resolveAbsoluteUrl(origin, SITE_CONFIG.catalogBannerImage);
-  const title = `${SITE_CONFIG.catalogTitle} | Venta y Alquiler`;
+  const { title, description } = getCatalogCopy(brandName);
 
   return {
-    title,
-    description: SITE_CONFIG.catalogSubtitle,
+    title: { absolute: title },
+    description,
     alternates: {
       canonical: "/catalogo",
     },
     openGraph: {
       siteName: brandName,
-      title: `${title} | ${brandName}`,
-      description: SITE_CONFIG.catalogSubtitle,
+      title,
+      description,
       url: `${origin}/catalogo`,
       locale: "es_AR",
       type: "website",
@@ -43,8 +44,8 @@ export async function generateMetadata() {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${brandName}`,
-      description: SITE_CONFIG.catalogSubtitle,
+      title,
+      description,
       images: [ogImage],
     },
   };
@@ -58,6 +59,7 @@ export default async function CatalogPage({ searchParams }) {
     fetchPublicProperties(),
   ]);
   const catalogGraph = buildCatalogGraph(origin, properties, tenant);
+  const { title, description } = getCatalogCopy(tenant.brandName);
 
   const initialFilters = {
     operacion: resolvedSearch?.operacion || "Todas",
@@ -113,10 +115,10 @@ export default async function CatalogPage({ searchParams }) {
               <span className="text-white">{SITE_CONFIG.unitPlural}</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-sans font-medium tracking-tight leading-[1.08] [text-shadow:0_2px_18px_rgba(0,0,0,0.4)]">
-              {SITE_CONFIG.catalogTitle}
+              {title}
             </h1>
             <p className="text-sm md:text-base text-white/85 max-w-2xl leading-relaxed">
-              {SITE_CONFIG.catalogSubtitle}
+              {description}
             </p>
           </div>
 

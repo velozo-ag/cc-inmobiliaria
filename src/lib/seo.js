@@ -26,6 +26,10 @@ export async function getCanonicalOrigin() {
   }
 }
 
+export function getHomeTitle(brandName) {
+  return `${brandName} | Venta, alquiler y tasaciones en Corrientes Capital`;
+}
+
 export function resolveAbsoluteUrl(origin, pathOrUrl) {
   if (!pathOrUrl) return `${origin}/`;
   const resolved = resolveMediaUrl(String(pathOrUrl).trim());
@@ -177,7 +181,14 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
       longitude: SITE_CONFIG.officeCoords.lng,
     },
     areaServed,
-    ...(isDefaultBrand ? { sameAs: [SITE_CONFIG.about.profile] } : {}),
+    ...(isDefaultBrand ? {
+      sameAs: [
+        SITE_CONFIG.about.profile,
+        "https://www.instagram.com/cc.inmobiliaria/",
+        "https://www.facebook.com/p/CC-Inmobiliaria-100063614441692/",
+        "https://www.argenprop.com/inmobiliarias/cc-inmobiliaria-corrientes",
+      ],
+    } : {}),
     priceRange: "USD 55.000 - USD 200.000",
     knowsAbout: [
       "Compra y venta de propiedades en Corrientes Capital",
@@ -190,17 +201,6 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
       name: `Catálogo de propiedades de ${tenant.brandName}`,
       url: `${origin}/catalogo`,
     },
-    ...(isDefaultBrand
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: SITE_CONFIG.googleRating,
-            reviewCount: SITE_CONFIG.googleReviewsCount,
-            bestRating: "5",
-            worstRating: "1",
-          },
-        }
-      : {}),
   };
 
   const website = {
@@ -227,7 +227,7 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
     "@type": "WebPage",
     "@id": `${origin}/#webpage`,
     url: `${origin}/`,
-    name: `Inmobiliaria en Corrientes Capital | ${tenant.brandName}`,
+    name: getHomeTitle(tenant.brandName),
     description:
       SITE_CONFIG.hero.subtitle,
     inLanguage: "es-AR",
@@ -311,7 +311,15 @@ export function buildOrganizationAndSiteGraph(origin, tenant = SITE_CONFIG, prop
   };
 }
 
+export function getCatalogCopy(brandName = SITE_CONFIG.brandName) {
+  return {
+    title: `Catálogo de propiedades de ${brandName}`,
+    description: "Explorá las propiedades en venta y alquiler en Corrientes Capital y alrededores. Filtrá por barrio, consultá precios y coordiná una visita con la inmobiliaria.",
+  };
+}
+
 export function buildCatalogGraph(origin, properties = [], tenant = SITE_CONFIG) {
+  const { title, description } = getCatalogCopy(tenant.brandName);
   const catalogUrl = `${origin}/catalogo`;
   const breadcrumbId = `${catalogUrl}#breadcrumb`;
   const publicProperties = filterPublishedProperties(properties);
@@ -324,9 +332,11 @@ export function buildCatalogGraph(origin, properties = [], tenant = SITE_CONFIG)
         "@type": "CollectionPage",
         "@id": `${catalogUrl}#webpage`,
         url: catalogUrl,
-        name: SITE_CONFIG.catalogTitle,
-        description: SITE_CONFIG.catalogSubtitle,
+        name: title,
+        description,
         isPartOf: { "@id": `${origin}/#website` },
+        publisher: { "@id": `${origin}/#organization` },
+        mainEntity: { "@id": `${catalogUrl}#propiedades` },
         about: { "@id": `${origin}/#organization` },
         breadcrumb: { "@id": breadcrumbId },
         primaryImageOfPage: {
@@ -345,6 +355,7 @@ export function buildCatalogGraph(origin, properties = [], tenant = SITE_CONFIG)
       },
       {
         "@type": "ItemList",
+        "@id": `${catalogUrl}#propiedades`,
         name: `Propiedades disponibles en ${tenant.brandName}`,
         numberOfItems: publicProperties.length,
         itemListElement: publicProperties.slice(0, 30).map((item, idx) => ({

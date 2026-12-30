@@ -6,6 +6,16 @@
 
 Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cada tarea, marcar `[x]` e indicar los archivos modificados. Al iniciar una nueva sesion, leer `GEMINI.md` y este `TRACKLIST.md` para retomar sin depender de chats anteriores.
 
+## Visibilidad de marca en Google - 29/12/2026
+
+- [x] Identificar el catálogo con el nombre de la inmobiliaria en su encabezado, metadatos y datos estructurados. Vincular la colección con la organización y su lista de propiedades, y explicitar el destino del enlace desde la portada (`catalogo/page.js`, `seo.js`, `HomeShowcase.jsx`).
+
+- [x] Auditar Search Console y la búsqueda `ccinmobiliaria`. Portada indexada y canónica sin `www`, Googlebot móvil obtuvo la página el 27/12, `www` figura como redirección. Ambos sitemaps enviados se leyeron correctamente y muestran 33 URLs descubiertas cada uno. El informe de páginas muestra 22 indexadas y 25 excluidas, de las cuales 15 están descubiertas y pendientes de indexación. El informe web del 15 al 27/12 registra 45 impresiones de portada y 50 de catálogo. El informe de IA generativa registra 6 impresiones del dominio en ese período.
+- [x] Identificar la portada con la marca en título, hero y datos estructurados; enlazarla desde la marca en el footer. Asociar los perfiles de Cámara, Instagram, Facebook y Argenprop a la organización (`layout.js`, `(public)/page.js`, `seo.js`, `Footer.jsx`).
+- [x] Actualizar la valoración visible de Maps y el texto de acompañamiento (`properties.js`, `about/page.js`, `llms.txt/route.js`). Omitir `lastModified` cuando no existe una fecha pública fiable (`sitemap.js`).
+- [x] Revisar las 15 URLs del grupo «Descubierta: actualmente sin indexar» del informe actualizado el 24/12. Son 5 casas, 6 departamentos, 2 dúplex, 1 local y 1 terreno. Ninguna corresponde a la portada o a una sección principal.
+- [ ] Después de publicar, comprobar la portada rastreada, comparar impresiones por consulta de marca y por URL con la línea de base y verificar la evolución de esas fichas. Pendiente confirmar los enlaces entrantes desde los perfiles externos.
+
 ---
 
 ## Reglas invariables del cliente
@@ -54,7 +64,7 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 ## Fase 2 - Copy institucional y contacto
 - [x] **2.1** Integrar el bloque institucional (sin emojis, usando `react-icons/pi`):
   - Titular hero: "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital." manteniendo dorado editorial (`--brand-gold-hero`).
-  - 3 diferenciales en la seccion de criterio MP 20: "Asesoramiento profesional en cada etapa", "Tasaciones serias y acordes al mercado", "Acompañamiento personalizado hasta la firma".
+  - 3 diferenciales en la seccion de criterio MP 20: "Asesoramiento profesional en cada etapa", "Tasaciones serias y acordes al mercado", "Acompañamiento personalizado".
   - Ubicacion y telefonos visibles: Corrientes Capital, `3795 15-1903` y `3794 60-2943` (manteniendo botones de WhatsApp apuntando a `5493795151903`).
   - CTA / captura rapida: "¿Buscás vender, comprar o alquilar? Llamanos, escribinos por WhatsApp o dejá tu número y te contactamos." (`ContactCallbackForm.jsx`, `page.js`).
 - [ ] **2.2** Pie de pagina (`Footer.jsx`) con ambos telefonos (`3795 15-1903` y `3794 60-2943`) agregado; pendiente incorporar nombres de propietarios de cada linea cuando el usuario los confirme

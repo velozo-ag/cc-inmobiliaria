@@ -31,7 +31,7 @@ export async function GET() {
     "- Cobertura: Corrientes Capital (Provincia de Corrientes, Argentina)",
     ...(isDefaultBrand
       ? [
-          `- Calificación verificada en Google Maps: ${SITE_CONFIG.googleRating} (${SITE_CONFIG.googleReviewsCount} reseña)`,
+          `- Calificación verificada en Google Maps: ${SITE_CONFIG.googleRating} (cantidad de reseñas: ${SITE_CONFIG.googleReviewsCount})`,
         ]
       : []),
     "",

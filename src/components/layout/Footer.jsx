@@ -20,11 +20,11 @@ export default function Footer() {
     <footer className="border-t border-white/15 bg-[#121312] text-white py-14 px-4">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
         <div className="md:col-span-5 space-y-4">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="inline-flex items-center gap-3">
             <div className="relative w-14 h-11 overflow-hidden shrink-0">
               <Image
                 src={SITE_CONFIG.logoDarkUrl}
-                alt={SITE_CONFIG.brandName}
+                alt=""
                 fill
                 className="object-contain scale-[1.34]"
                 sizes="56px"
@@ -33,7 +33,7 @@ export default function Footer() {
             <span className="font-sans font-medium tracking-tight text-lg text-white">
               {SITE_CONFIG.brandName}
             </span>
-          </div>
+          </Link>
           <p className="text-sm text-white/70 max-w-sm leading-relaxed">
             {SITE_CONFIG.brandTagline}. Atención directa en {SITE_CONFIG.locationLabel}.
           </p>

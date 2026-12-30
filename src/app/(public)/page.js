@@ -20,6 +20,7 @@ import { fetchPublicProperties, fetchPublicTenant } from "@/lib/api";
 import {
   buildOrganizationAndSiteGraph,
   getCanonicalOrigin,
+  getHomeTitle,
   resolveAbsoluteUrl,
   safeJsonLd,
 } from "@/lib/seo";
@@ -29,7 +30,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const [origin, tenant] = await Promise.all([getCanonicalOrigin(), fetchPublicTenant()]);
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
-  const title = `Inmobiliaria en Corrientes Capital | ${brandName}`;
+  const title = getHomeTitle(brandName);
   const description = SITE_CONFIG.hero.subtitle;
   const ogImageUrl = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
@@ -112,7 +113,7 @@ export default async function HomePage() {
             <div className="max-w-4xl space-y-3.5">
               <p className="inline-flex items-center gap-2.5 text-xs font-medium uppercase tracking-[0.14em] text-white/80">
                 <span aria-hidden="true" className="w-5 h-0.5 bg-[var(--brand-accent)] shrink-0" />
-                <span>{hero.eyebrow}</span>
+                <span>{tenant.brandName} · {hero.eyebrow}</span>
               </p>
 
               <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-sans font-bold tracking-tight leading-[1.06] text-white text-balance [text-shadow:0_2px_20px_rgba(0,0,0,0.45)]">

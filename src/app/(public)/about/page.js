@@ -103,7 +103,7 @@ export default async function AboutPage() {
     {
       title: "Compra y Venta",
       description:
-        "Casas, departamentos, lotes, quintas y terrenos en Corrientes Capital. Te acompañamos desde la primera consulta hasta la firma.",
+        "Casas, departamentos, lotes, quintas y terrenos en Corrientes Capital. Acompañamiento personalizado desde la primera consulta.",
       href: "/catalogo?operacion=Venta",
       cta: "Ver propiedades en venta",
     },

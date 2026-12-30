@@ -14,37 +14,31 @@ export default async function sitemap() {
     fetchPublicProperties(),
   ]);
 
-  const now = new Date();
   const published = filterPublishedProperties(properties);
 
   const staticRoutes = [
     {
       url: `${origin}/`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${origin}/catalogo`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${origin}/mapa`,
-      lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${origin}/tasacion`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: `${origin}/about`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
@@ -57,7 +51,6 @@ export default async function sitemap() {
 
     return {
       url: `${origin}/${item.slug}`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: item.pinned ? 0.85 : 0.8,
       ...(images.length > 0 ? { images } : {}),

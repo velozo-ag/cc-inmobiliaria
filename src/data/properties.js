@@ -24,8 +24,8 @@ export const SITE_CONFIG = {
     intro: "Una tasación precisa desde el primer día ayuda a posicionar tu propiedad en el mercado y evita meses sin consultas.",
     description: "Estamos comprometidos con brindarte una valuación profesional y fundamentada, que refleje las características de tu propiedad y las condiciones del mercado.",
   },
-  googleRating: "4.0",
-  googleReviewsCount: "1",
+  googleRating: "4.5",
+  googleReviewsCount: "2",
   logoUrl: "/images/logo/logo_negro.png",
   logoDarkUrl: "/images/logo/logo_rojo.png",
   logoSocialUrl: "/images/logo/logo_fondo.png",
@@ -43,7 +43,7 @@ export const SITE_CONFIG = {
     titleMain: "Tu Confianza, nuestro mayor Capital",
     subtitle:
       "Equipo especializado en compra, venta y alquiler de propiedades en Corrientes Capital.",
-    description: "Asesoramiento profesional en cada etapa, tasaciones serias y acordes al mercado, acompañamiento personalizado hasta la firma.",
+    description: "Asesoramiento profesional en cada etapa, tasaciones serias y acordes al mercado y acompañamiento personalizado.",
     image: "/images/hero/hero_poster_1080p.jpg",
     videoDesktopUrl: "/images/hero/hero_loop_1080p.mp4",
     videoMobileUrl: "/images/hero/hero_loop_720p.mp4",
@@ -84,7 +84,7 @@ export const SITE_CONFIG = {
       },
       {
         iconKey: "handshake",
-        title: "Acompañamiento personalizado hasta la firma",
+        title: "Acompañamiento personalizado",
         description:
           "Seguimiento directo en visitas, negociación y documentación junto a escribanía hasta el cierre.",
       },

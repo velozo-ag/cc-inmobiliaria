@@ -123,7 +123,7 @@ export default function HomeShowcase({ properties = PROPERTIES }) {
           href="/catalogo"
           className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--brand-accent)] hover:underline whitespace-nowrap shrink-0"
         >
-          <span>Ver todas las propiedades ({properties.length})</span>
+          <span>Ver catálogo completo ({properties.length})</span>
           <PiArrowUpRight className="w-4 h-4" />
         </Link>
       </Reveal>

@@ -7,7 +7,7 @@ import NavigationProgress from "@/components/ui/NavigationProgress";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import { SITE_CONFIG } from "@/data/properties";
 import { fetchPublicTenant } from "@/lib/api";
-import { getCanonicalOrigin, resolveAbsoluteUrl } from "@/lib/seo";
+import { getCanonicalOrigin, getHomeTitle, resolveAbsoluteUrl } from "@/lib/seo";
 
 const jakarta = localFont({
   src: "./fonts/PlusJakartaSans-Variable.woff2",
@@ -34,7 +34,7 @@ export async function generateMetadata() {
   }
 
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
-  const defaultTitle = `Inmobiliaria en Corrientes Capital | ${brandName}`;
+  const defaultTitle = getHomeTitle(brandName);
   const defaultDescription = SITE_CONFIG.hero.subtitle;
   const ogImage = resolveAbsoluteUrl(origin, "/images/og/og_home_v2.jpg");
 
