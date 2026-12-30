@@ -39,6 +39,17 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
   timeStyle: "short",
 });
 
+function formatSafeDate(value) {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return dateFormat.format(parsed);
+}
+
+function isSafeExternalHttpsUrl(raw) {
+  return typeof raw === "string" && /^https:\/\//i.test(raw.trim());
+}
+
 function buildOperationCards(property, syncRows) {
   const map = new Map();
   for (const row of syncRows || []) {
@@ -132,17 +143,28 @@ export default function PropertyCicSyncModal({
               .map(([k, msgs]) => `${k}: ${Array.isArray(msgs) ? msgs.join(", ") : msgs}`)
               .join(" | ")
           : "";
+        const retryNote = body?.retryAfter > 0 ? ` Esperá ${body.retryAfter} segundos antes de volver a intentar.` : "";
+        const baseError = body?.error || "No se pudo sincronizar con Portal CIC.";
+        const composedError = (detailLines ? `${baseError} (${detailLines})` : baseError) + retryNote;
         setOpErrors((prev) => ({
           ...prev,
           [operation]: {
             code: body?.errorCode || "",
-            message: detailLines ? `${body?.error || "Error"} (${detailLines})` : body?.error || "No se pudo sincronizar con Portal CIC.",
+            message: composedError,
           },
         }));
+        const existingRow = syncRowsRef.current.find((row) => row.operation === operation);
+        if (existingRow && res.status !== 400) {
+          mergeSyncResult({
+            ...existingRow,
+            sync_status: body?.errorCode === "CIC_CONFLICT" ? "conflict" : "error",
+            last_error: composedError,
+          });
+        }
         onNotify?.({
           type: "error",
           title: `Error CIC (${operation})`,
-          message: body?.error || "No se pudo completar la sincronización.",
+          message: baseError + retryNote,
         });
         return;
       }
@@ -188,17 +210,28 @@ export default function PropertyCicSyncModal({
       }
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
+        const retryNote = body?.retryAfter > 0 ? ` Esperá ${body.retryAfter} segundos antes de volver a intentar.` : "";
+        const baseError = body?.error || "No se pudo cambiar el estado en Portal CIC.";
+        const composedError = baseError + retryNote;
         setOpErrors((prev) => ({
           ...prev,
           [operation]: {
             code: body?.errorCode || "",
-            message: body?.error || "No se pudo cambiar el estado en Portal CIC.",
+            message: composedError,
           },
         }));
+        const existingRow = syncRowsRef.current.find((row) => row.operation === operation);
+        if (existingRow && res.status !== 400) {
+          mergeSyncResult({
+            ...existingRow,
+            sync_status: body?.errorCode === "CIC_CONFLICT" ? "conflict" : "error",
+            last_error: composedError,
+          });
+        }
         onNotify?.({
           type: "error",
           title: `Error de estado CIC (${operation})`,
-          message: body?.error || "Revisá el estado actual de la publicación.",
+          message: (body?.error || "Revisá el estado actual de la publicación.") + retryNote,
         });
         return;
       }
@@ -282,7 +315,7 @@ export default function PropertyCicSyncModal({
                       {sync?.origen_id && (
                         <p className="text-xs text-[#5A5852] tabular-nums">
                           Referencia CIC: {sync.origen_id}
-                          {sync.last_synced_at ? ` / Último envío: ${dateFormat.format(new Date(sync.last_synced_at))}` : ""}
+                          {formatSafeDate(sync.last_synced_at) ? ` / Último envío: ${formatSafeDate(sync.last_synced_at)}` : ""}
                         </p>
                       )}
                     </div>
@@ -421,9 +454,9 @@ export default function PropertyCicSyncModal({
                       </button>
                     )}
 
-                    {sync?.cic_public_url && (
+                    {isSafeExternalHttpsUrl(sync?.cic_public_url) && (
                       <a
-                        href={sync.cic_public_url}
+                        href={sync.cic_public_url.trim()}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex h-9 items-center gap-1.5 border border-[#D5D0C5] bg-white px-3 text-xs font-medium text-[#5A5852] hover:border-[#121312] hover:text-[#121312]"

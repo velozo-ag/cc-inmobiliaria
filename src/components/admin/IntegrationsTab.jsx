@@ -19,6 +19,13 @@ const dateFormat = new Intl.DateTimeFormat("es-AR", {
   timeStyle: "short",
 });
 
+function formatSafeDate(value) {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return dateFormat.format(parsed);
+}
+
 export default function IntegrationsTab({ onAuthExpired, onNotify, userRole }) {
   const canEdit = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
 
@@ -115,6 +122,7 @@ export default function IntegrationsTab({ onAuthExpired, onNotify, userRole }) {
       setConfig(body?.data || null);
       setToken("");
       setShowToken(false);
+      setTestResult(null);
       onNotify?.({
         type: "success",
         title: "Configuración guardada",
@@ -226,6 +234,15 @@ export default function IntegrationsTab({ onAuthExpired, onNotify, userRole }) {
           </div>
         )}
 
+        {config && !config.media_base_ready && (
+          <div role="alert" className="mt-5 flex items-start gap-3 border-l-2 border-[#A37C32] bg-[#FBF3DB] px-4 py-3 text-sm text-[#825F1E]">
+            <PiWarningLight size={18} className="shrink-0 mt-0.5" />
+            <p>
+              Falta configurar <span className="font-semibold">PUBLIC_MEDIA_BASE_URL</span> con una URL HTTPS pública en el servidor para que Portal CIC pueda descargar las fotos locales.
+            </p>
+          </div>
+        )}
+
         {errorMsg && (
           <div role="alert" className="mt-5 flex items-start gap-3 border-l-2 border-[#A80038] bg-[#FCE7EE] px-4 py-3 text-sm text-[#7F002A]">
             <PiWarningLight size={18} className="shrink-0 mt-0.5" />
@@ -323,9 +340,9 @@ export default function IntegrationsTab({ onAuthExpired, onNotify, userRole }) {
               Habilitar envíos manuales a Portal CIC
             </label>
 
-            {config?.last_verified_at && (
+            {formatSafeDate(config?.last_verified_at) && (
               <span className="text-xs text-[#5A5852] tabular-nums">
-                Última verificación: {dateFormat.format(new Date(config.last_verified_at))}
+                Última verificación: {formatSafeDate(config.last_verified_at)}
               </span>
             )}
           </div>
