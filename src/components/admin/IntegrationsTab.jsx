@@ -367,6 +367,13 @@ export default function IntegrationsTab({ onAuthExpired, onNotify, userRole }) {
             )}
           </div>
 
+          {stats.remote_error && (
+            <div role="alert" className="mb-4 flex items-start gap-2.5 border-l-2 border-[#A37C32] bg-[#FBF3DB] px-3 py-2.5 text-xs text-[#825F1E]">
+              <PiWarningLight size={16} className="shrink-0 mt-0.5" />
+              <p>Se muestran los conteos locales porque las métricas remotas de Portal CIC no estuvieron disponibles: {stats.remote_error}</p>
+            </div>
+          )}
+
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-5 border-y border-[#D5D0C5] py-5">
             <div>
               <dt className="text-xs uppercase tracking-wider text-[#5A5852]">Publicadas</dt>

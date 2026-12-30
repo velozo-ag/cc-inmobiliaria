@@ -227,7 +227,7 @@ export default function AdminDashboard({ session, activeTab }) {
       <main id="contenido-principal" className={styles.content}>
         <header className={styles.title}>
           <div>
-            <p className={styles.kicker}>{editingContext?.badge || (activeTab === "incrementos" ? "Alquileres" : "Gestión inmobiliaria")}</p>
+            <p className={styles.kicker}>{editingContext?.badge || (activeTab === "incrementos" ? "Alquileres" : activeTab === "integraciones" ? "Portales externos" : "Gestión inmobiliaria")}</p>
             <h1>{editingContext?.title || (activeTab === "incrementos" ? "Calculadora de incrementos" : ADMIN_SECTIONS[activeTab])}</h1>
           </div>
           {editingContext?.isDirty && <span role="status">Cambios sin guardar</span>}

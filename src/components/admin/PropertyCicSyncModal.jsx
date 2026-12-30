@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   PiArrowSquareOutLight,
   PiArrowsClockwiseLight,
@@ -72,6 +72,7 @@ export default function PropertyCicSyncModal({
   onNotify,
 }) {
   const [syncRows, setSyncRows] = useState(property?.cic_sync || []);
+  const syncRowsRef = useRef(syncRows);
   const [busyKey, setBusyKey] = useState("");
   const [removeOp, setRemoveOp] = useState(null);
   const [motivoBaja, setMotivoBaja] = useState("pausa_temporal");
@@ -98,13 +99,12 @@ export default function PropertyCicSyncModal({
   const cards = buildOperationCards(property, syncRows);
 
   function mergeSyncResult(result) {
-    setSyncRows((prev) => {
-      const next = prev.filter((row) => row.operation !== result.operation);
-      next.push(result);
-      next.sort((a, b) => a.operation.localeCompare(b.operation));
-      onSynced?.(property.id, next);
-      return next;
-    });
+    const next = syncRowsRef.current.filter((row) => row.operation !== result.operation);
+    next.push(result);
+    next.sort((a, b) => a.operation.localeCompare(b.operation));
+    syncRowsRef.current = next;
+    setSyncRows(next);
+    onSynced?.(property.id, next);
   }
 
   async function handleSync(operation, { publish = false, forceOverwrite = false } = {}) {
@@ -312,7 +312,7 @@ export default function PropertyCicSyncModal({
                       <PiWarningLight size={16} className="shrink-0 mt-0.5" />
                       <div className="space-y-2">
                         <p>{displayError}</p>
-                        {isConflict && activeLocal && (
+                        {isConflict && activeLocal && isSynced && cicStatus !== "baja" && (
                           <button
                             type="button"
                             disabled={disabledBusy}
