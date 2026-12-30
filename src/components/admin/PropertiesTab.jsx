@@ -21,6 +21,7 @@ import {
   PiMagnifyingGlassLight,
   PiMapPinLight,
   PiPencilSimpleLight,
+  PiPlugLight,
   PiPlusLight,
   PiRulerLight,
   PiStarFill,
@@ -35,6 +36,7 @@ import {
 } from "react-icons/pi";
 import AdminConfirmModal from "@/components/admin/AdminConfirmModal";
 import AdminLocationPicker from "@/components/admin/AdminLocationPicker";
+import PropertyCicSyncModal from "@/components/admin/PropertyCicSyncModal";
 import FloorplanBuilder, {
   createEmptyFloorplan,
   sanitizeFloorplan,
@@ -326,6 +328,7 @@ export default function PropertiesTab({
   const [draftStatus, setDraftStatus] = useState("");
   const [pendingConfirm, setPendingConfirm] = useState(null);
   const [openingId, setOpeningId] = useState(null);
+  const [cicModalProp, setCicModalProp] = useState(null);
 
   const [mode, setMode] = useState("list");
   const [wizardStep, setWizardStep] = useState(1);
@@ -2024,11 +2027,41 @@ export default function PropertiesTab({
                               Sin pin en mapa
                             </span>
                           )}
+                          {Array.isArray(prop.cic_sync) && prop.cic_sync.map((row) => (
+                            <span
+                              key={row.operation}
+                              className={`inline-flex items-center gap-1 px-1.5 py-0.5 border text-[10px] font-medium ${
+                                row.sync_status === "error" || row.sync_status === "conflict"
+                                  ? "bg-[#FCE7EE] border-[#A80038]/40 text-[#7F002A]"
+                                  : row.cic_status === "publicada"
+                                    ? "bg-[#121312] border-[#121312] text-white"
+                                    : "bg-[#ECE8DF] border-[#D5D0C5] text-[#5A5852]"
+                              }`}
+                            >
+                              CIC {row.operation === "venta" ? "Venta" : "Alquiler"}: {
+                                row.sync_status === "conflict"
+                                  ? "Conflicto"
+                                  : row.sync_status === "error"
+                                    ? "Error"
+                                    : row.cic_status || "Sin enviar"
+                              }
+                            </span>
+                          ))}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0 w-full lg:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => setCicModalProp(prop)}
+                        title="Gestionar publicación manual en Portal CIC"
+                        className="h-9 px-3 rounded-none border border-[#D5D0C5] bg-white hover:border-[#A80038] hover:text-[#A80038] text-xs font-medium text-[#5A5852] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <PiPlugLight className="w-3.5 h-3.5" />
+                        <span>CIC</span>
+                      </button>
+
                       {prop.status === "publicada" && prop.slug && (
                         <Link
                           href={`/${prop.slug}`}
@@ -3553,6 +3586,26 @@ export default function PropertiesTab({
           }
         }}
       />
+
+      {cicModalProp && (
+        <PropertyCicSyncModal
+          key={cicModalProp.id}
+          property={cicModalProp}
+          onClose={() => setCicModalProp(null)}
+          onAuthExpired={onAuthExpired}
+          onNotify={onNotify}
+          onSynced={(propId, nextSyncRows) => {
+            setItems((prev) =>
+              prev.map((item) =>
+                item.id === propId ? { ...item, cic_sync: nextSyncRows } : item
+              )
+            );
+            setCicModalProp((prev) =>
+              prev && prev.id === propId ? { ...prev, cic_sync: nextSyncRows } : prev
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

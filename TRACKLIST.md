@@ -118,5 +118,13 @@ Checklist vivo de mejoras y pendientes del frontend Next.js 16. Al finalizar cad
 - [x] Guardar solicitudes desde portada y Nosotros, confirmar el envío y gestionar pendientes y contactados en el panel.
 - [ ] Validar en Safari real la carga de imagenes y comprobar visualmente el mapa con distintos niveles de zoom.
 
+## Integracion Manual Portal CIC (CC -> CIC)
+- [x] **5.1** Ampliar allowlist en `src/app/api/admin/proxy/[...path]/route.js` y excluir rutas `/cic/` de `invalidatePublicTenantCache`.
+- [x] **5.2** Agregar seccion `/admin/integraciones` en `src/lib/adminRoutes.js` y `src/components/admin/AdminDashboard.jsx`.
+- [x] **5.3** Crear `src/components/admin/IntegrationsTab.jsx` (token cifrado sin exposicion, prueba de conexion via `/catalogos`, estadisticas CIC).
+- [x] **5.4** Mostrar badges de estado CIC por operacion en `src/components/admin/PropertiesTab.jsx`.
+- [x] **5.5** Crear `src/components/admin/PropertyCicSyncModal.jsx` (sincronizacion 100% manual, 2 opciones independientes Venta/Alquiler solo en propiedades duales, estados publicar/pausar/reactivar/dar de baja y manejo de conflictos 409).
+- [x] **5.6** Actualizar `TRACKLIST.md` y `GEMINI.md`.
+
 - [x] PropertyGallery reserva espacio 16:10 con padding independiente del carrusel para prevenir el colapso de altura. Pendiente verificar en Safari.
 - [x] Playwright WebKit 27.2, prueba aislada de PropertyGallery con 14 fotos locales. A 1600 px el carrusel pasó de 0 a 414 px de alto. A 390 px mantuvo 244 px. Verificados visor y recuperación ante 404 simulado. Pendiente Safari en producción.
