@@ -1,5 +1,7 @@
 # Frontend Tracklist - CC Inmobiliaria (`ccinmobiliaria-front`)
 
+- [x] Respetar saltos de linea (`whitespace-pre-line`) en la memoria descriptiva de la ficha publica y normalizar saltos en `description` SEO (`src/app/(public)/[slug]/page.js`), y ampliar el textarea de descripcion (`#prop-summary`, `rows={5}` a ancho completo) en el paso 3 del wizard (`src/components/admin/PropertiesTab.jsx`).
+
 - [x] Mostrar el ALT de la foto activa debajo del título en el visor de PropertyGallery.jsx cuando esté cargado.
 
 - [x] Unificar la referencia a «mapa» en FullScreenMapExplorer.jsx, LocationMap3D.jsx, mapa/page.js, llms.txt/route.js y seo.js.

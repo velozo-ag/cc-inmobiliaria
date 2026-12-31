@@ -2722,7 +2722,7 @@ export default function PropertiesTab({
               </div>
 
               <div className="pt-4 border-t border-[#D5D0C5] grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
+                <div className="md:col-span-2">
                   <label htmlFor="prop-legal" className={labelClass}>
                     Situación documental
                   </label>
@@ -2736,13 +2736,13 @@ export default function PropertiesTab({
                   />
                 </div>
 
-                <div>
+                <div className="md:col-span-2">
                   <label htmlFor="prop-summary" className={labelClass}>
                     Resumen comercial (público)
                   </label>
                   <textarea
                     id="prop-summary"
-                    rows={2}
+                    rows={5}
                     value={form.summary}
                     onChange={(e) => setForm({ ...form, summary: e.target.value })}
                     className="w-full p-3 rounded-none border border-[#D5D0C5] bg-white text-sm text-[#121312] focus:outline-none focus:border-[#A80038]"

@@ -39,8 +39,9 @@ export async function generateMetadata({ params }) {
   const brandName = tenant.brandName || SITE_CONFIG.brandName;
   const opLabel = getOperationLabel(item);
   const ogTitle = `${item.title} (${opLabel} · ${item.priceLabel})`;
+  const cleanSummary = (item.summary || "").replace(/\s+/g, " ").trim();
   const description =
-    item.summary ||
+    cleanSummary ||
     `${item.category} en ${opLabel.toLowerCase()} en ${item.location}. ${item.priceLabel}.`;
   const rawImages =
     Array.isArray(item.gallery) && item.gallery.length > 0 ? item.gallery : [item.image];
@@ -177,7 +178,7 @@ export default async function PropertyDetailPage({ params }) {
               <h2 className="text-2xl font-sans font-medium tracking-tight">
                 Memoria descriptiva
               </h2>
-              <p className="text-base text-[#5A5852] leading-relaxed max-w-[60ch]">
+              <p className="text-base text-[#5A5852] leading-relaxed max-w-[60ch] whitespace-pre-line">
                 {item.summary}
               </p>
             </div>
