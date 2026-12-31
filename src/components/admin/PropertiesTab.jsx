@@ -3561,7 +3561,12 @@ export default function PropertiesTab({
         }
         description={
           pendingConfirm?.type === "delete-property"
-            ? `Se dará de baja "${pendingConfirm.prop?.title || ""}" junto a su ficha y galería asociada.`
+            ? `Se dará de baja "${pendingConfirm.prop?.title || ""}" junto a su ficha y galería asociada.${
+                Array.isArray(pendingConfirm.prop?.cic_sync) &&
+                pendingConfirm.prop.cic_sync.some((row) => row.cic_property_id && row.cic_status !== "baja")
+                  ? " Recordá darla de baja manualmente en Portal CIC si todavía figura activa allí."
+                  : ""
+              }`
             : pendingConfirm?.type === "delete-image"
             ? `¿Querés quitar "${pendingConfirm.img?.alt_text || `Foto #${pendingConfirm.img?.id || ""}`}" de la galería de este inmueble?`
             : pendingConfirm?.type === "detach-client"

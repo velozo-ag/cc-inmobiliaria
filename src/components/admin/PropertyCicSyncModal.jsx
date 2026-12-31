@@ -93,6 +93,7 @@ export default function PropertyCicSyncModal({
   useEffect(() => {
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
+        if (busyKey !== "") return;
         if (removeOp) {
           setRemoveOp(null);
         } else {
@@ -102,7 +103,7 @@ export default function PropertyCicSyncModal({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, removeOp]);
+  }, [busyKey, onClose, removeOp]);
 
   if (!property) return null;
 
@@ -262,6 +263,7 @@ export default function PropertyCicSyncModal({
       aria-modal="true"
       aria-labelledby="cic-modal-title"
       onClick={(e) => {
+        if (busyKey !== "") return;
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
@@ -283,9 +285,10 @@ export default function PropertyCicSyncModal({
           </div>
           <button
             type="button"
+            disabled={busyKey !== ""}
             onClick={onClose}
             aria-label="Cerrar ventana CIC"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#D5D0C5] bg-white hover:border-[#121312] text-[#121312] cursor-pointer"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#D5D0C5] bg-white hover:border-[#121312] disabled:opacity-40 text-[#121312] cursor-pointer"
           >
             <PiXLight size={18} />
           </button>
